@@ -13,7 +13,11 @@ const identityFields = {
   displayName: true,
   memberships: {
     where: { endedAt: null },
-    select: { role: true, plantId: true, plant: { select: { active: true } } },
+    select: {
+      role: true,
+      plantId: true,
+      plant: { select: { active: true, name: true } },
+    },
   },
 } as const;
 
@@ -39,7 +43,11 @@ export async function sessionOwner(
   const { memberships, ...user } = session.user;
   const grants = memberships
     .filter((m) => m.plantId === null || m.plant?.active)
-    .map(({ role, plantId }) => ({ role, plantId }));
+    .map(({ role, plantId, plant }) => ({
+      role,
+      plantId,
+      plantName: plant?.name,
+    }));
   return resolveIdentity({ ...session, user: { ...user, grants } });
 }
 export function audit(

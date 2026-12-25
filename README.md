@@ -3,7 +3,7 @@
 Responsive complaint management and product repair workflow for GreenFuel. Field engineers access the web application through mobile browsers. The future shared host is reported to run Windows 11 Pro. Production suitability and database TLS remain open.
 
 ## Current stage
-Phase 09B.2 local PostgreSQL 17.12 preflight is in progress. The [first migration](prisma/migrations/0001_employee_access/migration.sql) is unapplied. The sign-in page stays unavailable without database configuration. No default account, public registration, complaint features or deployment.
+Phase 09B.3 uses PostgreSQL-backed employee sign-in. Both local databases have the [first migration](prisma/migrations/0001_employee_access/migration.sql). Run `npm run dev` and open [sign-in](http://127.0.0.1:3000/login). The protected /account page displays your active roles and offers sign-out. No default account, public registration, complaint features or deployment. See [desktop](docs/login-desktop.png) and [mobile](docs/login-mobile.png).
 
 ## Start here
 1. Read [AGENTS.md](AGENTS.md) and [requirements](docs/REQUIREMENTS.md).

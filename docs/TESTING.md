@@ -1,5 +1,13 @@
 # Testing strategy and acceptance
 
+## Phase 09B.3
+
+The approved Edge run passed all four desktop/mobile cases in 25.5 seconds. Scope the generic failure assertion to the form because the Next.js route announcer also has the alert role. Both authenticated cases verified the production-build cookie flags, fixed redirect, current plant, refresh, logout, revoked-cookie replay and disabled account denial. Test credentials never come from the development administrator.
+
+The isolated PostgreSQL test passed once against the empty migrated test fixture. It covers bootstrap contention, last-admin refusal, synthetic authentication, session expiry and revocation, deactivation, duplicate grants, plant scope, denied writes and audit rollback. It retains data. Do not rerun on this installation.
+
+Use Edge for the two default desktop/mobile smoke cases. The other two Playwright cases are opt-in through the Browser procedure in [local setup](LOCAL_POSTGRES.md). They use random synthetic credentials, no tracing or screenshots, and deactivate the fixture without deleting it. Unauthenticated smoke tests check keyboard navigation, visibility controls, width and protected redirects. Manual development acceptance must use the operator's own browser without recording credentials.
+
 Run `powershell.exe -NoProfile -NonInteractive -File .\tests\powershell\listener-preflight.test.ps1` from the repository root under Windows PowerShell 5.1. This standalone regression suite uses native child-process fixtures for stdout, stderr and exit status, exercises each SQL flag and tests missing, mixed-owner, busy and non-loopback socket states. It does not authenticate, edit files or restart PostgreSQL. See the [interactive diagnostic](LOCAL_POSTGRES.md) for the live operator check.
 
 Phase 09B.2 passed authenticated loopback verification after restart. Local provisioning committed with exit 0. All four role checks passed and all eight cross-database attempts were rejected. Migration, database suite and credentialed browser checks remain pending. Keep actual administrator credentials outside automation, screenshots and traces.

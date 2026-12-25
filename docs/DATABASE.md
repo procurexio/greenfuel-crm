@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 09B.3 local results
+
+The operator applied 0001_employee_access through the guarded Prisma config to greenfuel_test, then separately to greenfuel_dev after integration passed. Both checks found one successful migration, eight migrator-owned tables, nine primary keys including Prisma history, nine foreign keys, eight checks, seventeen unique indexes including both partial grant indexes, and six enabled application triggers. The restricted runtime grants passed on both targets. Earlier unapplied statements below describe historical reviews. The operational model draft remains unapproved.
+
 The full [Prisma draft](greenfuel.draft.prisma) was validated as a design baseline in A-012. Phase 09 replaces the executable copy only. Confirm scope, DC and workflow questions before operational migrations. PostgreSQL host verification remains pending.
 
 ## Phase 09B.2 inspection

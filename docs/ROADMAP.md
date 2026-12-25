@@ -1,5 +1,7 @@
 # Development roadmap
 
+Phase 09B.3 covers local authentication acceptance. Review the evidence in [progress](PROGRESS.md) before separately authorizing Phase 10. Employee management, operational dashboards and complaint workflows remain outside this delivery.
+
 Sequence only; no delivery dates or cost commitments.
 
 1. Approved scope and latest business clarifications — recorded.

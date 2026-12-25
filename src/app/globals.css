@@ -15,9 +15,9 @@
   --radius-lg: var(--radius);
 }
 :root {
-  --background: #f1f5f2;
-  --foreground: #102f29;
-  --primary: #087451;
+  --background: #f5f7f5;
+  --foreground: #18251e;
+  --primary: #166534;
   --border: #d3e0d9;
   --card: #fff;
   --radius: 0.75rem;
@@ -28,6 +28,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: Arial, sans-serif;
+    font-family: "Segoe UI", Arial, sans-serif;
   }
 }

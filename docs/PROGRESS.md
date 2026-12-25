@@ -1,6 +1,6 @@
 # Project progress
 
-Last updated: 25 December 2026. This records documentation status, not implemented features.
+Last updated 25 December 2026. The latest local acceptance status appears under Phase 09B.3. Earlier entries describe prior checkpoints.
 
 ## Completed / documented
 - Original project scope v1.1 approved by GreenFuel (reported by Aman).
@@ -65,12 +65,24 @@ System design. Aman approved A-001 on 25 December 2026 following the initial doc
 
 - Repeated npm run verify through the build successfully (47 unit tests). Default Playwright Chromium was absent. Both smoke cases passed on rerun with PLAYWRIGHT_CHANNEL=msedge. Provisioning committed with exit 0. The operator verified all four logins, ownership, grants and empty public schemas with scripts/check-local-roles.ps1. No migrations or application database tests ran.
 
+## Phase 09B.3 on main from 91ccad6
+
+- Local acceptance passed. The first manual sign-in was denied. The operator subsequently confirmed successful CRM sign-in, refresh, redirects and logout. A read-only runtime check independently confirmed one active global identity and one session, revoked. No credentials were reset. The exact cause of the initial denial was not established. Ready for Phase 10 scope review only.
+
+- The approved test runtime browser suite passed 4/4 on installed Edge after scoping the error assertion to the login form to exclude the Next.js route announcer. Both desktop and mobile covered real synthetic logins and revoked cookie replay. Vite emitted a future config loader warning, and Node reparsed TypeScript imports as ESM during bootstrap. Neither blocked execution.
+
+- After explicit approval the operator completed interactive first administrator creation. The post-check confirmed one active global administrator, scrypt format and bootstrap audit. Duplicate bootstrap and last-admin refusal were exercised only on the isolated test database.
+
+- The operator applied 0001_employee_access to greenfuel_test and passed both schema and restricted grant checks. After separate approval, the single-use PostgreSQL integration suite passed (one scenario, 5.72 seconds). It retained the synthetic data. The separately authorized development migration and grants also passed. The runtime configuration is ignored.
+- Added local PowerShell workflows, login form, brand panel, protected /account route, current plant labels, fixed navigation and PostgreSQL and Edge coverage. See [local procedure](LOCAL_POSTGRES.md) and [login screenshots](DESIGN_SYSTEM.md).
+- Offline dependency verification, lint, formatting, strict types, Prisma generate/validate/format, 47 unit tests and the optimized build passed. Playwright initially failed to import generated Prisma code. Moving the fixture into a separate Node process resolved loading. Both unauthenticated Edge cases passed. Reviewed the blank login at 1366, 375 and 320 pixels without horizontal overflow.
+
 ## Next task
-1. Request approval for 0001_employee_access on greenfuel_test only. Follow the [local approval sequence](LOCAL_POSTGRES.md) for test execution, development migration and administrator creation.
+1. Review authentication acceptance before authorizing Phase 10. Keep unresolved zone and shared master permissions open.
 2. Review the [read-only production checks](DEPLOYMENT.md) separately. Resolve the missing listener observation and verified TLS requirement before any release.
 
 ## Pending
-Final schema approval, migrations, business features, authorization and integration tests, CI, UAT and deployment remain pending.
+Operational schema approval, business features, CI, UAT, recovery and deployment remain pending.
 
 ## Handoff template for each task
 - Current task/requirement IDs:

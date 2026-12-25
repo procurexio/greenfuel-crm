@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 09B.3
+
+- Applied the reviewed migration and runtime grants on both isolated local targets. Added guarded PowerShell workflows and expanded PostgreSQL integration coverage.
+- Replaced the development shell with responsive employee sign-in, a protected account view and fixed redirects. Added keyboard, mobile and synthetic browser authentication checks.
+
 ## Local PostgreSQL provisioning
 
 - Recorded separately approved loopback HBA isolation, added a guarded one-time psql script with interactive password setup, and added read-only role checks before migration.

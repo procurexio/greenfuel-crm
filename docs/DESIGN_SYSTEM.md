@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Phase 09B.3 login
+
+Provisional colors are #166534 for actions, #123C2C for the brand panel, #F5F7F5 for the background and #18251E for text. The text wordmark, leaf and landscape are original placeholders. Desktop pairs a green illustration panel with a white form. Narrow layouts collapse to a compact header. Use persistent labels, 52px targets, 16px input text, focus outlines, an accessible visibility toggle and announced errors. Empty Edge captures show [desktop](login-desktop.png) and [mobile](login-mobile.png). The 320px check allows vertical scrolling without horizontal overflow.
+
 Responsive web only. Branding/logo/colors await company assets; no invented brand identity. Build accessible components and coherent navigation.
 
 ## Shared UI

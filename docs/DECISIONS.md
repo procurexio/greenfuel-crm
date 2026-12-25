@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 09B.3 local acceptance
+
+The operator authorized test migration, isolated synthetic tests, development migration and first administrator bootstrap separately. Retain A-013 authentication, use fixed /account for employee acceptance, and keep brand tokens provisional. No approval for production, recovery, MFA, zone policy, master data changes or operational workflows.
+
 ## A-015 — Host edition correction, Aman, 25 December 2026
 
 The future production host runs Windows 11 Pro x64 per Aman's inspection. This corrects the Windows Server edition assumption in A-014 and earlier documents while preserving the selected stack and local-only development/testing requirement. Reconcile NFR-04 with the host owner before release. The [reported inventory](DEPLOYMENT.md) is preliminary. Require verified database TLS, listener and network review, supported operating conditions and explicit release approval. No deployment authorized.

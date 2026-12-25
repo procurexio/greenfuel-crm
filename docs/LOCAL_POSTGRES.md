@@ -1,5 +1,13 @@
 # Local PostgreSQL preparation
 
+## Phase 09B.3 completed migrations
+
+The first development administrator has been created and verified. Do not rerun bootstrap. Run `npm run dev` and use http://127.0.0.1:3000/login with the privately chosen CRM credentials. Database role passwords are for PostgreSQL only.
+
+Both local databases have 0001_employee_access and restricted grants. Do not repeat provisioning, migration or the single-use database suite. The earlier procedures below are retained for review. Use a fresh Windows PowerShell process at the repository root for each authorized step. scripts/local-access.ps1 accepts -Stage test or development and -Operation Migrate for a fresh target. Verify repeats schema checks and grants on an empty migrated target. Development configuration uses exclusive file creation for ignored .env.local. Bootstrap is development-only and wraps npm run bootstrap:local -- development. CheckAdmin checks the initial account and audit without printing identity details. Credentials are entered locally and temporarily held in process memory. Close privileged shells before starting the site.
+
+The isolated suite uses scripts/test-access.ps1 -Suite Database once with synthetic records retained. Browser mode uses -Suite Browser with the test runtime login after building, and creates fresh synthetic field engineers against the test plant. Never share terminal secrets or use real credentials in browser automation.
+
 ## Phase 09B.2 local preflight — 25 December 2026
 
 Local only. PostgreSQL binaries and psql 17.12 under C:\Program Files\PostgreSQL\17\bin. Running service postgresql-x64-17 matches the data directory and postmaster PID. pg_isready accepted loopback on 5432. Prior discovery showed wildcard IPv4/IPv6 binding. The initial listener was '*'. Local files have one listener directive, no active includes or auto.conf override, and only SCRAM socket/loopback rules. The follow-up snapshot found zero established PostgreSQL TCP clients and no additional database directories under base. This does not exclude scheduled or intermittent workloads.

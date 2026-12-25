@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 09B.3 account view
+
+/account displays only the authenticated employee's display name and current grants, including names of active assigned plants. A global grant displays Global. No employee identifier or role supplied by the browser controls access. Expired, revoked, disabled or unscoped identities lose protected access. The account page grants no operational permissions.
+
 ## Phase 09 implemented scope
 
 The server policy in src/features/auth/server/policy.ts is the executable allowlist. Fixed role codes map to permission keys in code. Database membership records supply current scoped grants. No editable permission tables or client-supplied actor claims. Missing users, inactive accounts, unknown actions and missing or mismatched plant IDs are denied.

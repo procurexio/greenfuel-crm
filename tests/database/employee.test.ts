@@ -10,6 +10,7 @@ import {
 } from "@/features/auth/server/service";
 import { database } from "@/lib/server/database";
 import { permits } from "@/features/auth/server/policy";
+import { issueSession } from "@/features/auth/server/session";
 vi.mock("server-only", () => ({}));
 
 // Opt-in. Deliberately retains synthetic records for inspection and never resets a database.
@@ -40,6 +41,9 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
     }
     expect(await owner.appUser.count()).toBe(0);
     expect(await owner.plant.count()).toBe(0);
+    expect(await owner.membership.count()).toBe(0);
+    expect(await owner.authSession.count()).toBe(0);
+    expect(await owner.auditEvent.count()).toBe(0);
     const first = () =>
       bootstrap(owner, { ...admin, displayName: "Synthetic administrator" });
     const attempts = await Promise.allSettled([first(), first()]);
@@ -48,6 +52,16 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
       where: { loginKey: admin.loginKey },
       select: { id: true },
     });
+    const [stored] = await owner.$queryRaw<
+      { valid: boolean }[]
+    >`SELECT password_hash LIKE 'scrypt-v1$%' AS valid FROM app_user WHERE id=${root.id}::uuid`;
+    expect(stored.valid).toBe(true);
+    await expect(
+      app.$executeRaw`UPDATE audit_event SET action='invalid' WHERE false`,
+    ).rejects.toThrow();
+    await expect(
+      app.$executeRaw`DELETE FROM audit_event WHERE false`,
+    ).rejects.toThrow();
     expect(
       await owner.auditEvent.count({
         where: { action: "administrator.bootstrap" },
@@ -113,6 +127,16 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
     );
     await logout(session);
     expect(await currentEmployee(session)).toBeNull();
+    const expired = issueSession();
+    await owner.authSession.create({
+      data: {
+        userId: employee.id,
+        tokenDigest: expired.tokenDigest,
+        createdAt: new Date(Date.now() - 60000),
+        expiresAt: new Date(Date.now() - 10000),
+      },
+    });
+    expect(await currentEmployee(expired.token)).toBeNull();
     const second = await authenticate(worker);
     if (!second) throw new Error("Second sign-in failed");
     await deactivateEmployee(token, employee.id);
@@ -124,6 +148,18 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
     });
     expect(await currentEmployee(second)).toBeNull();
     await logout(token);
+    for (const action of [
+      "session.login",
+      "session.logout",
+      "session.denied",
+      "employee.deactivated",
+    ])
+      expect(
+        await owner.auditEvent.count({ where: { action } }),
+      ).toBeGreaterThan(0);
+    expect(
+      await owner.auditEvent.count({ where: { action: "test.invalid" } }),
+    ).toBe(0);
   } finally {
     await Promise.all([app.$disconnect(), owner.$disconnect()]);
   }

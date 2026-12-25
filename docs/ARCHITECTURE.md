@@ -1,5 +1,9 @@
 # System architecture
 
+## Phase 09B.3 employee access
+
+The root directs employees to /login. Server Components resolve the cookie through the auth viewer, service and repository on each protected request. /account requires a live identity. Signed-in employees visiting /login return to /account. Both destinations are fixed, ignoring external return URLs. The interactive form uses React action state over the existing Server Actions. Logout revokes the session before clearing its cookie. No second authentication provider or dashboard.
+
 Aman approved the modular monolith on 25 December 2026 under [A-001](DECISIONS.md). The local application shell implements the foundation described below. Feature modules and production hosting remain pending.
 
 ## Preferred stack
