@@ -52,3 +52,18 @@ export function mayManage(
     !globalTarget
   );
 }
+
+export function hasAccountAccess(actor: Identity | null) {
+  return Boolean(
+    actor?.active &&
+    actor.id &&
+    actor.grants.length &&
+    actor.grants.every(
+      (g) =>
+        Object.hasOwn(rights, g.role) &&
+        (g.role === "APPLICATION_ADMIN"
+          ? g.plantId === null
+          : Boolean(g.plantId)),
+    ),
+  );
+}

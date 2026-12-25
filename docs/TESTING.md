@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Phase 10A
+
+Run npm run verify with PLAYWRIGHT_CHANNEL=msedge. The optional test-access.ps1 -Suite Browser covers the synthetic employee flow with Home and Account, Escape focus return and widths 320, 768 and 1280. It writes ignored private previews and retains disabled test employees. Do not rerun the original empty-database fixture.
+
 ## Phase 09B.3
 
 The approved Edge run passed all four desktop/mobile cases in 25.5 seconds. Scope the generic failure assertion to the form because the Next.js route announcer also has the alert role. Both authenticated cases verified the production-build cookie flags, fixed redirect, current plant, refresh, logout, revoked-cookie replay and disabled account denial. Test credentials never come from the development administrator.

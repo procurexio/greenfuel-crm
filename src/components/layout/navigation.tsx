@@ -1,0 +1,80 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+export function Navigation({
+  items,
+  current,
+}: {
+  items: readonly { title: string; href: string }[];
+  current: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <aside
+      className="bg-brand text-white md:w-60 md:shrink-0"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setOpen(false);
+          document.getElementById("menu")?.focus();
+        }
+      }}
+    >
+      <div className="flex h-18 items-center justify-between px-4 md:px-6">
+        <span className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          <svg aria-hidden width="29" height="29" viewBox="0 0 36 36">
+            <path
+              fill="#bef08d"
+              d="M2 29C-1 12 10 4 33 3C32 23 22 36 7 31L25 11Z"
+            />
+          </svg>
+          GreenFuel CRM
+        </span>
+        <button
+          id="menu"
+          aria-expanded={open}
+          aria-controls="links"
+          onClick={() => setOpen(!open)}
+          className="min-h-11 rounded-lg px-3 text-sm font-semibold md:hidden"
+        >
+          {open ? "Close" : "Menu"}
+        </button>
+      </div>
+      <nav
+        id="links"
+        aria-label="Workspace"
+        className={(open ? "grid" : "hidden") + " gap-2 p-4 md:mt-6 md:grid"}
+      >
+        {items.map(({ title, href }) => (
+          <Link
+            key={href}
+            href={href}
+            onClick={() => setOpen(false)}
+            aria-current={title === current ? "page" : undefined}
+            className="flex items-center gap-3 rounded-lg px-4 py-3 font-medium hover:bg-white/10 aria-[current=page]:bg-[#d9f5bc] aria-[current=page]:text-brand"
+          >
+            <svg
+              aria-hidden
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            >
+              {href === "/" ? (
+                <path d="M3 10L12 3L21 10V21H15V14H9V21H3Z" />
+              ) : (
+                <>
+                  <circle cx="12" cy="7" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0Z" />
+                </>
+              )}
+            </svg>
+            {title}
+          </Link>
+        ))}
+      </nav>
+    </aside>
+  );
+}

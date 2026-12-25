@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { Workspace } from "@/components/layout/workspace";
 export default function Home() {
-  redirect("/login");
+  return <Workspace page="Home" />;
 }

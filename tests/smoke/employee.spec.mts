@@ -40,9 +40,34 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
       "Sign-in failed",
     );
     await login(password);
-    await expect(page).toHaveURL("http://127.0.0.1:3187/account");
+    await expect(page).toHaveURL("http://127.0.0.1:3187/");
     await page.reload();
-    await expect(page.getByText("Field Engineer · Synthetic")).toBeVisible();
+
+    await expect(
+      page.getByText("Field Engineer", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Synthetic", { exact: true })).toBeVisible();
+    const width = page.viewportSize()!.width;
+    for (const w of width < 768 ? [320, 768] : [1280]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await expect(page.getByText("Your access")).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({ path: "private/home-" + w + ".png" });
+      if (w === 320) {
+        const menu = page.getByRole("button", { name: "Menu" });
+        await menu.press("Enter");
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeFocused();
+        await menu.click();
+        await page.getByRole("navigation").getByText("Account").click();
+        await expect(page).toHaveURL(/\/account$/);
+        await page.goto("/");
+      } else await expect(page.getByRole("navigation")).toBeVisible();
+    }
     const cookie = (await context.cookies()).find(
       (c) => c.name === "greenfuel_session",
     );
@@ -52,14 +77,14 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
       ),
     ).toBe(true);
     await page.goto("/login");
-    await expect(page).toHaveURL(/\/account$/);
+    await expect(page).toHaveURL("http://127.0.0.1:3187/");
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login$/);
     if (cookie) await context.addCookies([cookie]);
     await page.goto("/account");
     await expect(page).toHaveURL(/\/login$/);
     await login(password);
-    await expect(page).toHaveURL(/\/account$/);
+    await expect(page).toHaveURL("http://127.0.0.1:3187/");
     fixture("disable");
     await page.reload();
     await expect(page).toHaveURL(/\/login$/);

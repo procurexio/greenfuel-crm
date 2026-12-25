@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 10A on main from 7a5235a
+
+Protected Home and Account now share navigation, sign-out and role context. The existing session service remains authoritative. Offline dependency inspection and npm run verify passed including 48 unit tests, lint, formatting, types, Prisma checks, optimized build and two public Edge checks. Four authenticated and public Edge cases passed in the separate operator run. Added an explicit wait for the tablet access card after a preview captured the loading status. No infrastructure changes or fresh-database suite rerun. Next deliverable is the email foundation. Earlier phase status below is historical.
+
 Last updated 25 December 2026. The latest local acceptance status appears under Phase 09B.3. Earlier entries describe prior checkpoints.
 
 ## Completed / documented

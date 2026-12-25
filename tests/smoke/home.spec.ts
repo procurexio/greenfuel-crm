@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 test("sign-in is accessible and protects employee routes", async ({
   page,
 }, info) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login$/);
   await page.goto("/account");
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();

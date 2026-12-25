@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 
 @theme inline {
+  --color-brand: #123c2c;
   --color-card: var(--card);
   --color-card-foreground: var(--foreground);
   --color-background: var(--background);
@@ -29,5 +30,15 @@
   body {
     @apply bg-background text-foreground;
     font-family: "Segoe UI", Arial, sans-serif;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid #38915c;
+    outline-offset: 3px;
+  }
+  aside :focus-visible {
+    outline-color: #bef08d;
   }
 }

@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 10A navigation
+
+Home and Account are available to active scoped employees. Future destinations are proposals. Application Administrator gets governance and global reporting, Plant Admin gets plant complaints and assignments, Field Engineer gets assigned visits, Plant Team gets receipt and pickup, and BRC gets repair and dispatch. Granting global reporting never grants operational edits.
+
 ## Phase 09B.3 account view
 
 /account displays only the authenticated employee's display name and current grants, including names of active assigned plants. A global grant displays Global. No employee identifier or role supplied by the browser controls access. Expired, revoked, disabled or unscoped identities lose protected access. The account page grants no operational permissions.

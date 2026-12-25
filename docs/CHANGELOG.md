@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 10A
+
+Added protected Home, current scope cards, responsive navigation and role and browser regression coverage.
+
 ## Phase 09B.3
 
 - Applied the reviewed migration and runtime grants on both isolated local targets. Added guarded PowerShell workflows and expanded PostgreSQL integration coverage.

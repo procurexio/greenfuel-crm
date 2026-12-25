@@ -1,5 +1,9 @@
 # System architecture
 
+## Phase 10A workspace
+
+The server-rendered Workspace resolves the viewer per request, including Account. A shared policy validates identity and grant shape. Only permitted destinations reach the mobile disclosure. Each future page and mutation must check its own policy. The client only controls disclosure state.
+
 ## Phase 09B.3 employee access
 
 The root directs employees to /login. Server Components resolve the cookie through the auth viewer, service and repository on each protected request. /account requires a live identity. Signed-in employees visiting /login return to /account. Both destinations are fixed, ignoring external return URLs. The interactive form uses React action state over the existing Server Actions. Logout revokes the session before clearing its cookie. No second authentication provider or dashboard.

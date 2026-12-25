@@ -71,3 +71,23 @@ it("blocks self changes, global administrator removal and escalation", () => {
   expect(mayManage(actor("PLANT_ADMIN"), "pat", false)).toBe(false);
   expect(mayManage(admin, "pat", false)).toBe(true);
 });
+
+import { navigation } from "@/config/navigation";
+it("limits navigation to live employee pages", () => {
+  for (const u of [
+    admin,
+    actor("PLANT_ADMIN"),
+    actor("FIELD_ENGINEER"),
+    actor("PLANT_TEAM"),
+    actor("BRC"),
+  ])
+    expect(navigation(u).map((i) => i.href)).toEqual(["/", "/account"]);
+  for (const u of [
+    null,
+    { ...admin, active: false },
+    actor("PLANT_ADMIN", null),
+    actor("APPLICATION_ADMIN"),
+    { ...admin, grants: [] },
+  ])
+    expect(navigation(u)).toHaveLength(0);
+});

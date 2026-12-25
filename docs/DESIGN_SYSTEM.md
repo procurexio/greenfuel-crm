@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Phase 10A workspace
+
+Use the shared dark brand and focus tokens, existing Card, responsive sidebar and 44px minimum actions. Below 768px use an inline keyboard disclosure with Escape returning focus. The two-page hierarchy needs no nested breadcrumbs or desktop collapse. Reuse the landscape for Home. Empty grants deny access. Loading uses an announced status and sign-out failures use an alert. Defer additional primitives until a real screen requires them.
+
 ## Phase 09B.3 login
 
 Provisional colors are #166534 for actions, #123C2C for the brand panel, #F5F7F5 for the background and #18251E for text. The text wordmark, leaf and landscape are original placeholders. Desktop pairs a green illustration panel with a white form. Narrow layouts collapse to a compact header. Use persistent labels, 52px targets, 16px input text, focus outlines, an accessible visibility toggle and announced errors. Empty Edge captures show [desktop](login-desktop.png) and [mobile](login-mobile.png). The 320px check allows vertical scrolling without horizontal overflow.

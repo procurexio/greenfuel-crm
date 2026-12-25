@@ -17,7 +17,7 @@ export async function signIn(_: string, form: FormData) {
   } catch {
     return "Sign-in is temporarily unavailable. Please try again later.";
   }
-  redirect("/account");
+  redirect("/");
 }
 export async function signOut() {
   const jar = await cookies();

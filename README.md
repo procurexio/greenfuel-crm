@@ -1,5 +1,7 @@
 # GreenFuel CRM
 
+Phase 10A replaces the previous landing redirect. Sign-in opens the protected Home at `/`. `/account` displays the employee's current grants. Both routes support sign-out.
+
 Responsive complaint management and product repair workflow for GreenFuel. Field engineers access the web application through mobile browsers. The future shared host is reported to run Windows 11 Pro. Production suitability and database TLS remain open.
 
 ## Current stage
