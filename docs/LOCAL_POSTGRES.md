@@ -2,11 +2,11 @@
 
 ## Phase 09B.2 local preflight — 25 December 2026
 
-Local only. PostgreSQL binaries and psql 17.12 under C:\Program Files\PostgreSQL\17\bin. Running service postgresql-x64-17 matches the data directory and postmaster PID. pg_isready accepted loopback on 5432. Prior discovery showed wildcard IPv4/IPv6 binding. The listener remains '*'. Local files have one listener directive, no active includes or auto.conf override, and only SCRAM socket/loopback rules. The follow-up snapshot found zero established PostgreSQL TCP clients and no additional database directories under base. This does not exclude scheduled or intermittent workloads.
+Local only. PostgreSQL binaries and psql 17.12 under C:\Program Files\PostgreSQL\17\bin. Running service postgresql-x64-17 matches the data directory and postmaster PID. pg_isready accepted loopback on 5432. Prior discovery showed wildcard IPv4/IPv6 binding. The initial listener was '*'. Local files have one listener directive, no active includes or auto.conf override, and only SCRAM socket/loopback rules. The follow-up snapshot found zero established PostgreSQL TCP clients and no additional database directories under base. This does not exclude scheduled or intermittent workloads.
 
-Aman confirmed authenticated server 17.12, password_encryption=scram-sha-256, neither target database and no GreenFuel roles. No need to repeat discovery. Configuration backups for postgresql.conf, postgresql.auto.conf and pg_hba.conf were made under the current user's LocalAppData outside Git and verified by SHA-256. No live files changed.
+Aman confirmed authenticated server 17.12, password_encryption=scram-sha-256, neither target database and no GreenFuel roles. No need to repeat discovery. Configuration backups for postgresql.conf, postgresql.auto.conf and pg_hba.conf were made under the current user's LocalAppData outside Git and verified by SHA-256. No live files changed during discovery.
 
-**Completed on 25 December 2026.** The operator ran the guarded restart and passed every authenticated post-check. The service owns both loopback listeners on port 5432 and accepts connections. Do not rerun the wildcard procedure on this cluster. Retain the original backup and take a fresh baseline before separately authorized HBA work.
+**Completed on 25 December 2026.** The operator ran the guarded restart and passed every authenticated post-check. The service owns both loopback listeners on port 5432 and accepts connections. Do not rerun the wildcard procedure on this cluster. Retain the original backup and keep the separate pre-HBA baseline below.
 
 ### Diagnose the authenticated preflight first (historical procedure)
 
@@ -92,42 +92,39 @@ Copy-Item -LiteralPath "$backup\postgresql.conf" -Destination "$data\postgresql.
 if ((Get-Service -Name $service).Status -eq 'Running') { Restart-Service -Name $service } else { Start-Service -Name $service }
 ```
 
-Database creation and pg_hba.conf changes require separate authorization. No permission is implied by this guide.
+The operator subsequently approved local HBA restrictions and provisioning only. No migration is authorized.
 
 ## Historical Phase 09B inventory
 
 **Review instructions only.** The Phase 09B inspection found no PostgreSQL Windows service, standard Program Files psql executable, command on PATH or TCP listener on 5432. This does not rule out a stopped container or custom installation. No server was installed, contacted or modified. Use a dedicated local cluster. Never reuse company infrastructure, business data, production credentials or a production dump.
 
-## Installation reference and provisioning proposal (do not reinstall)
+## Local provisioning on 25 December 2026
 
-1. Check `Get-Service *postgres*`, `Get-Command psql,pg_isready` and `Get-NetTCPConnection -State Listen -LocalPort 5432`. If absent, use the [PostgreSQL Windows installer](https://www.postgresql.org/download/windows/) with server and CLI tools. Use the EDB graphical installer linked there and a current [supported PostgreSQL 17 patch](https://www.postgresql.org/support/versioning/) for x64 Windows. Select PostgreSQL Server and Command Line Tools. pgAdmin is optional. Skip Stack Builder. Choose a protected data directory, set a unique administrator password interactively and record the service name. Add the installation bin directory to the current shell PATH if necessary. Record the installed version and choose an unused local port.
-2. Bind only to loopback, restrict local host authentication to SCRAM passwords, protect the cluster administrator credential and keep the firewall closed to inbound access. Verify the service locally with `pg_isready -h 127.0.0.1 -p 5432`. Verify the intended database and role before any future schema work.
-3. On the dedicated local instance, use the cluster administrator interactively. Review the following provisioning example first. Use the psql password prompts for distinct generated passwords. Never place passwords in SQL files or shell history.
-
-```sql
-CREATE ROLE greenfuel_dev_owner NOLOGIN;
-CREATE ROLE greenfuel_test_owner NOLOGIN;
-CREATE ROLE greenfuel_dev_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
-CREATE ROLE greenfuel_test_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
-CREATE ROLE greenfuel_dev_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT;
-CREATE ROLE greenfuel_test_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT;
-GRANT greenfuel_dev_owner TO greenfuel_dev_migrator;
-GRANT greenfuel_test_owner TO greenfuel_test_migrator;
-CREATE DATABASE greenfuel_dev OWNER greenfuel_dev_owner;
-CREATE DATABASE greenfuel_test OWNER greenfuel_test_owner;
-REVOKE ALL ON DATABASE greenfuel_dev, greenfuel_test FROM PUBLIC;
-GRANT CONNECT ON DATABASE greenfuel_dev TO greenfuel_dev_app, greenfuel_dev_migrator;
-GRANT CONNECT ON DATABASE greenfuel_test TO greenfuel_test_app, greenfuel_test_migrator;
-```
+The approved dedicated Windows installation already has PostgreSQL 17.12. The verified private backup under LocalAppData/GreenFuel/local-pg17-backups/pre-hba-20261225-155612 contains the loopback configuration immediately before HBA isolation. The only HBA change was prepending the following block above the original SCRAM rules. Windows applied it to new connections. Eight connection attempts targeting the opposite database were explicitly rejected (four logins over both IP families).
 
 ```text
-\password greenfuel_dev_app
-\password greenfuel_test_app
-\password greenfuel_dev_migrator
-\password greenfuel_test_migrator
+# GreenFuel local development and test isolation
+local greenfuel_dev greenfuel_dev_app,greenfuel_dev_migrator scram-sha-256
+host greenfuel_dev greenfuel_dev_app,greenfuel_dev_migrator 127.0.0.1/32 scram-sha-256
+host greenfuel_dev greenfuel_dev_app,greenfuel_dev_migrator ::1/128 scram-sha-256
+local greenfuel_test greenfuel_test_app,greenfuel_test_migrator scram-sha-256
+host greenfuel_test greenfuel_test_app,greenfuel_test_migrator 127.0.0.1/32 scram-sha-256
+host greenfuel_test greenfuel_test_app,greenfuel_test_migrator ::1/128 scram-sha-256
+local all greenfuel_dev_app,greenfuel_dev_migrator,greenfuel_test_app,greenfuel_test_migrator reject
+host all greenfuel_dev_app,greenfuel_dev_migrator,greenfuel_test_app,greenfuel_test_migrator 0.0.0.0/0 reject
+host all greenfuel_dev_app,greenfuel_dev_migrator,greenfuel_test_app,greenfuel_test_migrator ::/0 reject
 ```
 
-Connect separately to each new database as the local DBA. Run `REVOKE CREATE ON SCHEMA public FROM PUBLIC` and grant USAGE, CREATE on that schema to its own migrator only, in addition to the owner. Migrators create and own the migrated objects. Restrict all four logins to their own database using loopback pg_hba.conf entries before broader rules and SCRAM authentication. Verify both cross-database connections are denied. Never grant owner membership to an application login. Restrict pg_hba.conf by database and role, including rejecting the two app roles for other databases. Revoke CREATE on public schema from PUBLIC in each database. See [PostgreSQL privileges](https://www.postgresql.org/docs/current/ddl-priv.html).
+Use [provision-local.sql](../scripts/provision-local.sql) once on the verified empty cluster only. First confirm the exact HBA block, backups, service, listener ownership and absence of other workloads. From the repository root in local Windows PowerShell run
+
+```powershell
+& 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -X -W -h 127.0.0.1 -p 5432 -U postgres -d postgres -f .\scripts\provision-local.sql
+$LASTEXITCODE
+```
+
+Use the local postgres password at connection prompts. Store four distinct generated passwords privately and enter them only at the named role prompts. The script checks the local target, workload, inventory and configuration. It creates two non-login owners, two migrators with corresponding owner membership and two restricted runtime roles. Database creation cannot be rolled back as a unit. Logins remain disabled until all four SCRAM verifiers pass and the final transaction commits. On any error stop and inventory partial objects. Never blindly repeat, drop databases or relax HBA.
+
+After completion and exit 0, close other clients and run `.\scripts\check-local-roles.ps1` from the same directory before migration. Expect four authenticated passes for database ownership, connection isolation, schema privileges and empty public tables. This check uses each role's own password. Retain the HBA restrictions while roles exist. Restoring the pre-HBA backup removes that isolation and requires a separate safety review.
 
 ## Stop before migration
 

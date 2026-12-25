@@ -2,7 +2,7 @@
 
 Run `powershell.exe -NoProfile -NonInteractive -File .\tests\powershell\listener-preflight.test.ps1` from the repository root under Windows PowerShell 5.1. This standalone regression suite uses native child-process fixtures for stdout, stderr and exit status, exercises each SQL flag and tests missing, mixed-owner, busy and non-loopback socket states. It does not authenticate, edit files or restart PostgreSQL. See the [interactive diagnostic](LOCAL_POSTGRES.md) for the live operator check.
 
-Phase 09B.2 passed authenticated loopback verification after restart. Migration, database suite, development provisioning and credentialed browser checks remain pending. Keep actual administrator credentials outside automation, screenshots and traces.
+Phase 09B.2 passed authenticated loopback verification after restart. Local provisioning committed with exit 0. All four role checks passed and all eight cross-database attempts were rejected. Migration, database suite and credentialed browser checks remain pending. Keep actual administrator credentials outside automation, screenshots and traces.
 
 Phase 09B separates configuration tests in tests/unit/stages.test.ts from the explicitly gated tests/database/employee.test.ts. Playwright forces CRM_ENV=test even when previewing a production-mode build. Vitest cannot select the production datasource. Use the [local acceptance sequence](LOCAL_POSTGRES.md) for real sessions and concurrent writes. The database suite is intentionally single-use on a fresh migrated test installation. Run the complete suite before requesting development approval. Browser smoke tests without credentials do not count as live authentication tests.
 

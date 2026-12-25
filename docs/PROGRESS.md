@@ -59,12 +59,18 @@ System design. Aman approved A-001 on 25 December 2026 following the initial doc
 
 - The operator completed the guarded restart. All seven checks passed before and after, including localhost and SCRAM after restart. Independent verification found the running service owned PID 17752 listening only on 127.0.0.1 and ::1 at port 5432. Readiness passed. No HBA or database object changes in this step.
 
+## Phase 09B.2 local provisioning on main from e9f782d
+
+- Separate approval covered only local HBA isolation and provisioning. Verified the loopback baseline and fresh backups before prepending role-specific rules. All eight cross-database connection attempts received explicit HBA rejections. The operator created both databases and six roles with scripts/provision-local.sql.
+
+- Repeated npm run verify through the build successfully (47 unit tests). Default Playwright Chromium was absent. Both smoke cases passed on rerun with PLAYWRIGHT_CHANNEL=msedge. Provisioning committed with exit 0. The operator verified all four logins, ownership, grants and empty public schemas with scripts/check-local-roles.ps1. No migrations or application database tests ran.
+
 ## Next task
-1. Obtain separate [local HBA and provisioning approval](LOCAL_POSTGRES.md). Preserve gates for test migration, database tests, development migration and administrator creation.
+1. Request approval for 0001_employee_access on greenfuel_test only. Follow the [local approval sequence](LOCAL_POSTGRES.md) for test execution, development migration and administrator creation.
 2. Review the [read-only production checks](DEPLOYMENT.md) separately. Resolve the missing listener observation and verified TLS requirement before any release.
 
 ## Pending
-Final schema approval, database provisioning, migrations, business features, authorization and integration tests, CI, UAT and deployment remain pending.
+Final schema approval, migrations, business features, authorization and integration tests, CI, UAT and deployment remain pending.
 
 ## Handoff template for each task
 - Current task/requirement IDs:

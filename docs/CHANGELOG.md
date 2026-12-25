@@ -1,5 +1,9 @@
 # Changelog
 
+## Local PostgreSQL provisioning
+
+- Recorded separately approved loopback HBA isolation, added a guarded one-time psql script with interactive password setup, and added read-only role checks before migration.
+
 ## Local PostgreSQL preflight diagnostics
 
 - Split the listener preflight's generic error into named SQL checks, strict native output validation and distinct failure categories. Added read-only comparison mode and Windows PowerShell regression coverage. Recheck all port owners and the restarted service PID.
