@@ -1,5 +1,9 @@
-// Local validation candidate. No generator or connection target.
-// See docs/DATABASE.md for mandatory SQL constraints and transaction rules.
+// Phase 09. Full relational design remains in docs/greenfuel.draft.prisma.
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
 datasource db {
   provider = "postgresql"
 }
@@ -14,784 +18,109 @@ enum Role {
   @@map("role")
 }
 
-enum ComplaintSource {
-  CALL
-  WHATSAPP
-  EMAIL
-  DEALER_CODE
-  DEALER_QR
-
-  @@map("complaint_source")
-}
-
-enum ComplaintStatus {
-  NEW
-  ASSIGNED
-  VISIT_SCHEDULED
-  VISIT_COMPLETED
-  CUSTOMER_NOT_AVAILABLE
-  FURTHER_VISIT_REQUIRED
-  ON_HOLD
-  WAITING_FOR_APPROVAL
-  RESOLVED_AT_SITE
-  RTP_PENDING
-  RTP_APPROVED
-  PICKUP_PENDING
-  PICKED_UP
-  RECEIVED_AT_PLANT
-  HANDED_OVER
-  UNDER_DIAGNOSIS
-  UNDER_REPAIR
-  WAITING_FOR_PARTS
-  REPAIR_COMPLETED
-  QC_PASSED
-  READY_FOR_DISPATCH
-  DISPATCHED
-  DELIVERED
-  CLOSED
-
-  @@map("complaint_status")
-}
-
-enum ReviewOutcome {
-  PENDING
-  VERIFIED
-  CORRECTED
-
-  @@map("review_outcome")
-}
-
-enum VisitOutcome {
-  CUSTOMER_NOT_AVAILABLE
-  FURTHER_VISIT_REQUIRED
-  ON_HOLD
-  WAITING_FOR_APPROVAL
-  RESOLVED_AT_SITE
-  RTP_REQUESTED
-
-  @@map("visit_outcome")
-}
-
-enum RtpDecision {
-  APPROVED
-  REJECTED
-
-  @@map("rtp_decision")
-}
-
-enum MovementMode {
-  PICKUP
-  DROP_OFF
-
-  @@map("movement_mode")
-}
-
-enum RepairStatus {
-  UNDER_DIAGNOSIS
-  UNDER_REPAIR
-  WAITING_FOR_PARTS
-  REPAIR_COMPLETED
-  QC_PASSED
-
-  @@map("repair_status")
-}
-
-enum PartAction {
-  REQUIRED
-  ADDED
-  REPLACED
-
-  @@map("part_action")
-}
-
-enum QcResult {
-  PASS
-  FAIL
-
-  @@map("qc_result")
-}
-
-enum ScanState {
-  QUARANTINED
-  CLEAN
-  REJECTED
-
-  @@map("scan_state")
-}
-
-enum ActorKind {
-  STAFF
-  DEALER
-  SYSTEM
-  ANONYMOUS
-
-  @@map("actor_kind")
-}
-
-/// Operational owner
 model Plant {
-  id     String  @id @default(uuid()) @db.Uuid
-  code   String  @unique
-  name   String
-  active Boolean
-
-  membershipByPlantId Membership[] @relation("MembershipPlantId")
-  dealerByPlantId     Dealer[]     @relation("DealerPlantId")
-  complaintByPlantId  Complaint[]  @relation("ComplaintPlantId")
-  auditEventByPlantId AuditEvent[] @relation("AuditEventPlantId")
+  id          String       @id @default(uuid()) @db.Uuid
+  code        String       @unique
+  name        String
+  active      Boolean
+  memberships Membership[]
+  events      AuditEvent[]
 
   @@map("plant")
 }
 
-/// Service region
 model Zone {
   id     String  @id @default(uuid()) @db.Uuid
   code   String  @unique
   name   String
   active Boolean
 
-  complaintByZoneId Complaint[] @relation("ComplaintZoneId")
-
   @@map("zone")
 }
 
-/// Geographic state
 model State {
   id     String  @id @default(uuid()) @db.Uuid
   code   String  @unique
   name   String
   active Boolean
 
-  complaintByStateId Complaint[] @relation("ComplaintStateId")
-
   @@map("state")
 }
 
-/// Individual account independent of login provider
 model AppUser {
-  id          String  @id @default(uuid()) @db.Uuid
-  loginKey    String  @unique @map("login_key")
-  displayName String  @map("display_name")
-  active      Boolean
-
-  membershipByUserId       Membership[]   @relation("MembershipUserId")
-  membershipByGrantedBy    Membership[]   @relation("MembershipGrantedBy")
-  membershipByEndedBy      Membership[]   @relation("MembershipEndedBy")
-  settingByChangedBy       Setting[]      @relation("SettingChangedBy")
-  dealerTokenByIssuedBy    DealerToken[]  @relation("DealerTokenIssuedBy")
-  dealerTokenByRevokedBy   DealerToken[]  @relation("DealerTokenRevokedBy")
-  complaintByRegisteredBy  Complaint[]    @relation("ComplaintRegisteredBy")
-  statusEventByActorId     StatusEvent[]  @relation("StatusEventActorId")
-  serialReviewByReviewedBy SerialReview[] @relation("SerialReviewReviewedBy")
-  assignmentByEngineerId   Assignment[]   @relation("AssignmentEngineerId")
-  assignmentByAssignedBy   Assignment[]   @relation("AssignmentAssignedBy")
-  rtpRequestByRequestedBy  RtpRequest[]   @relation("RtpRequestRequestedBy")
-  rtpRequestByDecidedBy    RtpRequest[]   @relation("RtpRequestDecidedBy")
-  pickupByRecordedBy       Pickup[]       @relation("PickupRecordedBy")
-  plantReceiptByVerifiedBy PlantReceipt[] @relation("PlantReceiptVerifiedBy")
-  handoverByHandedBy       Handover[]     @relation("HandoverHandedBy")
-  repairJobByTechnicianId  RepairJob[]    @relation("RepairJobTechnicianId")
-  repairJobByAssignedBy    RepairJob[]    @relation("RepairJobAssignedBy")
-  repairEventByRecordedBy  RepairEvent[]  @relation("RepairEventRecordedBy")
-  repairPartByRecordedBy   RepairPart[]   @relation("RepairPartRecordedBy")
-  qualityCheckByCheckedBy  QualityCheck[] @relation("QualityCheckCheckedBy")
-  challanByRecordedBy      Challan[]      @relation("ChallanRecordedBy")
-  dispatchByDispatchedBy   Dispatch[]     @relation("DispatchDispatchedBy")
-  deliveryByRecordedBy     Delivery[]     @relation("DeliveryRecordedBy")
-  attachmentByUploadedBy   Attachment[]   @relation("AttachmentUploadedBy")
-  auditEventByActorId      AuditEvent[]   @relation("AuditEventActorId")
+  id           String        @id @default(uuid()) @db.Uuid
+  loginKey     String        @unique @map("login_key")
+  displayName  String        @map("display_name")
+  active       Boolean       @default(false)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  passwordHash String        @map("password_hash")
+  sessions     AuthSession[]
+  memberships  Membership[]  @relation("member")
+  granted      Membership[]  @relation("grantor")
+  ended        Membership[]  @relation("ender")
+  settings     Setting[]
+  events       AuditEvent[]  @relation("actor")
+  affected     AuditEvent[]  @relation("subject")
 
   @@map("app_user")
 }
 
-/// Time-bounded role grant
+model AuthSession {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  user        AppUser   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tokenDigest String    @unique @map("token_digest")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("auth_session")
+}
+
 model Membership {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @map("user_id") @db.Uuid
+  user      AppUser   @relation("member", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   role      Role
   plantId   String?   @map("plant_id") @db.Uuid
+  plant     Plant?    @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   grantedBy String?   @map("granted_by") @db.Uuid
+  grantor   AppUser?  @relation("grantor", fields: [grantedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
   grantedAt DateTime  @default(now()) @map("granted_at") @db.Timestamptz(3)
-  endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
   endedBy   String?   @map("ended_by") @db.Uuid
+  ender     AppUser?  @relation("ender", fields: [endedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(3)
 
-  user          AppUser  @relation("MembershipUserId", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  plant         Plant?   @relation("MembershipPlantId", fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  grantedByUser AppUser? @relation("MembershipGrantedBy", fields: [grantedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  endedByUser   AppUser? @relation("MembershipEndedBy", fields: [endedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
+  @@index([userId, endedAt])
+  @@index([plantId, role])
   @@map("membership")
 }
 
-/// Current non-secret global configuration
 model Setting {
   id         String   @id @default(uuid()) @db.Uuid
   settingKey String   @unique @map("setting_key")
-  value      Json     @db.JsonB
+  value      Json
   changedBy  String   @map("changed_by") @db.Uuid
-  changedAt  DateTime @map("changed_at") @db.Timestamptz(3)
-
-  changedByUser AppUser @relation("SettingChangedBy", fields: [changedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  editor     AppUser  @relation(fields: [changedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  changedAt  DateTime @updatedAt @map("changed_at") @db.Timestamptz(3)
 
   @@map("setting")
 }
 
-/// Dealer identity and administrative owner proposed under O-05
-model Dealer {
-  id      String  @id @default(uuid()) @db.Uuid
-  code    String  @unique
-  name    String
-  plantId String  @map("plant_id") @db.Uuid
-  active  Boolean
-
-  plant                 Plant         @relation("DealerPlantId", fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dealerTokenByDealerId DealerToken[] @relation("DealerTokenDealerId")
-  complaintByDealerId   Complaint[]   @relation("ComplaintDealerId")
-  statusEventByDealerId StatusEvent[] @relation("StatusEventDealerId")
-  attachmentByDealerId  Attachment[]  @relation("AttachmentDealerId")
-  auditEventByDealerId  AuditEvent[]  @relation("AuditEventDealerId")
-
-  @@index([plantId, active])
-  @@map("dealer")
-}
-
-/// Revocable QR credential
-model DealerToken {
-  id          String    @id @default(uuid()) @db.Uuid
-  dealerId    String    @map("dealer_id") @db.Uuid
-  tokenDigest String    @unique @map("token_digest")
-  issuedBy    String    @map("issued_by") @db.Uuid
-  issuedAt    DateTime  @default(now()) @map("issued_at") @db.Timestamptz(3)
-  expiresAt   DateTime? @map("expires_at") @db.Timestamptz(3)
-  revokedBy   String?   @map("revoked_by") @db.Uuid
-  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
-
-  dealer        Dealer   @relation("DealerTokenDealerId", fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  issuedByUser  AppUser  @relation("DealerTokenIssuedBy", fields: [issuedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  revokedByUser AppUser? @relation("DealerTokenRevokedBy", fields: [revokedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
-  @@index([dealerId])
-  @@map("dealer_token")
-}
-
-/// Current customer record
-model Customer {
-  id      String  @id @default(uuid()) @db.Uuid
-  name    String
-  phone   String?
-  email   String?
-  address String?
-  active  Boolean
-
-  complaintByCustomerId Complaint[] @relation("ComplaintCustomerId")
-
-  @@map("customer")
-}
-
-/// Complaint classification
-model Category {
-  id     String  @id @default(uuid()) @db.Uuid
-  code   String  @unique
-  name   String
-  active Boolean
-
-  complaintByCategoryId Complaint[] @relation("ComplaintCategoryId")
-
-  @@map("category")
-}
-
-/// Catalog model
-model ProductModel {
-  id     String  @id @default(uuid()) @db.Uuid
-  code   String  @unique
-  name   String
-  active Boolean
-
-  productUnitByModelId       ProductUnit[] @relation("ProductUnitModelId")
-  complaintByReportedModelId Complaint[]   @relation("ComplaintReportedModelId")
-
-  @@map("product_model")
-}
-
-/// One physical item across all plants
-model ProductUnit {
-  id              String @id @default(uuid()) @db.Uuid
-  modelId         String @map("model_id") @db.Uuid
-  serialDisplay   String @map("serial_display")
-  serialCanonical String @unique @map("serial_canonical")
-
-  productModel                 ProductModel   @relation("ProductUnitModelId", fields: [modelId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  complaintByUnitId            Complaint[]    @relation("ComplaintUnitId")
-  serialReviewByPriorUnitId    SerialReview[] @relation("SerialReviewPriorUnitId")
-  serialReviewByVerifiedUnitId SerialReview[] @relation("SerialReviewVerifiedUnitId")
-
-  @@map("product_unit")
-}
-
-/// Current case and original registration snapshot
-model Complaint {
-  id                 String          @id @default(uuid()) @db.Uuid
-  reference          String          @unique
-  plantId            String          @map("plant_id") @db.Uuid
-  customerId         String          @map("customer_id") @db.Uuid
-  dealerId           String?         @map("dealer_id") @db.Uuid
-  dealerCodeSnapshot String?         @map("dealer_code_snapshot")
-  zoneId             String?         @map("zone_id") @db.Uuid
-  stateId            String?         @map("state_id") @db.Uuid
-  categoryId         String?         @map("category_id") @db.Uuid
-  reportedModelId    String?         @map("reported_model_id") @db.Uuid
-  reportedSn         String?         @map("reported_sn")
-  unitId             String?         @map("unit_id") @db.Uuid
-  previousId         String?         @map("previous_id") @db.Uuid
-  customerName       String          @map("customer_name")
-  phone              String?
-  email              String?
-  address            String?
-  source             ComplaintSource
-  issue              String
-  sapInvoiceRef      String?         @map("sap_invoice_ref")
-  complaintDate      DateTime        @map("complaint_date") @db.Date
-  registeredAt       DateTime        @default(now()) @map("registered_at") @db.Timestamptz(3)
-  registeredBy       String?         @map("registered_by") @db.Uuid
-  status             ComplaintStatus @default(NEW)
-  closedAt           DateTime?       @map("closed_at") @db.Timestamptz(3)
-  version            Int             @default(1)
-
-  plant                       Plant            @relation("ComplaintPlantId", fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  customer                    Customer         @relation("ComplaintCustomerId", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dealer                      Dealer?          @relation("ComplaintDealerId", fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  zone                        Zone?            @relation("ComplaintZoneId", fields: [zoneId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  state                       State?           @relation("ComplaintStateId", fields: [stateId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  category                    Category?        @relation("ComplaintCategoryId", fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  reportedModel               ProductModel?    @relation("ComplaintReportedModelId", fields: [reportedModelId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  unit                        ProductUnit?     @relation("ComplaintUnitId", fields: [unitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  previous                    Complaint?       @relation("ComplaintPreviousId", fields: [previousId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  complaintByPreviousId       Complaint[]      @relation("ComplaintPreviousId")
-  registeredByUser            AppUser?         @relation("ComplaintRegisteredBy", fields: [registeredBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  statusEventByComplaintId    StatusEvent[]    @relation("StatusEventComplaintId")
-  serialReviewByComplaintId   SerialReview[]   @relation("SerialReviewComplaintId")
-  assignmentByComplaintId     Assignment[]     @relation("AssignmentComplaintId")
-  attachmentByComplaintId     Attachment[]     @relation("AttachmentComplaintId")
-  auditEventByComplaintId     AuditEvent[]     @relation("AuditEventComplaintId")
-  commandReceiptByComplaintId CommandReceipt[] @relation("CommandReceiptComplaintId")
-
-  @@index([plantId, status, registeredAt, id])
-  @@index([plantId, registeredAt, id])
-  @@index([unitId, registeredAt])
-  @@index([previousId])
-  @@index([customerId])
-  @@map("complaint")
-}
-
-/// Append-only lifecycle transition
-model StatusEvent {
-  id          String           @id @default(uuid()) @db.Uuid
-  complaintId String           @map("complaint_id") @db.Uuid
-  version     Int
-  fromStatus  ComplaintStatus? @map("from_status")
-  toStatus    ComplaintStatus  @map("to_status")
-  actorId     String?          @map("actor_id") @db.Uuid
-  dealerId    String?          @map("dealer_id") @db.Uuid
-  occurredAt  DateTime         @map("occurred_at") @db.Timestamptz(3)
-  remarks     String?
-
-  complaint Complaint @relation("StatusEventComplaintId", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  actor     AppUser?  @relation("StatusEventActorId", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dealer    Dealer?   @relation("StatusEventDealerId", fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
-  @@unique([complaintId, version])
-  @@map("status_event")
-}
-
-/// Verification or correction history
-model SerialReview {
-  id             String        @id @default(uuid()) @db.Uuid
-  complaintId    String        @map("complaint_id") @db.Uuid
-  visitId        String?       @map("visit_id") @db.Uuid
-  receiptId      String?       @map("receipt_id") @db.Uuid
-  priorUnitId    String?       @map("prior_unit_id") @db.Uuid
-  verifiedUnitId String?       @map("verified_unit_id") @db.Uuid
-  outcome        ReviewOutcome
-  reason         String
-  reviewedBy     String        @map("reviewed_by") @db.Uuid
-  reviewedAt     DateTime      @map("reviewed_at") @db.Timestamptz(3)
-
-  complaint      Complaint     @relation("SerialReviewComplaintId", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  visit          FieldVisit?   @relation("SerialReviewVisitId", fields: [visitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  receipt        PlantReceipt? @relation("SerialReviewReceiptId", fields: [receiptId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  priorUnit      ProductUnit?  @relation("SerialReviewPriorUnitId", fields: [priorUnitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  verifiedUnit   ProductUnit?  @relation("SerialReviewVerifiedUnitId", fields: [verifiedUnitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  reviewedByUser AppUser       @relation("SerialReviewReviewedBy", fields: [reviewedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
-  @@index([complaintId, reviewedAt])
-  @@map("serial_review")
-}
-
-/// One engineer tenure
-model Assignment {
-  id          String    @id @default(uuid()) @db.Uuid
-  complaintId String    @map("complaint_id") @db.Uuid
-  engineerId  String    @map("engineer_id") @db.Uuid
-  assignedBy  String    @map("assigned_by") @db.Uuid
-  assignedAt  DateTime  @map("assigned_at") @db.Timestamptz(3)
-  endedAt     DateTime? @map("ended_at") @db.Timestamptz(3)
-  reason      String?
-
-  complaint                  Complaint     @relation("AssignmentComplaintId", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  engineer                   AppUser       @relation("AssignmentEngineerId", fields: [engineerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  assignedByUser             AppUser       @relation("AssignmentAssignedBy", fields: [assignedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  fieldVisitByAssignmentId   FieldVisit[]  @relation("FieldVisitAssignmentId")
-  notificationByAssignmentId Notification? @relation("NotificationAssignmentId")
-
-  @@index([complaintId, assignedAt])
-  @@index([engineerId, assignedAt])
-  @@map("assignment")
-}
-
-/// One scheduled or attempted visit
-model FieldVisit {
-  id           String        @id @default(uuid()) @db.Uuid
-  assignmentId String        @map("assignment_id") @db.Uuid
-  plannedAt    DateTime      @map("planned_at") @db.Timestamptz(3)
-  actualAt     DateTime?     @map("actual_at") @db.Timestamptz(3)
-  outcome      VisitOutcome?
-  inspected    Boolean?
-  observedSn   String?       @map("observed_sn")
-  findings     String?
-  remarks      String?
-  repairNotes  String?       @map("repair_notes")
-  partsRemarks String?       @map("parts_remarks")
-
-  serialReviewByVisitId SerialReview[] @relation("SerialReviewVisitId")
-  assignment            Assignment     @relation("FieldVisitAssignmentId", fields: [assignmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  rtpRequestByVisitId   RtpRequest[]   @relation("RtpRequestVisitId")
-  attachmentByVisitId   Attachment[]   @relation("AttachmentVisitId")
-
-  @@index([assignmentId, plannedAt])
-  @@map("field_visit")
-}
-
-/// Engineer request and one Plant Admin decision
-model RtpRequest {
-  id            String       @id @default(uuid()) @db.Uuid
-  visitId       String       @map("visit_id") @db.Uuid
-  requestedBy   String       @map("requested_by") @db.Uuid
-  requestedAt   DateTime     @map("requested_at") @db.Timestamptz(3)
-  reason        String
-  decision      RtpDecision?
-  decidedBy     String?      @map("decided_by") @db.Uuid
-  decidedAt     DateTime?    @map("decided_at") @db.Timestamptz(3)
-  decisionNotes String?      @map("decision_notes")
-
-  visit                 FieldVisit   @relation("RtpRequestVisitId", fields: [visitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  requestedByUser       AppUser      @relation("RtpRequestRequestedBy", fields: [requestedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  decidedByUser         AppUser?     @relation("RtpRequestDecidedBy", fields: [decidedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  pickupByRequestId     Pickup[]     @relation("PickupRequestId")
-  attachmentByRequestId Attachment[] @relation("AttachmentRequestId")
-
-  @@index([visitId, requestedAt])
-  @@map("rtp_request")
-}
-
-/// Pickup or direct drop-off movement
-model Pickup {
-  id                String       @id @default(uuid()) @db.Uuid
-  requestId         String       @map("request_id") @db.Uuid
-  mode              MovementMode
-  condition         String
-  collectionDetails String       @map("collection_details")
-  movementNotes     String       @map("movement_notes")
-  challanRef        String?      @map("challan_ref")
-  movedAt           DateTime     @map("moved_at") @db.Timestamptz(3)
-  recordedBy        String       @map("recorded_by") @db.Uuid
-
-  request                RtpRequest    @relation("PickupRequestId", fields: [requestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  recordedByUser         AppUser       @relation("PickupRecordedBy", fields: [recordedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  plantReceiptByPickupId PlantReceipt? @relation("PlantReceiptPickupId")
-  attachmentByPickupId   Attachment[]  @relation("AttachmentPickupId")
-
-  @@index([requestId, movedAt])
-  @@map("pickup")
-}
-
-/// Gate verification for either arrival mode
-model PlantReceipt {
-  id         String   @id @default(uuid()) @db.Uuid
-  pickupId   String   @unique @map("pickup_id") @db.Uuid
-  receivedAt DateTime @map("received_at") @db.Timestamptz(3)
-  verifiedBy String   @map("verified_by") @db.Uuid
-  observedSn String   @map("observed_sn")
-  condition  String
-  reason     String
-  grnRef     String   @map("grn_ref")
-
-  serialReviewByReceiptId SerialReview[] @relation("SerialReviewReceiptId")
-  pickup                  Pickup         @relation("PlantReceiptPickupId", fields: [pickupId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  verifiedByUser          AppUser        @relation("PlantReceiptVerifiedBy", fields: [verifiedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  handoverByReceiptId     Handover?      @relation("HandoverReceiptId")
-  attachmentByReceiptId   Attachment[]   @relation("AttachmentReceiptId")
-
-  @@map("plant_receipt")
-}
-
-/// Separate release to repair centre
-model Handover {
-  id        String   @id @default(uuid()) @db.Uuid
-  receiptId String   @unique @map("receipt_id") @db.Uuid
-  handedAt  DateTime @map("handed_at") @db.Timestamptz(3)
-  handedBy  String   @map("handed_by") @db.Uuid
-  details   String
-
-  receipt               PlantReceipt @relation("HandoverReceiptId", fields: [receiptId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  handedByUser          AppUser      @relation("HandoverHandedBy", fields: [handedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  repairJobByHandoverId RepairJob[]  @relation("RepairJobHandoverId")
-
-  @@map("handover")
-}
-
-/// BRC repair and technician allocation
-model RepairJob {
-  id           String       @id @default(uuid()) @db.Uuid
-  handoverId   String       @map("handover_id") @db.Uuid
-  technicianId String       @map("technician_id") @db.Uuid
-  assignedBy   String       @map("assigned_by") @db.Uuid
-  assignedAt   DateTime     @map("assigned_at") @db.Timestamptz(3)
-  diagnosis    String?
-  faults       String?
-  status       RepairStatus
-  changesMade  String?      @map("changes_made")
-  completedAt  DateTime?    @map("completed_at") @db.Timestamptz(3)
-
-  handover           Handover      @relation("RepairJobHandoverId", fields: [handoverId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  technician         AppUser       @relation("RepairJobTechnicianId", fields: [technicianId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  assignedByUser     AppUser       @relation("RepairJobAssignedBy", fields: [assignedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  repairEventByJobId RepairEvent[] @relation("RepairEventJobId")
-  repairPartByJobId  RepairPart[]  @relation("RepairPartJobId")
-  challanByJobId     Challan[]     @relation("ChallanJobId")
-  attachmentByJobId  Attachment[]  @relation("AttachmentJobId")
-
-  @@index([handoverId])
-  @@map("repair_job")
-}
-
-/// Progress and rework timeline
-model RepairEvent {
-  id         String       @id @default(uuid()) @db.Uuid
-  jobId      String       @map("job_id") @db.Uuid
-  sequenceNo Int          @map("sequence_no")
-  status     RepairStatus
-  notes      String
-  recordedBy String       @map("recorded_by") @db.Uuid
-  occurredAt DateTime     @map("occurred_at") @db.Timestamptz(3)
-
-  job                        RepairJob     @relation("RepairEventJobId", fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  recordedByUser             AppUser       @relation("RepairEventRecordedBy", fields: [recordedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  qualityCheckByCompletionId QualityCheck? @relation("QualityCheckCompletionId")
-
-  @@unique([jobId, sequenceNo])
-  @@map("repair_event")
-}
-
-/// BRC part catalog
-model SparePart {
-  id            String  @id @default(uuid()) @db.Uuid
-  code          String  @unique
-  name          String
-  description   String?
-  unitOfMeasure String  @map("unit_of_measure")
-  active        Boolean
-
-  repairPartByPartId RepairPart[] @relation("RepairPartPartId")
-
-  @@map("spare_part")
-}
-
-/// Formal part usage or requirement
-model RepairPart {
-  id         String     @id @default(uuid()) @db.Uuid
-  jobId      String     @map("job_id") @db.Uuid
-  partId     String     @map("part_id") @db.Uuid
-  action     PartAction
-  quantity   Decimal    @db.Decimal(18, 4)
-  remarks    String?
-  recordedBy String     @map("recorded_by") @db.Uuid
-  recordedAt DateTime   @default(now()) @map("recorded_at") @db.Timestamptz(3)
-
-  job            RepairJob @relation("RepairPartJobId", fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  part           SparePart @relation("RepairPartPartId", fields: [partId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  recordedByUser AppUser   @relation("RepairPartRecordedBy", fields: [recordedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
-  @@index([jobId, partId])
-  @@map("repair_part")
-}
-
-/// One QC attempt against completed work
-model QualityCheck {
-  id           String   @id @default(uuid()) @db.Uuid
-  completionId String   @unique @map("completion_id") @db.Uuid
-  result       QcResult
-  remarks      String?
-  checkedBy    String   @map("checked_by") @db.Uuid
-  checkedAt    DateTime @map("checked_at") @db.Timestamptz(3)
-
-  completion       RepairEvent  @relation("QualityCheckCompletionId", fields: [completionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  checkedByUser    AppUser      @relation("QualityCheckCheckedBy", fields: [checkedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dispatchByQcId   Dispatch[]   @relation("DispatchQcId")
-  attachmentByQcId Attachment[] @relation("AttachmentQcId")
-
-  @@map("quality_check")
-}
-
-/// Externally issued DC under proposed O-04 policy
-model Challan {
-  id         String   @id @default(uuid()) @db.Uuid
-  jobId      String   @map("job_id") @db.Uuid
-  dcNumber   String   @map("dc_number")
-  dcDate     DateTime @map("dc_date") @db.Date
-  details    String
-  recordedBy String   @map("recorded_by") @db.Uuid
-  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
-
-  job                   RepairJob    @relation("ChallanJobId", fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  recordedByUser        AppUser      @relation("ChallanRecordedBy", fields: [recordedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dispatchByChallanId   Dispatch?    @relation("DispatchChallanId")
-  attachmentByChallanId Attachment[] @relation("AttachmentChallanId")
-
-  @@index([jobId])
-  @@index([dcNumber])
-  @@map("challan")
-}
-
-/// Shipment against eligible QC and DC
-model Dispatch {
-  id           String   @id @default(uuid()) @db.Uuid
-  challanId    String   @unique @map("challan_id") @db.Uuid
-  qcId         String   @map("qc_id") @db.Uuid
-  courier      String
-  trackingRef  String   @map("tracking_ref")
-  dispatchedAt DateTime @map("dispatched_at") @db.Timestamptz(3)
-  remarks      String?
-  dispatchedBy String   @map("dispatched_by") @db.Uuid
-
-  challan                Challan      @relation("DispatchChallanId", fields: [challanId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  qc                     QualityCheck @relation("DispatchQcId", fields: [qcId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dispatchedByUser       AppUser      @relation("DispatchDispatchedBy", fields: [dispatchedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  deliveryByDispatchId   Delivery?    @relation("DeliveryDispatchId")
-  attachmentByDispatchId Attachment[] @relation("AttachmentDispatchId")
-
-  @@index([qcId])
-  @@index([dispatchedAt])
-  @@map("dispatch")
-}
-
-/// Delivery confirmation separate from closure
-model Delivery {
-  id              String   @id @default(uuid()) @db.Uuid
-  dispatchId      String   @unique @map("dispatch_id") @db.Uuid
-  deliveredAt     DateTime @map("delivered_at") @db.Timestamptz(3)
-  acknowledgement String?
-  remarks         String?
-  recordedBy      String   @map("recorded_by") @db.Uuid
-  recordedAt      DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
-
-  dispatch               Dispatch     @relation("DeliveryDispatchId", fields: [dispatchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  recordedByUser         AppUser      @relation("DeliveryRecordedBy", fields: [recordedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  attachmentByDeliveryId Attachment[] @relation("AttachmentDeliveryId")
-
-  @@map("delivery")
-}
-
-/// Private object metadata for a case or one related event
-model Attachment {
-  id          String    @id @default(uuid()) @db.Uuid
-  complaintId String    @map("complaint_id") @db.Uuid
-  visitId     String?   @map("visit_id") @db.Uuid
-  requestId   String?   @map("request_id") @db.Uuid
-  pickupId    String?   @map("pickup_id") @db.Uuid
-  receiptId   String?   @map("receipt_id") @db.Uuid
-  jobId       String?   @map("job_id") @db.Uuid
-  qcId        String?   @map("qc_id") @db.Uuid
-  challanId   String?   @map("challan_id") @db.Uuid
-  dispatchId  String?   @map("dispatch_id") @db.Uuid
-  deliveryId  String?   @map("delivery_id") @db.Uuid
-  purpose     String
-  storageKey  String    @unique @map("storage_key")
-  mediaType   String    @map("media_type")
-  byteSize    BigInt    @map("byte_size")
-  scanState   ScanState @default(QUARANTINED) @map("scan_state")
-  uploadedBy  String?   @map("uploaded_by") @db.Uuid
-  dealerId    String?   @map("dealer_id") @db.Uuid
-  uploadedAt  DateTime  @default(now()) @map("uploaded_at") @db.Timestamptz(3)
-
-  complaint      Complaint     @relation("AttachmentComplaintId", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  visit          FieldVisit?   @relation("AttachmentVisitId", fields: [visitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  request        RtpRequest?   @relation("AttachmentRequestId", fields: [requestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  pickup         Pickup?       @relation("AttachmentPickupId", fields: [pickupId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  receipt        PlantReceipt? @relation("AttachmentReceiptId", fields: [receiptId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  job            RepairJob?    @relation("AttachmentJobId", fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  qc             QualityCheck? @relation("AttachmentQcId", fields: [qcId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  challan        Challan?      @relation("AttachmentChallanId", fields: [challanId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dispatch       Dispatch?     @relation("AttachmentDispatchId", fields: [dispatchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  delivery       Delivery?     @relation("AttachmentDeliveryId", fields: [deliveryId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  uploadedByUser AppUser?      @relation("AttachmentUploadedBy", fields: [uploadedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dealer         Dealer?       @relation("AttachmentDealerId", fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
-  @@index([complaintId, uploadedAt])
-  @@map("attachment")
-}
-
-/// One durable notice per assignment
-model Notification {
-  id           String    @id @default(uuid()) @db.Uuid
-  assignmentId String    @unique @map("assignment_id") @db.Uuid
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  readAt       DateTime? @map("read_at") @db.Timestamptz(3)
-
-  assignment Assignment @relation("NotificationAssignmentId", fields: [assignmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
-  @@map("notification")
-}
-
-/// Append-only access and change log
 model AuditEvent {
-  id          String    @id @default(uuid()) @db.Uuid
-  actorId     String?   @map("actor_id") @db.Uuid
-  dealerId    String?   @map("dealer_id") @db.Uuid
-  actorKind   ActorKind @map("actor_kind")
-  action      String
-  targetType  String    @map("target_type")
-  targetId    String?   @map("target_id") @db.Uuid
-  complaintId String?   @map("complaint_id") @db.Uuid
-  plantId     String?   @map("plant_id") @db.Uuid
-  requestId   String    @map("request_id") @db.Uuid
-  safeSummary String    @map("safe_summary")
-  occurredAt  DateTime  @map("occurred_at") @db.Timestamptz(3)
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  actor      AppUser? @relation("actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  subjectId  String?  @map("subject_id") @db.Uuid
+  subject    AppUser? @relation("subject", fields: [subjectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  plantId    String?  @map("plant_id") @db.Uuid
+  plant      Plant?   @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  action     String
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
 
-  actor     AppUser?   @relation("AuditEventActorId", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dealer    Dealer?    @relation("AuditEventDealerId", fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  complaint Complaint? @relation("AuditEventComplaintId", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  plant     Plant?     @relation("AuditEventPlantId", fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
-  @@index([targetType, targetId, occurredAt])
-  @@index([plantId, occurredAt])
   @@index([actorId, occurredAt])
+  @@index([subjectId, occurredAt])
   @@map("audit_event")
-}
-
-/// Successful retry key and result
-model CommandReceipt {
-  id            String   @id @default(uuid()) @db.Uuid
-  operation     String
-  scopeDigest   String   @map("scope_digest")
-  keyDigest     String   @map("key_digest")
-  payloadDigest String   @map("payload_digest")
-  complaintId   String   @map("complaint_id") @db.Uuid
-  resultType    String   @map("result_type")
-  resultId      String   @map("result_id") @db.Uuid
-  recordedAt    DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
-
-  complaint Complaint @relation("CommandReceiptComplaintId", fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-
-  @@unique([operation, scopeDigest, keyDigest])
-  @@map("command_receipt")
 }

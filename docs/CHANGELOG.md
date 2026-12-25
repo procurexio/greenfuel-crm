@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 09 employee authentication — 25 Dec 2026
+
+- Added employee sign-in and sign-out, administrator-only internal provisioning and deactivation services, server policies, credential hashing and revocable session storage.
+- Scoped the executable schema to eight models and added review-only migration SQL. Preserved the full design draft.
+- Added isolated local database configuration, policy and service tests, and sign-in page smoke coverage. Live authentication and database tests await migration approval.
+
 ## Local development foundation — 25 Dec 2026
 
 - Initialized the local App Router shell, strict TypeScript, Tailwind, shadcn/ui source and pinned npm tooling.

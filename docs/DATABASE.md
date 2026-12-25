@@ -1,10 +1,24 @@
 # Database design — PostgreSQL design baseline
 
-Status: relational baseline accepted for preparation. The [Prisma draft](greenfuel.draft.prisma) awaits review and validation. Confirm identity, scope, DC and workflow questions before schema migrations. PostgreSQL is preferred under A-001, pending host verification. Use UUID/internal primary keys where suitable, separate public complaint references, unique canonical SN, explicit foreign keys, indexes, UTC timestamps, transaction-safe transitions and migration versioning.
+The full [Prisma draft](greenfuel.draft.prisma) was validated as a design baseline in A-012. Phase 09 replaces the executable copy only. Confirm scope, DC and workflow questions before operational migrations. PostgreSQL host verification remains pending.
 
-## Local validation candidate — 25 December 2026
+## Phase 09 executable subset — 25 December 2026
 
-[prisma/schema.prisma](../prisma/schema.prisma) derives from the unchanged [review draft](greenfuel.draft.prisma). The candidate is for CLI validation only. The following proposals do not grant rights or authorize migrations.
+The [current schema](../prisma/schema.prisma) and [first migration proposal](../prisma/migrations/0001_employee_access/migration.sql) supersede the local validation copy. The 33-table [historical design](greenfuel.draft.prisma) below remains the future design reference. No operational tables are included in this migration.
+
+| Tables | Current scope |
+|---|---|
+| plant, zone, state | Independent organization references with unique codes. No assumed geographic hierarchy. |
+| app_user | Canonical unique login, name, active flag default false, created timestamp and salted versioned password verifier. |
+| membership | Five role codes, nullable plant only for global admin, actor and time history. A missing grantor is reserved for initial global bootstrap. |
+| auth_session | User FK, unique digest, creation, expiry and optional revocation, indexed by user/revocation and expiry. |
+| setting, audit_event | Non-secret configuration with editor FK and security-event history with optional actor, subject and plant. Anonymous denials omit the actor. Never record submitted passwords or tokens. |
+
+The SQL adds scope and chronology checks, normalized login format, a partial unique index per live plant grant and at most one live global grant. A transaction advisory lock serializes account-state and membership changes. Deferred constraint triggers require an active global administrator after membership changes or account updates/deletes. An empty installation has no administrator until separately authorized bootstrap. End the old grant before inserting a successor in the same transaction. Deny runtime TRUNCATE and DDL. See [PostgreSQL trigger semantics](https://www.postgresql.org/docs/current/sql-createtrigger.html) and [local database instructions](LOCAL_POSTGRES.md). Trigger behavior, grants and concurrency tests remain pending. Preserve custom SQL during future schema diffs.
+
+## Historical local validation candidate — 25 December 2026
+
+At A-012 the candidate was a validation copy of the unchanged [review draft](greenfuel.draft.prisma). The following proposals do not grant rights or authorize migrations.
 
 | Review area | Proposed treatment pending confirmation |
 |---|---|

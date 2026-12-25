@@ -1,5 +1,14 @@
 # Decision log
 
+## Phase 09 — 25 December 2026
+
+A-013. Aman authorized administrator-controlled employee credentials, revocable sessions, scoped RBAC and preparation of the first migration for review. No public sign-up, migration execution or production access. This supersedes the local authentication deferral under A-012. No new operational business policies confirmed.
+
+- Compatibility review found next-auth 4.24.15 declares Next 16 and React 19 peer support. The @auth/prisma-adapter 2.11.3 peer range admits Prisma Client 7, but the [adapter schema](https://authjs.dev/getting-started/adapters/prisma) differs from the reviewed employee model. The [Credentials provider](https://next-auth.js.org/providers/credentials) requires JWT sessions. Choose opaque database sessions with live grant checks and immediate server-side revocation on subsequent requests. See [session trade-offs](https://authjs.dev/concepts/session-strategies). No Auth.js dependency or claim of tested adapter integration.
+- Use Prisma Client and adapter-pg 7.10.1 with the pinned CLI. Preserve the 33-model draft and use eight tables now. Fixed permission keys remain in server code. SQL guards and transaction boundaries are documented in [DATABASE.md](DATABASE.md).
+- Local technical defaults use lowercase ASCII login keys, 15–256 characters on new passwords, no password trimming, Node scrypt with random 16-byte salt, N=131072, r=8, p=1 and constant-time comparison. Unknown users incur the same derivation. See [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html). The eight-hour lifetime and throttle limits are reviewable local defaults.
+- O-07 still covers first-admin provisioning, succession, recovery, MFA, identity integration and hosting. Local PostgreSQL installation and migration acceptance remain separate. O-02 zone scope and shared-master decisions remain open.
+
 Each entry distinguishes a confirmed requirement from a proposed implementation detail. When confirmed, add date/source and affected documents; never erase prior decisions.
 
 ## Confirmed — GreenFuel answers provided by Aman, 25 Dec 2026

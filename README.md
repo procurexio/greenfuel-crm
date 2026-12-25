@@ -3,7 +3,7 @@
 Responsive complaint management and product repair workflow for GreenFuel. Field engineers access the web application through mobile browsers. The application will run on GreenFuel's existing Windows Server after infrastructure assessment.
 
 ## Current stage
-The local Next.js foundation provides a static status page and a validation-only Prisma candidate. No business features, authentication, database or deployment are configured. The original scope and subsequent clarifications are captured in the requirements and decision log.
+Phase 09 adds employee authentication and scoped authorization. The [first migration](prisma/migrations/0001_employee_access/migration.sql) is for review only. The local sign-in page stays unavailable without database configuration. No bootstrap account, public registration, complaint features or deployment.
 
 ## Start here
 1. Read [AGENTS.md](AGENTS.md) and [requirements](docs/REQUIREMENTS.md).
@@ -25,7 +25,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. No environment file is necessary. If needed, copy .env.example to .env.local. Next validates optional DATABASE_URL during configuration. Only a loopback PostgreSQL URL for greenfuel_dev without query overrides is accepted. No connection is made. Never supply production values.
+Open http://127.0.0.1:3000 or /login. Leave database variables unset for the unconfigured shell. See [local PostgreSQL setup](docs/LOCAL_POSTGRES.md) for isolated development and test roles, environment rules and pending approvals. Never supply production values. Use `npm run prisma:generate` after installation for IDE types. Development, type checking and builds generate the local client automatically.
 
 ## Verification
 
@@ -42,4 +42,4 @@ Use `npx playwright install chromium` once for Playwright's managed browser. Alt
 | `npm run test:smoke` | After build, start a temporary server at 127.0.0.1:3187 and test desktop and mobile layouts |
 | `npm start` | Preview the existing build on loopback |
 
-Keep [the original design draft](docs/greenfuel.draft.prisma) unchanged. The [candidate](prisma/schema.prisma) has no generator or database URL. Database provisioning and migrations require separate approval.
+Keep [the full design draft](docs/greenfuel.draft.prisma) unchanged. The [executable schema](prisma/schema.prisma) includes only organization and employee access. Verification does not apply migrations or exercise database-backed login.

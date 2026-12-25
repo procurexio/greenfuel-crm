@@ -16,4 +16,11 @@ test("serves the local application shell", async ({ page }) => {
     ),
   ).toBe(true);
   expect(errors).toEqual([]);
+  await page.getByRole("link", { name: "Employee sign-in" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Employee sign-in" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /register|sign up/i }),
+  ).toHaveCount(0);
 });

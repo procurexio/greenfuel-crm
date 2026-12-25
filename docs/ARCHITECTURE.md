@@ -6,7 +6,7 @@ Aman approved the modular monolith on 25 December 2026 under [A-001](DECISIONS.m
 
 - Next.js App Router with React and strict TypeScript. Tailwind CSS and shadcn/ui provide reusable controls. React Hook Form handles interactive forms. Zod validates inputs on the server even when a form validates locally.
 - PostgreSQL with Prisma ORM and reviewed versioned migrations.
-- Auth.js subject to identity, session and runtime compatibility review. Application policies own authorization independently of the session library.
+- Local employee passwords and opaque database sessions under A-013. Auth.js was evaluated and deferred. Application policies own authorization.
 - Recharts for dashboards and ExcelJS for scoped exports.
 - Vitest for unit and integration tests, Playwright for browser tests, ESLint and Prettier for code quality. Use Git and commit one package manager lockfile when initialized.
 - Proposed Windows hosting uses a supervised Node process behind an HTTPS proxy with private database and file storage. IIS is a candidate.
@@ -84,7 +84,15 @@ Review [deployment discovery](DEPLOYMENT.md) with the server owner under O-07. C
 
 The status page and root layout live in src/app. Shared shadcn/ui source lives in src/components/ui with the class merge helper in src/lib/utils.ts. Tailwind uses the PostCSS plugin and CSS theme variables. The local shell uses system fonts and no external services. Its styling is provisional pending branding.
 
-Next configuration parses only declared server settings via src/config/environment.ts. Do not export parsed environment values through Next's client configuration. Prisma tooling reads prisma/schema.prisma separately, without a runtime client. Vitest and Playwright discover tests/unit and tests/smoke respectively.
+Next configuration parses only declared server settings via src/config/environment.ts. Do not export parsed environment values through Next's client configuration. Vitest and Playwright discover tests/unit and tests/smoke respectively.
+
+### Phase 09 employee access
+
+The dynamic /login page and same-origin Next Server Actions use the server-side auth service. src/features/auth separates strict input schemas, identity projections, credential hashing, session tokens, cookie settings, throttling, policy, service and repository. src/lib/server/database.ts lazily creates a Prisma client with the PostgreSQL adapter. Neither the status page nor a missing session needs a database query. Secret material and database modules remain server-only.
+
+The server issues a new 32-byte random token per successful login and persists only its SHA-256 digest. The host-only, HttpOnly, SameSite=Strict cookie expires after eight hours and uses Secure in production mode. HTTP is only for loopback development. Every session lookup verifies absolute expiry, revocation, active employee and current grants at active plants. No role claims in cookies. Logout revokes the row before removing the cookie. Password changes and account disablement also invalidate sessions in the proposed SQL. Revocation takes effect at the next lookup. It cannot cancel already completed work.
+
+Login checks the verifier outside the transaction, locks and rechecks the account before writing the session and audit together. Privileged internal commands re-read the actor in a serializable transaction. A conflict fails closed. There is no account management UI or public provisioning action. Login throttling is per process, five attempts per normalized key per minute, at most 500 keys per window and two concurrent password checks. Shared rate limiting, monitoring, idle timeout policy, MFA and recovery require review before external exposure.
 
 Create src/features/<feature>/schemas and server service, policy and data access files when an authorized use case needs them. Use server-only imports on database and privileged server modules. No feature directories, API handlers or persistence wrappers are needed for a static route.
 

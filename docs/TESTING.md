@@ -1,6 +1,6 @@
 # Testing strategy and acceptance
 
-Status: plan, no application tests executed yet. Use synthetic records and isolated test DB. Never test against production customer data. Choose test framework versions after stack confirmation.
+Phase 09 runs Vitest unit tests and Playwright browser smoke tests. See [progress](PROGRESS.md) for results. The acceptance matrix below remains a plan. Mocked service cases do not verify SQL or live login. Use synthetic records and the [isolated test database](LOCAL_POSTGRES.md) only after migration approval. Never test against production customer data.
 
 ## Test layers
 Unit (pure SLA, validation, workflow guards, authorization policy), integration (database transactions, uniqueness, scope, API and files), e2e (representative browser flows on desktop/mobile), UAT with GreenFuel process owners, deployment smoke/backup restore. CI should run lint, formatting check, typecheck, unit/integration and build; e2e on appropriate environment.

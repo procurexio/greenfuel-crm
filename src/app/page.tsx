@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -36,9 +37,15 @@ export default function Home() {
             Application shell is running
           </h2>
           <p className="mt-2 leading-relaxed text-muted-foreground">
-            This page runs without a database connection. Sign-in and complaint
-            workflows are not enabled.
+            Employee access requires the local database. Complaint workflows are
+            not enabled.
           </p>
+          <Link
+            className="mt-5 inline-block font-semibold text-primary underline"
+            href="/login"
+          >
+            Employee sign-in
+          </Link>
         </div>
       </Card>
     </main>

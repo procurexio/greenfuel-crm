@@ -11,6 +11,7 @@ export default defineConfig([
     extends: [next.configs["core-web-vitals"], hooks.configs.flat.recommended],
   },
   globalIgnores([
+    "src/generated/**",
     ".next/**",
     "next-env.d.ts",
     "coverage/**",

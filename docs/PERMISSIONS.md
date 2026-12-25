@@ -1,5 +1,19 @@
 # Role-based access control (RBAC)
 
+## Phase 09 implemented scope
+
+The server policy in src/features/auth/server/policy.ts is the executable allowlist. Fixed role codes map to permission keys in code. Database membership records supply current scoped grants. No editable permission tables or client-supplied actor claims. Missing users, inactive accounts, unknown actions and missing or mismatched plant IDs are denied.
+
+| Grant | Current policy keys |
+|---|---|
+| APPLICATION_ADMIN, no plant | access.manage, settings.manage, audit.read, reports.global |
+| PLANT_ADMIN, matching plant | complaints.create, complaints.assign, rtp.decide, reports.plant |
+| FIELD_ENGINEER, matching plant and current assigned engineer ID | visits.record, rtp.request |
+| PLANT_TEAM, matching plant | pickup.record, receipt.record, handover.record |
+| BRC, matching plant | repair.record, spares.record, qc.record, dispatch.record |
+
+Operational keys are policy tests only. Future commands must resolve plant, current assignment and workflow eligibility from the database before a write. Current internal provisioning requires a live Application Administrator session, a new unique employee, one active plant and one non-global role. Administrators cannot deactivate themselves or a global account through these commands. Global succession requires a separate controlled procedure. Plant Admin delegation, zone filtering, shared master changes, historic cross-plant access and closure permissions remain unresolved and unavailable.
+
 Design baseline. Confirmed operational owners are fixed; proposed permissions implement least privilege. Authorization evaluates permission AND resource scope AND valid workflow transition. Deny by default; enforce in server services and endpoints, not only the UI.
 
 ## Role definitions

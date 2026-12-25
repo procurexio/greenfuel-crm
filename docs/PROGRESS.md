@@ -28,15 +28,21 @@ System design. Aman approved A-001 on 25 December 2026 following the initial doc
 - Added [greenfuel.draft.prisma](greenfuel.draft.prisma) and updated DATABASE.md, DECISIONS.md, CHANGELOG.md and this handoff. Reviewed normalization, access, SQL-only constraints, concurrent changes and authentication dependencies.
 - Static checks matched 257 scalar columns across 33 models to the dictionary, paired 77 named relations, checked index field references and 52 diagram edges, counted 12 enums and checked local links and Git whitespace. Prisma CLI unavailable. No Prisma validation, diagram rendering, migration, database connection, dependency installation or runtime testing. Repository application scripts remain unavailable.
 
-## Current stage — local foundation, 25 December 2026
+## Local foundation history, 25 December 2026
 
 - Started from clean main tracking origin/main at 6a012e8. A-012 authorizes local initialization. Added src/app, shared UI and environment schema, npm manifest and lockfile, tooling configuration, candidate Prisma schema and tests. Updated README, Git exclusions, architecture, database review, decisions, changelog and this record.
 - Verified Node 24.22.1 and npm 11.19.1. Resolved ESLint 9 deprecation and preset peer restrictions using ESLint 10 with the standalone Next plugin. npm ls and offline npm ci dry run passed. npm reported install-script policy warnings for Prisma and its engines. No blanket script approval added.
 - npm run verify passed with PLAYWRIGHT_CHANNEL=msedge. ESLint, Prettier, strict type checking, Prisma 7.10.1 validate and format check, 7 Vitest tests, Next build and 2 Playwright checks (desktop and mobile emulation). Rechecked formatting and TypeScript after explicitly disabling allowJs. Git exclusions tested. Historical schema unchanged. No database connection, migrations, feature implementation or deployment.
 
+## Current stage — Phase 09, 25 December 2026
+
+- Started on main at 42ca9e5 with a pre-existing AGENTS.md change excluded from the task. Updated employee authentication, RBAC, server database access, local environment and npm configuration, Prisma schema, review SQL, tests and related docs. See A-013.
+- No local PostgreSQL service, PATH tools, standard Windows installation or port 5432 listener detected. See [setup and pending tests](LOCAL_POSTGRES.md). No installation of PostgreSQL, database connection, migration, bootstrap or deployment.
+- npm run verify passed including lint, formatting, strict types, Prisma generation/validation/format, production-mode build and 2 Edge smoke cases (desktop and mobile emulation with no credentials). The initial 31 unit tests passed. After adding mocked service cases, reran lint, format check, tsc and Vitest successfully with 36 tests across 4 files. The offline diff generated SQL only. No database behavior verified.
+
 ## Next task
-1. Review the draft and ten provisional recommendations with Aman, starting with plant scope and dealer routing. Confirm remaining O-01 through O-08 dependencies, form samples and workflow cardinalities before final Prisma design.
-2. Continue [Windows Server discovery](DEPLOYMENT.md) in parallel. Confirm identity provider and production compatibility before any server installation.
+1. Review migration 0001, restricted grants and first administrator bootstrap with Aman. Obtain explicit approval before applying the migration to an isolated local test database. Exercise the pending database tests before enabling development accounts.
+2. Continue Windows discovery separately. Keep unresolved business and geographic policies out of the implementation.
 
 ## Pending
 Final schema approval, database provisioning, migrations, business features, authorization and integration tests, CI, UAT and deployment remain pending.
