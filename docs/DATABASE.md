@@ -2,6 +2,10 @@
 
 The full [Prisma draft](greenfuel.draft.prisma) was validated as a design baseline in A-012. Phase 09 replaces the executable copy only. Confirm scope, DC and workflow questions before operational migrations. PostgreSQL host verification remains pending.
 
+## Phase 09B.2 inspection
+
+Local PostgreSQL 17.12 installed. Aman confirmed SCRAM password encryption and no GreenFuel roles or databases. The [provisioning proposal](LOCAL_POSTGRES.md) keeps NOLOGIN owners, separate migrators and restricted runtime roles. Execute CREATE DATABASE outside transaction blocks and grant privileges only within the matching database. Review ordered host rules before the general localhost entries. No provisioning or migration execution yet. Production inventory is recorded separately in DEPLOYMENT.md.
+
 ## Phase 09B migration review
 
 The Prisma 7.10.1 offline empty-to-schema diff matched the generated portion of 0001 including eight tables and nine restrictive FKs. Checked plant and employee references, membership actor history, session owner, configuration editor and nullable audit references. The role and partial indexes enforce one live global grant and one live plant grant per employee/role/plant. The partial indexes and trigger functions require separate PostgreSQL testing.

@@ -1,5 +1,9 @@
 # Decision log
 
+## A-015 — Host edition correction, Aman, 25 December 2026
+
+The future production host runs Windows 11 Pro x64 per Aman's inspection. This corrects the Windows Server edition assumption in A-014 and earlier documents while preserving the selected stack and local-only development/testing requirement. Reconcile NFR-04 with the host owner before release. The [reported inventory](DEPLOYMENT.md) is preliminary. Require verified database TLS, listener and network review, supported operating conditions and explicit release approval. No deployment authorized.
+
 ## Phase 09B — 25 December 2026
 
 A-014. Aman selected local Windows development and testing, with a future isolated supervised Node.js and Next.js production server behind Nginx on GreenFuel's shared Windows Server. Use PostgreSQL and win-acme with Let's Encrypt PEM export. This supersedes the IIS candidate and server-side test environment assumptions. No production action authorized. Review the [deployment gates](DEPLOYMENT.md), including Windows Nginx limitations.

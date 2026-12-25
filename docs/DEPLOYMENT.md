@@ -1,14 +1,72 @@
-# Deployment plan — existing Windows Server
+# Deployment plan — shared Windows 11 Pro host
 
 A-014 selects Nginx, win-acme, a supervised Next.js production process and PostgreSQL. Preparation only. No server inspection or deployment. Obtain authorized configuration details before confirming runtime versions and hosting configuration. Avoid changes to other hosted projects.
 
+## Phase 09B.2 host report — supplied by Aman, 25 December 2026
+
+The intended machine is **Windows 11 Pro x64**, version 10.0.26300, serving other projects. Earlier references to Windows Server describe the machine's intended function. A-015 records the edition correction. No remote inspection, configuration or deployment was performed by Codex.
+
+| Reported inventory | Details |
+|---|---|
+| CPU and RAM | 8 logical processors, 31.69 GB RAM |
+| Disk usage and free space | C: 93.27 GB used, 155.83 GB free. D: 14.85 GB used, 208.93 GB free. |
+| Database | PostgreSQL server and client 17.12, postgresql-x64-17 running, automatic startup. Administrator authenticated at 127.0.0.1 port 5432. No GreenFuel databases reported. |
+| Settings | listen_addresses = '*', password_encryption = scram-sha-256, ssl = off, max_connections = 100, shared_buffers = 128MB, timezone = Asia/Calcutta |
+| Storage | C:\Program Files\PostgreSQL\17\data with postgresql.conf and pg_hba.conf. Keep PostgreSQL here unless a separate data move is approved. |
+
+**Release blockers.** Successful authentication conflicts with the reported empty PowerShell listener result. Verify the OS socket owner and PostgreSQL backend in the same machine and network context. Wildcard binding alone does not establish external reachability. Roles, effective HBA rules, firewall policy, existing workload, peak memory, disk I/O and backup capacity remain unknown. The connection ceiling is shared. Do not allocate all 100 slots to CRM or tune the cluster from this snapshot.
+
+PostgreSQL SSL is off. The runtime requires verified TLS even for a production loopback connection. Provision a trusted database chain and certificate matching the approved host, then verify the application connection and reject unencrypted production sessions under a separately approved DBA change. [PostgreSQL TLS setup](https://www.postgresql.org/docs/17/ssl-tcp.html) is separate from Nginx browser TLS. Never disable certificate verification or bypass production validation.
+
+### Compatibility decision
+
+[Microsoft release history](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information) lists the 26300 family under 26H2. Confirm DisplayVersion, full revision, patch channel and [Pro lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) before sign-off. [Node 24 x64](https://github.com/nodejs/node/blob/v24.x/BUILDING.md) and [Next.js](https://nextjs.org/docs/app/getting-started/installation) support Windows. The [PostgreSQL 17 installer matrix](https://www.postgresql.org/download/windows/) names Server 2019/2022 as tested platforms and describes comparable desktop releases as expected to work. This is not a production certification for this PC. Verify the supported [win-acme](https://www.win-acme.com/manual/getting-started) build, scheduled renewal identity and the Windows Nginx limitations below. Obtain IT approval for desktop licensing, availability, unattended restarts, sleep policy, update windows, power recovery, endpoint security and recovery targets. Capacity is preliminary.
+
+Proposed only, subject to D: reliability and ACL review: D:\GreenFuelCRM\releases\<sha>, shared\attachments, shared\logs and shared\config beneath that dedicated root. Keep certificate keys in an independently protected store. Use separate off-host backups. No folders created.
+
+### Operator checklist for the future host — read-only
+
+Only an authorized operator on that machine should run this block. Keep raw host, network and role information private. No provisioning, reload, service, proxy or firewall changes. Run in elevated PowerShell for full socket visibility.
+
+```powershell
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' |
+  Select-Object ProductName, DisplayVersion, CurrentBuild, UBR
+Get-Service -Name postgresql-x64-17
+Get-NetTCPConnection -State Listen -LocalPort 5432 -ErrorAction Stop |
+  Select-Object LocalAddress,LocalPort,OwningProcess,@{Name='Process';Expression={(Get-Process -Id $_.OwningProcess).ProcessName}}
+netstat.exe -ano -p TCP | Select-String ':5432\s'
+Get-NetFirewallProfile | Select-Object Name,Enabled,DefaultInboundAction
+$bin = 'C:\Program Files\PostgreSQL\17\bin'
+& "$bin\pg_isready.exe" -h 127.0.0.1 -p 5432 -U postgres -d postgres
+& "$bin\psql.exe" -X -W -h 127.0.0.1 -p 5432 -U postgres -d postgres
+```
+
+At the password prompt enter the local database administrator password on that machine only. Inside psql:
+
+```sql
+BEGIN READ ONLY;
+SELECT current_database(), inet_server_addr(), inet_server_port(), pg_backend_pid();
+SELECT name, setting FROM pg_settings WHERE name IN
+ ('server_version','port','listen_addresses','ssl','password_encryption','data_directory','hba_file','config_file');
+SELECT ssl, version FROM pg_stat_ssl WHERE pid = pg_backend_pid();
+SELECT rule_number, type, database, user_name, address, netmask, auth_method, error IS NOT NULL AS invalid
+FROM pg_hba_file_rules ORDER BY rule_number;
+SELECT count(*) AS crm_roles FROM pg_roles WHERE rolname ~ '^greenfuel_';
+SELECT count(*) AS crm_databases FROM pg_database WHERE datname ~ '^greenfuel_';
+SELECT backend_type, count(*) FROM pg_stat_activity WHERE pid <> pg_backend_pid() GROUP BY backend_type;
+COMMIT;
+\q
+```
+
+If the listener is still missing, repeat both socket commands in another elevated shell while psql remains connected. Check host context, port, IPv4/IPv6 and forwarding with IT. The backend PID may differ from the listener PID. Have IT review effective inbound rules including profile, address scope, program rules, GPO and upstream controls. Do not open a port to diagnose this.
+
 ## Discovery checklist
-Use this checklist with the authorized Windows administrator for O-07. All items are unverified. Collect read-only inventory and sanitized answers only. Keep credentials, private keys, connection strings, internal network details and raw configuration exports out of Git and chat.
+Use this checklist with the authorized Windows administrator for O-07. Reported values still require independent verification. Collect read-only inventory and sanitized answers only. Keep credentials, private keys, connection strings, internal network details and raw configuration exports out of Git and chat.
 
 For each item record the owner, date, observed value or unknown, evidence reference, compatibility outcome and next action. Use a restricted internal record for sensitive evidence.
 
 ### 1. Host and capacity
-- [ ] Identify Windows Server edition, release, build, architecture, patch status, support window and pending reboot.
+- [ ] Confirm Windows 11 edition, release, build, architecture, patch status, support window and pending reboot.
 - [ ] Record physical or virtual allocation, CPU, RAM, disk volumes, free space, growth limits and peak utilization during normal operations and backups.
 - [ ] Inventory existing workloads, services, scheduled jobs, ports and maintenance windows. Identify resource limits and applications that must remain unaffected.
 - [ ] Estimate staff and concurrent sessions, complaints per day, dealer bursts, attachments per case, maximum file size, retention, annual growth and largest Excel export.

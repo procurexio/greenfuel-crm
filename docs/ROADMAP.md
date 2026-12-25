@@ -19,7 +19,7 @@ Sequence only; no delivery dates or cost commitments.
 15. Repeat complaints, serial history, transfer robustness and audit review.
 16. Central SLA, dashboards and Excel reporting.
 17. Security review, integration/e2e tests, performance, data migration/backup dry run, UAT.
-18. Authorized Windows Server deployment with rollback, monitoring and documentation.
+18. Authorized deployment to the reviewed Windows host (reported Windows 11 Pro under A-015) with verified TLS, rollback, monitoring and documentation.
 19. Maintenance, controlled future changes, potential approved integrations.
 
 Treat each module as a reviewed vertical slice; do not skip tests. Foundational auth/audit and transition checks are implemented progressively, not deferred to the end.

@@ -40,15 +40,21 @@ System design. Aman approved A-001 on 25 December 2026 following the initial doc
 - No local PostgreSQL service, PATH tools, standard Windows installation or port 5432 listener detected. See [setup and pending tests](LOCAL_POSTGRES.md). No installation of PostgreSQL, database connection, migration, bootstrap or deployment.
 - npm run verify passed including lint, formatting, strict types, Prisma generation/validation/format, production-mode build and 2 Edge smoke cases (desktop and mobile emulation with no credentials). The initial 31 unit tests passed. After adding mocked service cases, reran lint, format check, tsc and Vitest successfully with 36 tests across 4 files. The offline diff generated SQL only. No database behavior verified.
 
-## Current stage — Phase 09B, 25 December 2026
+## Phase 09B history, 25 December 2026
 
 - Started on main at 48347c4. Preserved the pre-existing AGENTS.md edits. Added A-014, isolated environment schemas and examples, guarded local migration configuration, first administrator CLI and opt-in database tests. Updated the Windows runbook and added an inert Nginx include.
 - Local inventory found no PostgreSQL service, standard install, registered installation, CLI tools or 5432 listener. No PostgreSQL installation, provisioning, migration, live authentication, server access, Nginx check, certificate operation or deployment occurred.
 - Corrected environment typing and Prisma formatting during verification. npm run verify passed with Edge, including lint, formatting, strict TypeScript, Prisma generation/validation/format, 47 unit cases, production-mode build and 2 browser smoke cases. npm ls passed. Offline Prisma diff matched the base 8 tables and 9 FKs. Missing-target bootstrap and database test commands refused to start as expected. These negative checks did not exercise PostgreSQL. Added an owner-only global grant guard to the unexecuted custom SQL.
 
+## Current stage — Phase 09B.2 preflight, 25 December 2026
+
+- Started on main at cbfedbb with existing AGENTS.md edits preserved. Updated README, architecture, database, deployment, local PostgreSQL, decisions, roadmap, testing, changelog and this handoff. A-015 records the reported Windows 11 Pro production host and SSL blocker. No production access.
+- Local PostgreSQL 17.12 service identity matched. No active clients or extra database directories observed. No auto.conf override. Three private configuration backups verified. Aman confirmed the dedicated cluster, authenticated inventory and approval for only the listener change and restart. Prepared scripts/secure-local-listener.ps1. The agent lacks service restart rights. The script passed syntax and in-memory single-edit checks only. The listener remains wildcard until the operator executes and verifies the approved change.
+- After a concurrent npm install finished, offline dependency verification and npm run verify passed (lint, format, strict types, Prisma generation/validation/format, 47 unit tests, production-mode build, 2 Edge shell smoke tests). No changes to database objects or HBA, no migrations, integration tests, administrator provisioning or live login verification. Phase 10 remains blocked.
+
 ## Next task
-1. Obtain approval for [local PostgreSQL installation and provisioning](LOCAL_POSTGRES.md). Review 0001 and authorize test migration separately. Complete real database and browser authentication tests before seeking development migration approval.
-2. Keep Windows discovery separate. Confirm shared host bindings, capacity and Nginx Windows limitations before releasing anything.
+1. Run the [local elevated procedure](LOCAL_POSTGRES.md) and verify authenticated loopback, service and SCRAM results. Then obtain separate HBA and provisioning approval. Preserve gates for test migration, database tests, development migration and administrator creation.
+2. Review the [read-only production checks](DEPLOYMENT.md) separately. Resolve the missing listener observation and verified TLS requirement before any release.
 
 ## Pending
 Final schema approval, database provisioning, migrations, business features, authorization and integration tests, CI, UAT and deployment remain pending.

@@ -1,8 +1,86 @@
 # Local PostgreSQL preparation
 
+## Phase 09B.2 local preflight — 25 December 2026
+
+Local only. PostgreSQL binaries and psql 17.12 under C:\Program Files\PostgreSQL\17\bin. Running service postgresql-x64-17 matches the data directory and postmaster PID. pg_isready accepted loopback on 5432. Prior discovery showed wildcard IPv4/IPv6 binding. The listener remains '*'. Local files have one listener directive, no active includes or auto.conf override, and only SCRAM socket/loopback rules. The follow-up snapshot found zero established PostgreSQL TCP clients and no additional database directories under base. This does not exclude scheduled or intermittent workloads.
+
+Aman confirmed authenticated server 17.12, password_encryption=scram-sha-256, neither target database and no GreenFuel roles. No need to repeat discovery. Configuration backups for postgresql.conf, postgresql.auto.conf and pg_hba.conf were made under the current user's LocalAppData outside Git and verified by SHA-256. No live files changed.
+
+### Approved listener change, awaiting operator execution
+
+Aman confirmed the cluster is dedicated and approved only the listener change and service restart after a quiet-workload check. The current agent session cannot restart the service. In **Administrator PowerShell on the local development PC**, from the repository root, use the guarded script below. It implements the manual steps that follow, including the authenticated workload check. Do not run both paths.
+
+```powershell
+.\scripts\secure-local-listener.ps1 -Environment development -BackupId 20261225-152320
+```
+
+Confirm LOCAL-RESTART only on this dedicated local installation. Enter the local postgres password at each psql prompt. On success check Running, only loopback addresses, localhost, SCRAM and zero invalid rules. The script attempts rollback on restart or readiness failure if the edited file still matches. An authentication failure at the final verification leaves the listener change in place for manual review. Do not reuse this backup ID on a different installation.
+
+### Manual fallback preflight
+
+Confirm the cluster is dedicated to CRM and obtain a quiet maintenance window. In a local PowerShell session run the following. The password prompt is interactive. Do not use the future production host.
+
+```powershell
+$pg = 'C:\Program Files\PostgreSQL\17'
+& "$pg\bin\psql.exe" -X -W -h 127.0.0.1 -p 5432 -U postgres -d postgres
+```
+
+```sql
+BEGIN READ ONLY;
+SELECT count(*) AS other_clients FROM pg_stat_activity
+ WHERE backend_type='client backend' AND pid <> pg_backend_pid();
+SELECT count(*) AS other_databases FROM pg_database WHERE NOT datistemplate AND datname <> 'postgres';
+SELECT count(*) AS config_errors FROM pg_file_settings WHERE error IS NOT NULL;
+SELECT count(*) AS hba_errors FROM pg_hba_file_rules WHERE error IS NOT NULL;
+SELECT sourcefile, setting, applied FROM pg_file_settings WHERE name='listen_addresses';
+COMMIT;
+\q
+```
+
+Stop if another client, database, configuration error or unexpected source exists. A clean snapshot still needs operator confirmation that no scheduled jobs or other projects use this instance.
+
+### Local listener change — only after explicit approval
+
+Use an elevated PowerShell console under the same local user. Use the exact backup directory reported during preflight. Compare **all** hashes before editing. Stop and repeat backup review if anything differs.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$pg = 'C:\Program Files\PostgreSQL\17'
+$data = Join-Path $pg 'data'
+$backup = Join-Path $env:LOCALAPPDATA 'GreenFuel\local-pg17-backups\20261225-152320'
+$service = 'postgresql-x64-17'
+foreach ($name in 'postgresql.conf','postgresql.auto.conf','pg_hba.conf') {
+  if ((Get-FileHash "$data\$name").Hash -ne (Get-FileHash "$backup\$name").Hash) { throw 'Review changed configuration' }
+}
+notepad.exe "$data\postgresql.conf"
+```
+
+Change only the active listen_addresses line to `listen_addresses = 'localhost'`. Save in the original encoding and close. Check the diff locally. After confirming the approved edit, restart only this service and check that all its listeners are loopback.
+
+```powershell
+Restart-Service -Name $service -ErrorAction Stop
+Get-Service -Name $service
+$listeners = @(Get-NetTCPConnection -State Listen -LocalPort 5432 -ErrorAction Stop)
+$listeners | Select-Object LocalAddress,LocalPort,OwningProcess
+if (!$listeners.Count -or ($listeners | Where-Object { $_.LocalAddress -notin '127.0.0.1','::1' })) { throw 'Unexpected listener' }
+& "$pg\bin\pg_isready.exe" -h 127.0.0.1 -p 5432 -U postgres -d postgres
+& "$pg\bin\psql.exe" -X -W -h 127.0.0.1 -p 5432 -U postgres -d postgres -c "SHOW listen_addresses; SHOW password_encryption; SELECT inet_server_addr(),inet_server_port(); SELECT rule_number,auth_method,error IS NOT NULL AS invalid FROM pg_hba_file_rules;"
+```
+
+Rollback only for this approved change if verification fails. Check no intervening edits, restore only the original postgresql.conf and return to the previous listener state. Repeat the checks, expecting the previous wildcard listener. Record and investigate the failure before provisioning.
+
+```powershell
+Copy-Item -LiteralPath "$backup\postgresql.conf" -Destination "$data\postgresql.conf" -ErrorAction Stop
+if ((Get-Service -Name $service).Status -eq 'Running') { Restart-Service -Name $service } else { Start-Service -Name $service }
+```
+
+Database creation and pg_hba.conf changes require separate authorization. No permission is implied by this guide.
+
+## Historical Phase 09B inventory
+
 **Review instructions only.** The Phase 09B inspection found no PostgreSQL Windows service, standard Program Files psql executable, command on PATH or TCP listener on 5432. This does not rule out a stopped container or custom installation. No server was installed, contacted or modified. Use a dedicated local cluster. Never reuse company infrastructure, business data, production credentials or a production dump.
 
-## Install and isolate
+## Installation reference and provisioning proposal (do not reinstall)
 
 1. Check `Get-Service *postgres*`, `Get-Command psql,pg_isready` and `Get-NetTCPConnection -State Listen -LocalPort 5432`. If absent, use the [PostgreSQL Windows installer](https://www.postgresql.org/download/windows/) with server and CLI tools. Use the EDB graphical installer linked there and a current [supported PostgreSQL 17 patch](https://www.postgresql.org/support/versioning/) for x64 Windows. Select PostgreSQL Server and Command Line Tools. pgAdmin is optional. Skip Stack Builder. Choose a protected data directory, set a unique administrator password interactively and record the service name. Add the installation bin directory to the current shell PATH if necessary. Record the installed version and choose an unused local port.
 2. Bind only to loopback, restrict local host authentication to SCRAM passwords, protect the cluster administrator credential and keep the firewall closed to inbound access. Verify the service locally with `pg_isready -h 127.0.0.1 -p 5432`. Verify the intended database and role before any future schema work.

@@ -1,9 +1,9 @@
 # GreenFuel CRM
 
-Responsive complaint management and product repair workflow for GreenFuel. Field engineers access the web application through mobile browsers. The application will run on GreenFuel's existing Windows Server after infrastructure assessment.
+Responsive complaint management and product repair workflow for GreenFuel. Field engineers access the web application through mobile browsers. The future shared host is reported to run Windows 11 Pro. Production suitability and database TLS remain open.
 
 ## Current stage
-Phase 09B prepares local PostgreSQL integration and an isolated Windows deployment. The [first migration](prisma/migrations/0001_employee_access/migration.sql) is unapplied. The sign-in page stays unavailable without database configuration. No default account, public registration, complaint features or deployment.
+Phase 09B.2 local PostgreSQL 17.12 preflight is in progress. The [first migration](prisma/migrations/0001_employee_access/migration.sql) is unapplied. The sign-in page stays unavailable without database configuration. No default account, public registration, complaint features or deployment.
 
 ## Start here
 1. Read [AGENTS.md](AGENTS.md) and [requirements](docs/REQUIREMENTS.md).
@@ -12,7 +12,7 @@ Phase 09B prepares local PostgreSQL integration and an isolated Windows deployme
 4. Follow [coding standards](docs/CODING_STANDARDS.md), [design system](docs/DESIGN_SYSTEM.md), [testing](docs/TESTING.md) and [deployment](docs/DEPLOYMENT.md).
 
 ## Stack
-See the [architecture](docs/ARCHITECTURE.md) and [local compatibility decisions](docs/DECISIONS.md). Production compatibility requires separate Windows Server discovery.
+See the [architecture](docs/ARCHITECTURE.md), [local compatibility decisions](docs/DECISIONS.md) and [read-only host checklist](docs/DEPLOYMENT.md).
 
 ## Using Codex
 Open this repository in Codex. Start a new task by asking it to read AGENTS.md and docs/PROGRESS.md, inspect the repository, and complete only the next agreed task. Keep all business decisions in Git. Review diffs and verification before approving any commit. Do not upload real customer records or production credentials into chat.

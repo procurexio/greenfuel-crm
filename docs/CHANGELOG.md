@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 09B.2 preflight — 25 Dec 2026
+
+- Added local PostgreSQL 17.12 workload, listener, backup and rollback instructions. No database settings changed.
+- Recorded the reported Windows 11 Pro host, preliminary capacity, read-only operator checks, listener discrepancy and outstanding database TLS requirement.
+
 ## Phase 09B — 25 Dec 2026
 
 - Prepared isolated local role provisioning, test-first migration configuration, interactive local administrator bootstrap and opt-in database acceptance coverage. Hardened global grant creation in the unapplied migration.
