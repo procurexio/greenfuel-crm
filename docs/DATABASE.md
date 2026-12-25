@@ -2,6 +2,12 @@
 
 The full [Prisma draft](greenfuel.draft.prisma) was validated as a design baseline in A-012. Phase 09 replaces the executable copy only. Confirm scope, DC and workflow questions before operational migrations. PostgreSQL host verification remains pending.
 
+## Phase 09B migration review
+
+The Prisma 7.10.1 offline empty-to-schema diff matched the generated portion of 0001 including eight tables and nine restrictive FKs. Checked plant and employee references, membership actor history, session owner, configuration editor and nullable audit references. The role and partial indexes enforce one live global grant and one live plant grant per employee/role/plant. The partial indexes and trigger functions require separate PostgreSQL testing.
+
+An empty database has zero administrators until first bootstrap. The [local bootstrap](../scripts/first-admin.mts) locks the same advisory key before counting users under READ COMMITTED, then writes employee, global membership and audit in one transaction. The next contender rechecks after the lock. The new guard restricts global inserts and updates to the membership table owner. Runtime receives no membership UPDATE, DELETE or TRUNCATE. Only the owner may perform an approved succession. Disablement or password changes revoke outstanding sessions. Deferred account and grant checks reject loss of the final active administrator on commit. Verify these behaviors, including atomic audit rollback and runtime privileges, on PostgreSQL before relying on them.
+
 ## Phase 09 executable subset — 25 December 2026
 
 The [current schema](../prisma/schema.prisma) and [first migration proposal](../prisma/migrations/0001_employee_access/migration.sql) supersede the local validation copy. The 33-table [historical design](greenfuel.draft.prisma) below remains the future design reference. No operational tables are included in this migration.

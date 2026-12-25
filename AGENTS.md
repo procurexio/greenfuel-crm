@@ -16,5 +16,8 @@ GreenFuel CRM is a responsive Next.js web application for after-sales complaint 
 - Run formatting/lint, type checking, relevant tests and production build using the repository's actual scripts. If a command is unavailable, report it explicitly. Add positive and negative authorization tests, workflow exception tests and regression tests.
 - Do not add features beyond approved scope, overwrite user edits, commit, push, install globally, or execute production operations without authorization.
 
+## Environment and deployment
+Develop and test on the local Windows PC only. Use greenfuel_test for authorized database tests before separately approved greenfuel_dev migrations. Keep production secrets out of local processes. Production uses isolated supervised Next.js behind Nginx with win-acme and PostgreSQL. Follow docs/DEPLOYMENT.md and obtain explicit authorization before any host changes.
+
 ## End of each task
 Summarize changes and affected files, assumptions/decisions, verification commands and outcomes, risks and next task. Update docs/PROGRESS.md with status, current branch/commit if known, tests and next action; update relevant docs/DECISIONS.md, WORKFLOW.md, PERMISSIONS.md, API.md, DATABASE.md or CHANGELOG.md when behavior changes. Mark unimplemented design proposals honestly. Do not mark a feature complete solely because code exists.

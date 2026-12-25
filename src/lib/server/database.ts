@@ -1,26 +1,21 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-import { environmentSchema } from "@/config/environment";
+import { runtimeDatabase, connectionOptions } from "@/config/environment";
 
-const local = globalThis as typeof globalThis & { greenfuelDb?: PrismaClient };
+const local = globalThis as typeof globalThis & {
+  greenfuelDb?: { address: string; client: PrismaClient };
+};
 export function database() {
-  const config = environmentSchema.parse(process.env);
-  const address =
-    process.env.NODE_ENV === "test"
-      ? config.TEST_DATABASE_URL
-      : config.DATABASE_URL;
-  if (!address) throw new Error("Local database unavailable");
-  const url = new URL(address);
-  return (local.greenfuelDb ??= new PrismaClient({
-    adapter: new PrismaPg({
-      host: url.hostname === "[::1]" ? "::1" : url.hostname,
-      port: Number(url.port || 5432),
-      user: url.username,
-      password: decodeURIComponent(url.password),
-      database: url.pathname.slice(1),
-      max: 5,
-      connectionTimeoutMillis: 3000,
-    }),
-  }));
+  const address = runtimeDatabase(process.env);
+  if (!address) throw new Error("Database unavailable");
+  if (local.greenfuelDb && local.greenfuelDb.address !== address)
+    throw new Error("Database configuration changed. Restart required.");
+  if (!local.greenfuelDb) {
+    const adapter = new PrismaPg(
+      connectionOptions(address, process.env.CRM_ENV === "production"),
+    );
+    local.greenfuelDb = { address, client: new PrismaClient({ adapter }) };
+  }
+  return local.greenfuelDb.client;
 }

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { runtimeDatabase } from "@/config/environment";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { cookieName } from "@/features/auth/server/config";
@@ -11,7 +12,7 @@ export default async function Login({
   searchParams: Promise<{ denied?: string; unavailable?: string }>;
 }) {
   const query = await searchParams;
-  const configured = Boolean(process.env.DATABASE_URL);
+  const configured = Boolean(runtimeDatabase(process.env));
   const jar = await cookies();
   const user = configured
     ? await currentEmployee(jar.get(cookieName)?.value).catch(() => undefined)
@@ -30,7 +31,7 @@ export default async function Login({
         </h1>
         {unavailable && (
           <p role="status">
-            Sign-in is unavailable. Check the local database setup.
+            Sign-in is unavailable. Contact the application administrator.
           </p>
         )}
         {user ? (

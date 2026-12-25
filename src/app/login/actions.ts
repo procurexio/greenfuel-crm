@@ -1,4 +1,5 @@
 "use server";
+import { runtimeDatabase } from "@/config/environment";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookieName, cookieOptions } from "@/features/auth/server/config";
@@ -6,7 +7,7 @@ import { authenticate, logout } from "@/features/auth/server/service";
 
 export async function signIn(form: FormData) {
   let token: string | null = null;
-  if (process.env.DATABASE_URL) {
+  if (runtimeDatabase(process.env)) {
     try {
       token = await authenticate({
         loginKey: form.get("loginKey"),

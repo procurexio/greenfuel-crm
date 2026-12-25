@@ -1,5 +1,7 @@
 # Testing strategy and acceptance
 
+Phase 09B separates configuration tests in tests/unit/stages.test.ts from the explicitly gated tests/database/employee.test.ts. Playwright forces CRM_ENV=test even when previewing a production-mode build. Vitest cannot select the production datasource. Use the [local acceptance sequence](LOCAL_POSTGRES.md) for real sessions and concurrent writes. The database suite is intentionally single-use on a fresh migrated test installation. Run the complete suite before requesting development approval. Browser smoke tests without credentials do not count as live authentication tests.
+
 Phase 09 runs Vitest unit tests and Playwright browser smoke tests. See [progress](PROGRESS.md) for results. The acceptance matrix below remains a plan. Mocked service cases do not verify SQL or live login. Use synthetic records and the [isolated test database](LOCAL_POSTGRES.md) only after migration approval. Never test against production customer data.
 
 ## Test layers

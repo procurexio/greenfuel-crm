@@ -1,0 +1,51 @@
+# Inert template for an approved http {} include. Replace all __TOKENS__.
+# Review both bindings with the owner of the existing edge before enabling.
+map $request_method $gf_write_ip {
+    default "";
+    POST $binary_remote_addr;
+}
+limit_req_zone $gf_write_ip zone=gf_writes:10m rate=10r/m;
+log_format gf_safe '$time_iso8601 $request_method $status $request_time $upstream_status';
+
+server {
+    listen 80;
+    server_name __CRM_HOST__;
+    access_log "__CRM_LOG_DIR__/http.log" gf_safe;
+    location ^~ /.well-known/acme-challenge/ {
+        root "__ACME_WEBROOT__";
+        try_files $uri =404;
+    }
+    location / { return 308 https://__CRM_HOST__$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    server_name __CRM_HOST__;
+    ssl_certificate "__FULL_CHAIN_PEM__";
+    ssl_certificate_key "__PRIVATE_KEY_PEM__";
+    ssl_protocols TLSv1.2 TLSv1.3;
+    access_log "__CRM_LOG_DIR__/https.log" gf_safe;
+    client_max_body_size 1m;
+    client_body_timeout 15s;
+    client_header_timeout 15s;
+
+    location / {
+        # Server Actions can be posted to more than one route.
+        limit_req zone=gf_writes burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:__CRM_PORT__;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host __CRM_HOST__;
+        proxy_set_header X-Forwarded-Host __CRM_HOST__;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Port 443;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Forwarded "";
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 60s;
+        proxy_buffering off;
+        proxy_cache off;
+    }
+}

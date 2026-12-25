@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 09B — 25 Dec 2026
+
+- Prepared isolated local role provisioning, test-first migration configuration, interactive local administrator bootstrap and opt-in database acceptance coverage. Hardened global grant creation in the unapplied migration.
+- Separated local, test and production environment validation. Added the Windows Nginx and win-acme runbook and an inert proxy template. No server changes or migrations.
+
 ## Phase 09 employee authentication — 25 Dec 2026
 
 - Added employee sign-in and sign-out, administrator-only internal provisioning and deactivation services, server policies, credential hashing and revocable session storage.

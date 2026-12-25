@@ -8,6 +8,8 @@
   },
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "bootstrap:local": "node --conditions=react-server scripts/bootstrap-admin.mts",
+    "test:db": "vitest run --config vitest.database.config.mts",
     "prisma:generate": "prisma generate",
     "predev": "npm run prisma:generate",
     "prebuild": "npm run prisma:generate",

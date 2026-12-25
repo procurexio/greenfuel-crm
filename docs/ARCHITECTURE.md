@@ -9,7 +9,7 @@ Aman approved the modular monolith on 25 December 2026 under [A-001](DECISIONS.m
 - Local employee passwords and opaque database sessions under A-013. Auth.js was evaluated and deferred. Application policies own authorization.
 - Recharts for dashboards and ExcelJS for scoped exports.
 - Vitest for unit and integration tests, Playwright for browser tests, ESLint and Prettier for code quality. Use Git and commit one package manager lockfile when initialized.
-- Proposed Windows hosting uses a supervised Node process behind an HTTPS proxy with private database and file storage. IIS is a candidate.
+- A-014 selects an isolated supervised Next.js Node process on the existing Windows Server behind Nginx, with win-acme for Let's Encrypt PEM certificates, private PostgreSQL and protected file storage. Development and testing stay on the local Windows PC.
 
 ## Architecture
 ```mermaid

@@ -3,7 +3,7 @@
 Responsive complaint management and product repair workflow for GreenFuel. Field engineers access the web application through mobile browsers. The application will run on GreenFuel's existing Windows Server after infrastructure assessment.
 
 ## Current stage
-Phase 09 adds employee authentication and scoped authorization. The [first migration](prisma/migrations/0001_employee_access/migration.sql) is for review only. The local sign-in page stays unavailable without database configuration. No bootstrap account, public registration, complaint features or deployment.
+Phase 09B prepares local PostgreSQL integration and an isolated Windows deployment. The [first migration](prisma/migrations/0001_employee_access/migration.sql) is unapplied. The sign-in page stays unavailable without database configuration. No default account, public registration, complaint features or deployment.
 
 ## Start here
 1. Read [AGENTS.md](AGENTS.md) and [requirements](docs/REQUIREMENTS.md).
@@ -26,6 +26,14 @@ npm run dev
 ```
 
 Open http://127.0.0.1:3000 or /login. Leave database variables unset for the unconfigured shell. See [local PostgreSQL setup](docs/LOCAL_POSTGRES.md) for isolated development and test roles, environment rules and pending approvals. Never supply production values. Use `npm run prisma:generate` after installation for IDE types. Development, type checking and builds generate the local client automatically.
+
+## Environment selection
+
+Use [.env.example](.env.example) locally. CRM_ENV defaults to development even for a local production-mode build. Development uses DATABASE_URL with greenfuel_dev_app on greenfuel_dev. Tests use TEST_DATABASE_URL with greenfuel_test_app on greenfuel_test. Both are loopback only. Keep credentials URL-encoded and out of Git. Never supply migration credentials to Next.js.
+
+Only the future supervised server uses [.env.production.example](.env.production.example). It requires CRM_ENV=production, NODE_ENV=production, CRM_DATABASE_HOST and a separate PRODUCTION_DATABASE_URL with certificate verification. Do not set production values on development machines. See the [deployment plan](docs/DEPLOYMENT.md).
+
+After authorization follow the [test-first setup and administrator procedure](docs/LOCAL_POSTGRES.md). The opt-in `npm run test:db` mutates a fresh, isolated test database. It is excluded from `verify`. The local-only `npm run bootstrap:local -- development` uses hidden interactive prompts. Do not run it before approval.
 
 ## Verification
 

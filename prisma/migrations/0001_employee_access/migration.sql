@@ -181,6 +181,22 @@ CREATE UNIQUE INDEX one_global_grant ON membership(role)
 CREATE UNIQUE INDEX one_plant_grant ON membership(user_id,plant_id,role)
   WHERE ended_at IS NULL AND plant_id IS NOT NULL;
 
+-- Ordinary employee provisioning needs INSERT, but must never mint global access.
+CREATE FUNCTION restrict_global_grant() RETURNS trigger LANGUAGE plpgsql
+SET search_path = pg_catalog, public AS $$
+BEGIN
+  IF NEW.role = 'APPLICATION_ADMIN' AND NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_class
+      WHERE oid = TG_RELID AND pg_get_userbyid(relowner) = current_user
+  ) THEN
+    RAISE EXCEPTION 'Global provisioning requires the membership owner' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER guard_global_grant BEFORE INSERT OR UPDATE ON membership
+  FOR EACH ROW EXECUTE FUNCTION restrict_global_grant();
+
 -- Serialize changes even before the first global membership exists.
 CREATE FUNCTION lock_access_change() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

@@ -16,6 +16,7 @@ export default defineConfig({
     },
   ],
   webServer: {
+    env: { CRM_ENV: "test" },
     command: "npm run start -- --port 3187",
     url: baseURL,
     reuseExistingServer: false,

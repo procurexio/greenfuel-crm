@@ -1,5 +1,11 @@
 # Decision log
 
+## Phase 09B — 25 December 2026
+
+A-014. Aman selected local Windows development and testing, with a future isolated supervised Node.js and Next.js production server behind Nginx on GreenFuel's shared Windows Server. Use PostgreSQL and win-acme with Let's Encrypt PEM export. This supersedes the IIS candidate and server-side test environment assumptions. No production action authorized. Review the [deployment gates](DEPLOYMENT.md), including Windows Nginx limitations.
+
+Local tools use separate owner, migrator and runtime identities. The first administrator is provisioned only through an explicitly targeted local operator process. Explicit production configuration is separate from NODE_ENV. Test database creation and migration still require authorization, followed by successful database checks and separate development approval. No new complaint policies.
+
 ## Phase 09 — 25 December 2026
 
 A-013. Aman authorized administrator-controlled employee credentials, revocable sessions, scoped RBAC and preparation of the first migration for review. No public sign-up, migration execution or production access. This supersedes the local authentication deferral under A-012. No new operational business policies confirmed.

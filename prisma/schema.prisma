@@ -1,7 +1,8 @@
 // Phase 09. Full relational design remains in docs/greenfuel.draft.prisma.
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  importFileExtension = "ts"
+  output              = "../src/generated/prisma"
 }
 
 datasource db {

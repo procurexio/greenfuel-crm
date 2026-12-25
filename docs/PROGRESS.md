@@ -34,15 +34,21 @@ System design. Aman approved A-001 on 25 December 2026 following the initial doc
 - Verified Node 24.22.1 and npm 11.19.1. Resolved ESLint 9 deprecation and preset peer restrictions using ESLint 10 with the standalone Next plugin. npm ls and offline npm ci dry run passed. npm reported install-script policy warnings for Prisma and its engines. No blanket script approval added.
 - npm run verify passed with PLAYWRIGHT_CHANNEL=msedge. ESLint, Prettier, strict type checking, Prisma 7.10.1 validate and format check, 7 Vitest tests, Next build and 2 Playwright checks (desktop and mobile emulation). Rechecked formatting and TypeScript after explicitly disabling allowJs. Git exclusions tested. Historical schema unchanged. No database connection, migrations, feature implementation or deployment.
 
-## Current stage — Phase 09, 25 December 2026
+## Phase 09 history, 25 December 2026
 
 - Started on main at 42ca9e5 with a pre-existing AGENTS.md change excluded from the task. Updated employee authentication, RBAC, server database access, local environment and npm configuration, Prisma schema, review SQL, tests and related docs. See A-013.
 - No local PostgreSQL service, PATH tools, standard Windows installation or port 5432 listener detected. See [setup and pending tests](LOCAL_POSTGRES.md). No installation of PostgreSQL, database connection, migration, bootstrap or deployment.
 - npm run verify passed including lint, formatting, strict types, Prisma generation/validation/format, production-mode build and 2 Edge smoke cases (desktop and mobile emulation with no credentials). The initial 31 unit tests passed. After adding mocked service cases, reran lint, format check, tsc and Vitest successfully with 36 tests across 4 files. The offline diff generated SQL only. No database behavior verified.
 
+## Current stage — Phase 09B, 25 December 2026
+
+- Started on main at 48347c4. Preserved the pre-existing AGENTS.md edits. Added A-014, isolated environment schemas and examples, guarded local migration configuration, first administrator CLI and opt-in database tests. Updated the Windows runbook and added an inert Nginx include.
+- Local inventory found no PostgreSQL service, standard install, registered installation, CLI tools or 5432 listener. No PostgreSQL installation, provisioning, migration, live authentication, server access, Nginx check, certificate operation or deployment occurred.
+- Corrected environment typing and Prisma formatting during verification. npm run verify passed with Edge, including lint, formatting, strict TypeScript, Prisma generation/validation/format, 47 unit cases, production-mode build and 2 browser smoke cases. npm ls passed. Offline Prisma diff matched the base 8 tables and 9 FKs. Missing-target bootstrap and database test commands refused to start as expected. These negative checks did not exercise PostgreSQL. Added an owner-only global grant guard to the unexecuted custom SQL.
+
 ## Next task
-1. Review migration 0001, restricted grants and first administrator bootstrap with Aman. Obtain explicit approval before applying the migration to an isolated local test database. Exercise the pending database tests before enabling development accounts.
-2. Continue Windows discovery separately. Keep unresolved business and geographic policies out of the implementation.
+1. Obtain approval for [local PostgreSQL installation and provisioning](LOCAL_POSTGRES.md). Review 0001 and authorize test migration separately. Complete real database and browser authentication tests before seeking development migration approval.
+2. Keep Windows discovery separate. Confirm shared host bindings, capacity and Nginx Windows limitations before releasing anything.
 
 ## Pending
 Final schema approval, database provisioning, migrations, business features, authorization and integration tests, CI, UAT and deployment remain pending.
