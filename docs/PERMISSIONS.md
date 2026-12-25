@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Employee administration
+
+Conservative default restricts list, search, detail, profile and role changes to Application Administrator. Never trust posted actor or scope. Ordinary onboarding and grants accept only the four plant roles with an active plant. Self or global access changes are refused. Login edits, grant changes and disablement revoke existing sessions. A separate action signs an employee out on all devices. Global self-service is limited to contact and display name.
+
 ## Phase 11A
 
 Only access.manage can administer plants. Plant Admin has no delegated master rights. A direct request from an unauthorized employee returns to Home. Service calls independently deny unauthorized actors. New or edited plants never change employee roles.

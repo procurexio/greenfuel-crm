@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Employee administration
+
+GET /administration/employees supports q, status, role, sort, page, id or new=1. saveEmployee is a protected Server Action for create, edit, activate, deactivate, grant, end and revoke. No dedicated REST or password recovery endpoint.
+
 ## Implemented administration routes
 
 GET /administration/plants accepts q, status, page, new=1 or id. The savePlant Server Action handles create, edit, activate and deactivate. No destructive action or public API.

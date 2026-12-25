@@ -1,5 +1,11 @@
 # Project progress
 
+## Phase 11B on main from f553a0b
+
+Phase 11A push verified. Added employee administration, multiple scoped grants, controlled session revocation, contact management, audit history, operator grants and tests. Existing models suffice. The operator applied test grants, ran both retained PostgreSQL and Edge administration scenarios successfully and then separately approved and verified development grants. Reviewed employee directory, onboarding and detail at desktop and 320px. An additional login-ID check under the existing account lock prevents a renamed login finishing with stale credentials.
+
+Final npm run verify passed including lint, formatting, types, Prisma generation and checks, 55 unit tests, production build and two public Edge cases. Offline dependency inspection passed during Phase 11A and no dependency changed. The separate operator run passed four Edge cases and Vitest recorded the mock outbox regression passing. No bootstrap or empty-installation rerun. Reproduced the Node warning in disabled mail mode without a connection. No schema, package module setting or production changes. Next review employee recovery, notification policy, master permissions and plant scope before customer and serialized product work.
+
 ## Phase 11A on main from dcd2f69
 
 Operator confirmed mail delivery and sender, password rotation and the approved test grants. Existing schema reused. Added /administration/plants, active and inactive search, audit history, guarded lifecycle changes and server-side access checks. Offline dependencies, lint, formatting, types, Prisma checks, 54 unit tests, build and two public smoke cases passed. The opt-in Admin suite passed after fixing the first confirmation click. Reviewed plant directory and detail at 1280 and 320px. The separately approved development grants passed. Existing synthetic records remain. No production changes. Next is employee administration.

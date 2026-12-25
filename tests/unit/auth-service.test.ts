@@ -56,6 +56,14 @@ it("denies an account disabled between password verification and session creatio
   expect(
     await authenticate({ loginKey: "operator", password: "synthetic" }),
   ).toBeNull();
+  expect(repo.persistSession).toHaveBeenCalledWith(
+    {},
+    id,
+    "operator",
+    "test-verifier",
+    expect.any(String),
+    expect.any(Date),
+  );
   expect(repo.audit).toHaveBeenCalledWith({}, "session.denied", undefined, id);
 });
 it("refuses account creation by a Plant Admin", async () => {

@@ -16,11 +16,16 @@ export function AdminForm({
   confirm?: string;
   children?: ReactNode;
 }) {
+  const [ready, setReady] = useState(false);
   const [error, run, pending] = useActionState(
-    (_: string, data: FormData) => action(data),
+    async (_: string, data: FormData) => {
+      const result = await action(data);
+      setReady(false);
+      return result;
+    },
     "",
   );
-  const [ready, setReady] = useState(false);
+
   return (
     <form
       className="grid min-w-0 gap-5"

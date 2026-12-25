@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 11B
+
+Added the employee directory, onboarding, profile and email editing, audited multi-plant role administration, account status and session revocation with restricted local grants.
+
 ## Phase 11A
 
 Added protected plant directory, forms, lifecycle confirmations and recent audit history. No schema or package module changes.

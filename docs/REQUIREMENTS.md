@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 11 scope
+
+Application Administrator manages plant master data, individual accounts, plant memberships, contact email, status and session revocation. Keep historical references. Delegation, reset, mandatory email rules and complaint offboarding remain open.
+
 ## Phase 10B clarification
 
 FR-11 requires an email notification for each assignment event to the assigned engineer. Store a validated address on the employee record for every recipient role. Preserve existing accounts without manufacturing addresses. Additional recipients and escalation rules remain unresolved. See [notifications](NOTIFICATIONS.md).

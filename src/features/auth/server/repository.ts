@@ -65,6 +65,7 @@ export function audit(
 export async function persistSession(
   tx: Transaction,
   userId: string,
+  loginKey: string,
   passwordHash: string,
   tokenDigest: string,
   expiresAt: Date,
@@ -78,6 +79,7 @@ export async function persistSession(
     where: {
       id: userId,
       active: true,
+      loginKey,
       passwordHash,
       memberships: {
         some: {
@@ -129,7 +131,7 @@ export function isGlobal(tx: Transaction, userId: string) {
 }
 export async function disableAccount(tx: Transaction, id: string) {
   await tx.appUser.update({
-    where: { id },
+    where: { id, active: true },
     data: { active: false },
     select: { id: true },
   });

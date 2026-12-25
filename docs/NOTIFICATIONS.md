@@ -1,5 +1,9 @@
 # Email notifications
 
+## Phase 11B update
+
+The employee editor now validates and saves contact addresses. Address edits produce an employee.email.changed audit marker without recording either address. An engineer without a usable email has a warning and cannot receive assignment mail. An email field does not subscribe other roles. Sending onboarding and profile-change mail remains disabled. Confirm recipient rules before enabling assignment processing. Earlier planning notes below describe Phase 10B.
+
 ## Scope and recipients
 
 Email is confirmed for internal employee workflows. Only FR-11 has an approved event. Each assignment, including a reassignment with a new ID, belongs to the assigned active Field Engineer for that plant. No other role automatically receives a copy. Approval, escalation, repair, dispatch, closure and administrator alerts need business decisions. Dealer and customer email is outside this scope.

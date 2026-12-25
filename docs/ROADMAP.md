@@ -1,5 +1,9 @@
 # Development roadmap
 
+## After Phase 11
+
+Review master-data permissions, zone and plant relationships, notification readiness and offboarding before customer and serialized product administration. No complaint or recovery feature is implied.
+
 ## After Phase 10
 
 Next proposal is employee administration. Confirm email requirement by role, validation and verification, changes and audit policy, plant membership boundaries and missing-address handling first. Integrate assignment ownership and enable notifications only when the workflow exists.

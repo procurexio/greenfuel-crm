@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 11B
+
+No schema changes. After approval run scripts/admin-grants.ps1 with -Employees and the matching local stage. Add UPDATE on app_user(display_name,login_key,email) and membership(ended_at,ended_by). No UPDATE on grant role, password hash or original membership actor. New grants are inserted and old grants ended, never overwritten. Session revocations and audit writes commit with the command.
+
 ## Phase 11A
 
 No migration. scripts/admin-grants.ps1 targets the two-migration local baseline. The matching runtime role needs plant INSERT, UPDATE(code,name,active) and audit_event SELECT. The server projects only relevant history. No deletes, audit edits or DDL. The previous empty-fixture privilege assertion now checks denied plant deletion because insertion is authorized.

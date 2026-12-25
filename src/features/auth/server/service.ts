@@ -24,6 +24,7 @@ export async function authenticate(input: unknown) {
         !(await repo.persistSession(
           tx,
           account.id,
+          loginKey,
           account.passwordHash,
           session.tokenDigest,
           session.expiresAt,

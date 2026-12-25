@@ -62,7 +62,9 @@ export function Navigation({
               strokeWidth="1.8"
               strokeLinejoin="round"
             >
-              {title === "Plants" ? (
+              {title === "Employees" ? (
+                <path d="M3 21a7 7 0 0 1 14 0M10 4a4 4 0 1 0 0 8a4 4 0 1 0 0 -8M17 5q6 4 0 7M18 15q4 1 4 6" />
+              ) : title === "Plants" ? (
                 <path d="M3 21V10l6 3V9l6 3V3h5v18H3ZM7 17h2m4 0h2" />
               ) : href === "/" ? (
                 <path d="M3 10L12 3L21 10V21H15V14H9V21H3Z" />

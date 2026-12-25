@@ -83,7 +83,12 @@ it("limits navigation to live employee pages", () => {
   ])
     expect(navigation(u).map((i) => i.href)).toEqual(
       u === admin
-        ? ["/", "/account", "/administration/plants"]
+        ? [
+            "/",
+            "/account",
+            "/administration/plants",
+            "/administration/employees",
+          ]
         : ["/", "/account"],
     );
   for (const u of [

@@ -1,5 +1,11 @@
 # Decision log
 
+## Phase 11B conservative defaults
+
+Only the Application Administrator manages employee access until delegation is approved. Optional normalized email permits existing nulls and shared addresses. Confirm mandatory roles, uniqueness, mailbox verification and authorized editors before workflow rollout. The global administrator may update their own display name and contact address only. Keep global login, grants and status protected. An employee must retain a usable role. Grant replacement access before ending the old membership. Disablement blocks sign-in and retains memberships and history. Future complaint modules must guard unresolved work and reassignment.
+
+Onboarding reuses scrypt creation with a privately supplied 15–256 character password and confirmation. Deliver it through an approved private channel. No credential emails. Proposed recovery needs verified identity, short-lived single-use hashed reset tokens, throttling, audit, mandatory session invalidation and separately approved first-login, MFA and emergency recovery policy. No password change or recovery flow is live.
+
 ## Phase 11A
 
 Aman confirmed SMTP verification, controlled delivery, the received sender noreply@greenfuelenergy.in and development password rotation plus local URL update. Operator-reported results. The email CLI warning is Node reparsing untyped generated Prisma TypeScript as ESM. Retain existing package semantics to avoid changing config and CLI loaders. Plant codes are provisionally trimmed and uppercased. Deactivation conservatively blocks unended grants and outstanding deliveries. Review future complaint dependencies before workflow rollout.

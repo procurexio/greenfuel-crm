@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Phase 11B
+
+The Admin suite now also verifies synthetic onboarding, login normalization, duplicate rejection, profile email, multiple plants, revoked sessions, inactive plant denial, denied password and role updates, protected global administrator, activity and direct browser access. Run only against the approved retained greenfuel_test fixture. Never use actual employee credentials or enable mail in these tests.
+
 ## Phase 11A
 
 After building, run scripts/test-access.ps1 -Suite Admin with the test runtime password. The isolated Vitest suite uses retained synthetic identities, issues short-lived test sessions, starts a loopback Next server and checks Edge at 1280 and 320px. Sessions are revoked in cleanup. Synthetic records and audit history remain. Never rerun the initial empty database test on this fixture.

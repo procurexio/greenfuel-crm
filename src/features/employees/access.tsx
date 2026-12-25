@@ -1,0 +1,151 @@
+import { roles } from "@/config/navigation";
+import { AdminForm } from "@/features/admin/components/form";
+import { Card } from "@/components/ui/card";
+import { saveEmployee } from "@/app/administration/employees/actions";
+import type { employees } from "./service";
+export type Records = Awaited<ReturnType<typeof employees>>;
+type Employee = NonNullable<Records["employee"]>;
+export function RoleFields({ plants }: { plants: Records["plants"] }) {
+  return (
+    <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+      <label>
+        Role
+        <select name="role" required defaultValue="">
+          <option value="" disabled>
+            Select role
+          </option>
+          {Object.entries(roles)
+            .filter(([key]) => key !== "APPLICATION_ADMIN")
+            .map(([key, title]) => (
+              <option key={key} value={key}>
+                {title}
+              </option>
+            ))}
+        </select>
+      </label>
+      <label>
+        Plant
+        <select name="plantId" required defaultValue="">
+          <option value="" disabled>
+            Select active plant
+          </option>
+          {plants.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.code} · {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+function Control({
+  id,
+  kind,
+  label,
+  description,
+  membershipId,
+}: {
+  id: string;
+  kind: string;
+  label: string;
+  description: string;
+  membershipId?: string;
+}) {
+  return (
+    <AdminForm action={saveEmployee} label={label} confirm={description}>
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="id" value={id} />
+      {membershipId && (
+        <input type="hidden" name="membershipId" value={membershipId} />
+      )}
+    </AdminForm>
+  );
+}
+export function Access({
+  employee: e,
+  plants,
+}: {
+  employee: Employee;
+  plants: Records["plants"];
+}) {
+  const global = e.memberships.some((m) => m.role === "APPLICATION_ADMIN");
+  return (
+    <>
+      <Card className="min-w-0 gap-4 px-5">
+        <h2 className="text-lg font-semibold">Roles and plants</h2>
+        {!e.email && e.memberships.some((m) => m.role === "FIELD_ENGINEER") && (
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+            Assignment email is unavailable until a valid email address is
+            saved.
+          </p>
+        )}
+        {e.memberships.map((m) => (
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 border-b pb-4"
+            key={m.id}
+          >
+            <div>
+              <strong>{roles[m.role]}</strong>
+              <p className="text-sm text-muted-foreground">
+                {m.plant ? m.plant.code + " · " + m.plant.name : "Global"}
+              </p>
+            </div>
+            {!global && e.memberships.length > 1 && (
+              <Control
+                id={e.id}
+                membershipId={m.id}
+                kind="end"
+                label="End role"
+                description={
+                  "End " +
+                  roles[m.role] +
+                  " at " +
+                  m.plant?.code +
+                  " and sign out this employee?"
+                }
+              />
+            )}
+          </div>
+        ))}
+        {!global && e.active && plants.length > 0 && (
+          <AdminForm
+            action={saveEmployee}
+            label="Add role"
+            confirm="Grant the selected plant access and sign out this employee?"
+          >
+            <input type="hidden" name="kind" value="grant" />
+            <input type="hidden" name="id" value={e.id} />
+            <RoleFields plants={plants} />
+          </AdminForm>
+        )}
+      </Card>
+      {!global && (
+        <Card className="px-5">
+          <h2 className="text-lg font-semibold">Account access</h2>
+          <div className="flex flex-wrap gap-4">
+            <Control
+              key={String(e.active)}
+              id={e.id}
+              kind={e.active ? "deactivate" : "activate"}
+              label={e.active ? "Deactivate employee" : "Activate employee"}
+              description={
+                e.active
+                  ? "Block sign-in and revoke all sessions?"
+                  : "Allow sign-in with the existing plant roles?"
+              }
+            />
+            {e.active && (
+              <Control
+                id={e.id}
+                kind="revoke"
+                label="Revoke sessions"
+                description="Sign out this employee on every device?"
+              />
+            )}
+          </div>
+        </Card>
+      )}
+    </>
+  );
+}

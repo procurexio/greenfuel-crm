@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Employee screens
+
+Directory status, role and sorting filters wrap on small screens. Profile, current memberships, access controls and the latest 25 administrative events use separate sections. Email warnings appear for engineers without an address. Never display a verifier or session identifier.
+
 ## Administration
 
 Use labelled search and status filters, responsive linked records, visible text status, paginated results, explicit form labels and pending buttons. Inline confirmations precede lifecycle changes. Retain a bounded recent activity panel.

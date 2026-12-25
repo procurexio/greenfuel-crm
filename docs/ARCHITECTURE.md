@@ -1,5 +1,9 @@
 # System architecture
 
+## Employee administration
+
+The employee page and action both require access.manage. Read projections omit verifier and session columns. The service delegates onboarding and disablement to the existing auth service. Profile, access and revocation commands reload grants in a serializable transaction. Authorization is checked independently of navigation.
+
 ## Phase 11A
 
 Administration pages validate the cookie and policy before fetching explicit projections. The shared workspace handles navigation. Server Actions pass selected commands to serializable services which resolve the administrator again and commit audit and mutation together.

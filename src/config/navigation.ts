@@ -15,6 +15,10 @@ const pages = [
 export function navigation(user: Identity | null) {
   if (!hasAccountAccess(user)) return [];
   return permits(user, "access.manage")
-    ? [...pages, { title: "Plants", href: "/administration/plants" }]
+    ? [
+        ...pages,
+        { title: "Plants", href: "/administration/plants" },
+        { title: "Employees", href: "/administration/employees" },
+      ]
     : pages;
 }
