@@ -15,3 +15,23 @@ Thumbs.db
 
 playwright-report/
 test-results/
+
+# Local tooling and generated files
+next-env.d.ts
+.eslintcache
+.pnpm-store/
+blob-report/
+playwright/.auth/
+*.local.env
+*.pem
+*.pfx
+*.key
+
+# Private runtime data and database backups
+/uploads/
+/backups/
+/private-storage/
+*.dump
+*.backup
+
+# Keep reviewed Prisma migrations, package lockfiles and .env.example tracked.

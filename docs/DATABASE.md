@@ -1,6 +1,21 @@
 # Database design — conceptual proposal
 
-Status: preliminary relational model, NOT an implemented or approved Prisma schema. Confirm identity, scope, DC and workflow questions before schema migrations. PostgreSQL proposed. Use UUID/internal primary keys where suitable, separate public complaint references, unique canonical SN, explicit foreign keys, indexes, UTC timestamps, transaction-safe transitions and migration versioning.
+Status: preliminary relational model, NOT an implemented or approved Prisma schema. Confirm identity, scope, DC and workflow questions before schema migrations. PostgreSQL is preferred under A-001, pending host verification. Use UUID/internal primary keys where suitable, separate public complaint references, unique canonical SN, explicit foreign keys, indexes, UTC timestamps, transaction-safe transitions and migration versioning.
+
+## Confirm before finalizing the ERD
+
+The following questions trace to [open decisions](DECISIONS.md). See also the [workflow discrepancies](ARCHITECTURE.md).
+
+| ID | Confirmation needed | Schema affected |
+|---|---|---|
+| O-02 | Can users, dealers or zones belong to multiple plants? Who can see prior records across plants? | Membership and routing tables, complaint ownership and scoped indexes |
+| O-05 | Does dealer intake create a complaint immediately? Which fields are mandatory and which contact and address values are frozen at registration? | Intake records, references, required fields, historical snapshots and registration time |
+| O-06 | Can registration precede unit verification? Who resolves mismatches, how are serials normalized and how are replacements linked? | Optional unit links, canonical uniqueness, verification and ownership history |
+| O-03 | Who records delivery, closes, cancels or reopens? Are non-RTP approvals needed? How many pickup, repair and shipment cycles can occur? | Event types, actor references and relationship cardinalities |
+| O-04 | Who issues DCs, what defines number uniqueness and which SAP, GRN and challan fields are required? | External references, document fields and unique constraints |
+| O-01 | What starts and stops the clock, which calendar applies and how do holds and reopening affect age? | Timestamp semantics, pause intervals and calendar data |
+| O-07 | Which identity source, recovery policy, legacy import and PostgreSQL environment apply? | Account identifiers, session persistence, import keys and migration assumptions |
+| O-08 | Which reports, period definitions, attachment limits, retention periods and notification channels apply? | Reporting indexes, document metadata and notification delivery records |
 
 ## Proposed entities
 

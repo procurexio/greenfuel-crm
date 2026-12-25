@@ -10,15 +10,16 @@ Last updated: 25 December 2026. This records documentation status, not implement
 - Codex persistent instructions and documentation kit prepared.
 
 ## Current stage
-System design. On 25 December 2026, reviewed AGENTS.md, README.md and all 14 documents under docs/. Recorded layer responsibilities, transaction example, design gaps and stack dependencies in [ARCHITECTURE.md](ARCHITECTURE.md). Updated this handoff. No new approvals or implementation.
+System design. Aman approved A-001 on 25 December 2026 following the initial documentation review. The modular monolith and feature boundaries are documented. The preferred stack remains subject to compatibility checks, including Auth.js. No business rules changed.
 
-PowerShell file inventory found only documentation, with no package manifest, lockfile or installed project dependencies. Both `git status -sb` and `git log -1 --oneline` reported that the workspace is outside a Git repository. Branch, commit and remote unavailable. Formatting, lint, type checking, tests and build scripts unavailable.
+- Verified branch `main` tracking `origin/main` at `099c490` with a clean starting tree. Git is now initialized, superseding the earlier inventory.
+- Updated README.md, .gitignore and docs/ARCHITECTURE.md, DECISIONS.md, DATABASE.md, DEPLOYMENT.md and PROGRESS.md. Added module ownership, schema questions and a Windows Server discovery checklist.
+- Passed `git diff --check`, representative `git check-ignore` cases and local Markdown link checks. No package manifest, lockfile or installed project dependencies. Formatting, lint, type checking, tests and build scripts unavailable.
 
 ## Next task for Codex (design only)
-1. Ask Aman to review A-001 and obtain non-secret O-07 infrastructure details from the server owner.
-2. Verify runtime and database compatibility, record approved choices with date and source in DECISIONS.md and reconcile affected design documents.
-3. Resolve schema-blocking business decisions: plant scope/dealer routing, serial mismatch and pending unit policy, exact DC issuing process, closure permissions, SLA clock basis.
-4. Propose detailed ERD/data dictionary and Prisma schema in documentation for review. Do not initialize or generate production migrations before user approves design.
+1. Complete [Windows Server discovery](DEPLOYMENT.md) with the authorized server owner under O-07. No host inspection or version verification has occurred yet.
+2. Verify exact versions and production configuration against official documentation and the host before installation. Record outcomes and approved choices.
+3. Resolve [schema questions](DATABASE.md), starting with O-02 plant scope and O-05 dealer routing, then prepare a detailed ERD and data dictionary for review.
 
 ## Pending
 All application initialization, coding, automated checks, CI, UAT and deployment. No tests run because application does not exist in this kit.

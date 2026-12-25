@@ -1,14 +1,15 @@
-# System architecture — proposal
+# System architecture
 
-Status: design, not implemented. Finalize technology versions and Windows Server constraints before initialization.
+Aman approved the modular monolith on 25 December 2026 under [A-001](DECISIONS.md). The boundaries below define the design. Implementation, package versions and production topology remain pending.
 
-## Recommended stack
-- Next.js App Router + TypeScript strict, React; Tailwind CSS and reusable accessible components.
-- PostgreSQL + Prisma ORM, versioned migrations; Zod validation. Check server's existing DB and compatible runtime versions before final choice.
-- Auth/session library selected after deployment and auth review (Auth.js candidate); server-side policy service, secure cookies and account management.
-- ExcelJS or compatible export library; Recharts or equivalent for dashboard; choose only what is needed.
-- Vitest for units/integration, Playwright for end-to-end, ESLint/formatter/type checking; one package manager with lockfile.
-- HTTPS reverse proxy through existing Windows Server infrastructure (IIS candidate), Node process supervised by authorized service configuration; private database and file storage.
+## Preferred stack
+
+- Next.js App Router with React and strict TypeScript. Tailwind CSS and shadcn/ui provide reusable controls. React Hook Form handles interactive forms. Zod validates inputs on the server even when a form validates locally.
+- PostgreSQL with Prisma ORM and reviewed versioned migrations.
+- Auth.js subject to identity, session and runtime compatibility review. Application policies own authorization independently of the session library.
+- Recharts for dashboards and ExcelJS for scoped exports.
+- Vitest for unit and integration tests, Playwright for browser tests, ESLint and Prettier for code quality. Use Git and commit one package manager lockfile when initialized.
+- Proposed Windows hosting uses a supervised Node process behind an HTTPS proxy with private database and file storage. IIS is a candidate.
 
 ## Architecture
 ```mermaid
@@ -25,11 +26,11 @@ flowchart TD
     P --> N[Audit and notification records in same database]
 ```
 
-A modular monolith is recommended, not microservices. Next.js UI and API/server actions call shared server services; server components may call services directly rather than round-tripping through internal HTTP. All entry points use the same authorization and validation. The public dealer form must stay isolated from internal session routes and data queries.
+Next.js UI and API/server actions call shared server services; server components may call services directly rather than round-tripping through internal HTTP. All entry points use the same authorization and validation. The public dealer form must stay isolated from internal session routes and data queries.
 
 ## Design review — 25 December 2026
 
-Recommendation for Aman to review under A-001. Keep one deployable application with feature boundaries. Assignment, complaint state, history and notifications share a consistency boundary. One relational transaction can protect these writes. The trade-off is a shared release and resource budget. Size exports, uploads and concurrent requests against the Windows host before committing to capacity.
+Keep one deployable application with feature boundaries. Assignment, complaint state, history and notifications share a consistency boundary. One relational transaction can protect these writes. The trade-off is a shared release and resource budget. Size exports, uploads and concurrent requests against the Windows host before committing to capacity.
 
 | Boundary | Responsibility |
 |---|---|
@@ -41,6 +42,26 @@ Recommendation for Aman to review under A-001. Keep one deployable application w
 | Infrastructure | Supervise the Node process behind HTTPS, protect private files, monitor failures and restore database and files together. Plan cleanup for failed uploads because database rollback cannot undo file writes. |
 
 For example, reassignment checks Plant Admin scope and target engineer eligibility, verifies the current complaint version, ends the previous assignment, creates the next one and records history, audit and a unique notification for that assignment in one transaction. Roll back on conflict. A former engineer submitting an old visit form must fail the current assignment check at write time. Verify with T-06, T-17 and T-20.
+
+## Module ownership
+
+| Feature | Owns | Boundary |
+|---|---|---|
+| auth, users | Sessions, account lifecycle, roles and memberships | Resolve active identity and scope server-side. Global visibility grants no operational override. |
+| master-data, product-units | Plants, regions, dealers, customers, categories, models and unique physical units | Preserve reported and observed serials on their source records. Never silently merge units. |
+| dealer-intake | Dealer code or QR checks, submission validation, rate limits and retry protection | Expose only submission and acknowledgement. Routing and registration timing remain open. |
+| complaints | Registration, public reference, current state, transition history and repeat links | Sole writer of complaint state. Repeat creates a separate case. |
+| assignments, field-visits | Assignment history and individual visit attempts | Check current assignment on write. Site parts remain remarks. |
+| rtp, plant-receipts | RTP requests and decisions, collection, gate receipt, GRN and handover | Plant Admin decides RTP. Plant Team records movement and handover. |
+| repairs, spare-parts | Technician jobs, repair history, QC attempts, part catalog and formal usage | BRC records formal entries. Failed QC requires further repair. |
+| dispatch | DC references, shipment and delivery evidence | BRC dispatch requires valid QC. Delivery and closure are separate events. |
+| attachments | File metadata and private storage access | Authorize through the linked record for each operation. |
+| audit, notifications | Change history and assignment notices | Persist alongside the business write. Deduplicate notices per assignment event. |
+| reports | Scoped dashboard queries and workbook generation | Apply the same field scope, filters and SLA calculation to both outputs. |
+
+The feature handling a command starts one transaction and passes it to participating server functions. For example, dispatch checks repair eligibility through repairs, writes shipment details and calls the complaint transition function within that transaction. The transition function validates the allowed state change and writes status history. A conflict rolls back all writes, including audit. Keep dependencies one-way by passing validated facts into the transition function. It never calls the initiating feature.
+
+Use feature functions for cross-module writes. Keep queries focused and permit read-only joins for scoped reports. Avoid importing another feature's repository into UI or routes. These boundaries require no separate services, generic repository framework or message broker.
 
 ### Findings to reconcile before schema approval
 
@@ -55,9 +76,9 @@ For example, reassignment checks Plant Admin scope and target engineer eligibili
 | FR-25/29, WORKFLOW, O-01/O-03 | Separate delivery and closure. Confirm closure authority, pauses, calendar, timezone and reopen treatment before defining clock intervals. Only the bands are settled for SLA. |
 | FR-06/27, DATABASE, O-02 | Confirm membership cardinality, regional ownership and cross-plant history visibility before fixing keys and scope filters. |
 
-### Stack approval dependencies
+### Pre-installation checks
 
-Review [deployment discovery](DEPLOYMENT.md) with the server owner under O-07. Confirm permitted Node hosting, proxy, database, identity provider, recovery, private storage, backups, staging and expected load. Verify compatible supported versions against official documentation before setup. Keep authentication, chart and export library choices provisional. Confirm attachment retention, report size and notification channels under O-08 before sizing storage and background work.
+Review [deployment discovery](DEPLOYMENT.md) with the server owner under O-07. Confirm permitted Node hosting, proxy, database, identity provider, recovery, private storage, backups, staging and expected load. Verify compatible supported versions against official documentation before setup. Verify production configuration against the Windows host and official documentation before installation. Confirm attachment retention, report size and notification channels under O-08 before sizing storage and background work.
 
 ## Proposed code layout
 ```text
@@ -71,6 +92,8 @@ src/
     auth/
     users/
     master-data/
+    product-units/
+    dealer-intake/
     complaints/
     assignments/
     field-visits/
@@ -79,6 +102,8 @@ src/
     repairs/
     spare-parts/
     dispatch/
+    attachments/
+    audit/
     notifications/
     reports/
   components/ui/

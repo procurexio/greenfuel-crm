@@ -17,11 +17,24 @@ Each entry distinguishes a confirmed requirement from a proposed implementation 
 | D-009 | Responsive website, no native mobile app. | Single web codebase. |
 | D-010 | Field engineers mention site repairs/parts in remarks; department/BRC adds formal spares. | Separate field remarks from spare-part records. |
 
+## Architecture approval — Aman, 25 December 2026
+
+A-001 approved in the design review. Use a modular monolith with one responsive Next.js App Router application and feature boundaries. Keep operational changes and associated history in a shared relational transaction.
+
+Preferred stack approved for planning under A-001
+
+- Strict TypeScript, Tailwind CSS, shadcn/ui, React Hook Form and Zod.
+- PostgreSQL and Prisma ORM. Auth.js remains conditional on identity and compatibility review.
+- Recharts for dashboards and ExcelJS for exports.
+- Vitest, Playwright, ESLint, Prettier and Git.
+
+See [architecture](ARCHITECTURE.md), [deployment discovery](DEPLOYMENT.md) and [progress](PROGRESS.md). Before installation verify exact versions and production configuration against official documentation and the existing Windows Server. No installation or deployment approved. O-01 through O-08 remain open.
+
 ## Proposed engineering decisions (review during design)
 
 | ID | Proposal | Reason |
 |---|---|---|
-| A-001 | Next.js/TypeScript modular monolith, PostgreSQL, Prisma | Single deployable, relational integrity, clear modules. Verify environment and versions. |
+| A-001 (approved above, original proposal retained) | Next.js/TypeScript modular monolith, PostgreSQL, Prisma | Single deployable, relational integrity, clear modules. Verify environment and versions. |
 | A-002 | Role policies and plant/assignment-level scope; default deny | Least privilege. Global read does not imply operational write. |
 | A-003 | Store canonical unique serial on physical unit and original reported/observed SN on complaint/visit | Preserve history and avoid mistaken product links. |
 | A-004 | Use opaque, revocable, scoped QR token or validated dealer code for intake; rate limit; never expose customer history | Dealer code is not authentication. |
