@@ -1,10 +1,16 @@
 # Project progress
 
+## Phase 10B on main from 83e534f
+
+Phase 10A was pushed and verified. Reviewed the final synthetic Home at 320, 768 and 1280px. Both local databases passed the separately authorized 0002 migration and restricted grants after the isolated test deployment and mock outbox integration passed. Existing accounts and sessions were preserved. Added server mail and notification modules, guarded commands, Prisma schema and migration, role-independent employee email validation, examples, tests and [operator notes](NOTIFICATIONS.md).
+
+Offline dependency checks, lint, formatting, strict types, Prisma generation/validation/format, production build and two public smoke cases passed. The final unit run passed 53 tests. All four Edge cases passed in Phase 10A and again after 0002 (26.3 seconds). The disabled SMTP check made no connection. Live authentication, inbox delivery and From verification remain unconfirmed. The single-use bootstrap database suite was not repeated. Development SMTP and worker default off. No production changes. Next proposal is employee administration with approved address collection and edit policies.
+
 ## Phase 10A on main from 7a5235a
 
 Protected Home and Account now share navigation, sign-out and role context. The existing session service remains authoritative. Offline dependency inspection and npm run verify passed including 48 unit tests, lint, formatting, types, Prisma checks, optimized build and two public Edge checks. Four authenticated and public Edge cases passed in the separate operator run. Added an explicit wait for the tablet access card after a preview captured the loading status. No infrastructure changes or fresh-database suite rerun. Next deliverable is the email foundation. Earlier phase status below is historical.
 
-Last updated 25 December 2026. The latest local acceptance status appears under Phase 09B.3. Earlier entries describe prior checkpoints.
+Last updated 25 December 2026. The latest local acceptance status appears under Phase 10B. Earlier entries describe prior checkpoints.
 
 ## Completed / documented
 - Original project scope v1.1 approved by GreenFuel (reported by Aman).

@@ -1,5 +1,11 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 10B additive migration
+
+Both local targets now have [0002_employee_email_outbox](../prisma/migrations/0002_employee_email_outbox/migration.sql). Existing app_user rows receive nullable email with a normalized format check and no unique constraint. EmailDelivery has restrictive employee and plant references, event uniqueness, partial ready and expired indexes and status and lease checks. No speculative assignment foreign key. See [ownership plan](NOTIFICATIONS.md). The runtime can select and insert delivery records and update only status, attempt, scheduling, lease, sent, error and provider columns. Existing employee insert privileges cover email. No email update rights or delete grants.
+
+Use scripts/migrate-email.ps1 with the approved stage and Migrate only on the verified 0001 baseline. Verify checks migration history, ownership, indexes and grants and reapplies grants. Do not rerun a partial migration. Stop workers, preserve records and inspect migration history and transactional rollback before a reviewed forward repair. Reverting application code can leave these additive objects intact. No reset or automatic downgrade.
+
 ## Phase 09B.3 local results
 
 The operator applied 0001_employee_access through the guarded Prisma config to greenfuel_test, then separately to greenfuel_dev after integration passed. Both checks found one successful migration, eight migrator-owned tables, nine primary keys including Prisma history, nine foreign keys, eight checks, seventeen unique indexes including both partial grant indexes, and six enabled application triggers. The restricted runtime grants passed on both targets. Earlier unapplied statements below describe historical reviews. The operational model draft remains unapproved.

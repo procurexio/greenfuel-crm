@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 10B
+
+Added stored employee email, incremental delivery outbox, mock-tested retries and lease recovery, guarded manual SMTP tools, responsive text and HTML templates and operator guidance. No production deployment or business workflow.
+
 ## Phase 10A
 
 Added protected Home, current scope cards, responsive navigation and role and browser regression coverage.

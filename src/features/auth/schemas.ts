@@ -1,3 +1,4 @@
+import { address } from "../notifications/schemas.ts";
 import { z } from "zod";
 const loginKey = z
   .string()
@@ -9,6 +10,7 @@ export const loginSchema = z.strictObject({
   password: z.string().min(1).max(256),
 });
 export const employeeSchema = loginSchema.extend({
+  email: address.optional(),
   displayName: z.string().trim().min(1).max(150),
   password: z
     .string()

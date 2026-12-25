@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 10B notification access
+
+Only trusted server workflows may enqueue. No direct client delivery or address update endpoint exists. Provisioning requires access.manage. At enqueue and delivery require the active Field Engineer grant for the active assignment plant and a usable matching email. Final assignment ownership must be checked by the future assignment module before enabling real processing. The other four roles have email storage but no implicit subscription.
+
 ## Phase 10A navigation
 
 Home and Account are available to active scoped employees. Future destinations are proposals. Application Administrator gets governance and global reporting, Plant Admin gets plant complaints and assignments, Field Engineer gets assigned visits, Plant Team gets receipt and pickup, and BRC gets repair and dispatch. Granting global reporting never grants operational edits.

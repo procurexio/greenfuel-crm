@@ -1,5 +1,9 @@
 # Deployment plan — shared Windows 11 Pro host
 
+## Phase 10B proposed Windows mail operations
+
+Follow the [mail runbook](NOTIFICATIONS.md) for secret injection, APP_URL, alias verification, monitoring, restart recovery, quotas and rotation. Permit outbound smtp.gmail.com TCP 587 with verified STARTTLS only after deployment review. Keep SMTP secrets in the separately supervised worker environment and out of client variables. No production worker, firewall or scheduler changes were made.
+
 A-014 selects Nginx, win-acme, a supervised Next.js production process and PostgreSQL. Preparation only. No server inspection or deployment. Obtain authorized configuration details before confirming runtime versions and hosting configuration. Avoid changes to other hosted projects.
 
 ## Phase 09B.2 host report — supplied by Aman, 25 December 2026

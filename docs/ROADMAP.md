@@ -1,5 +1,9 @@
 # Development roadmap
 
+## After Phase 10
+
+Next proposal is employee administration. Confirm email requirement by role, validation and verification, changes and audit policy, plant membership boundaries and missing-address handling first. Integrate assignment ownership and enable notifications only when the workflow exists.
+
 Phase 09B.3 covers local authentication acceptance. Review the evidence in [progress](PROGRESS.md) before separately authorizing Phase 10. Employee management, operational dashboards and complaint workflows remain outside this delivery.
 
 Sequence only; no delivery dates or cost commitments.

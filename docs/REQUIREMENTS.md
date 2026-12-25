@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 10B clarification
+
+FR-11 requires an email notification for each assignment event to the assigned engineer. Store a validated address on the employee record for every recipient role. Preserve existing accounts without manufacturing addresses. Additional recipients and escalation rules remain unresolved. See [notifications](NOTIFICATIONS.md).
+
 Version 2.0 — 25 December 2026. Based on approved Project Scope v1.1, SRS v1.0 and the latest GreenFuel answers relayed by Aman. This file supersedes conflicting older documents for implementation. Confirmed requirements are distinguished from proposed design details in DECISIONS.md. No price or development timeline is specified.
 
 ## Scope and users

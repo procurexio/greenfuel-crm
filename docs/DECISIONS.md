@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 10B confirmed email channel
+
+Aman confirmed internal email notifications, stored employee addresses for recipient roles and the existing one-per-assignment rule. Approved local migrations separately after test verification. Additional triggers, escalation, email uniqueness, mailbox sharing, required roles and address change policy are open. Proposed engineering defaults are documented in [notifications](NOTIFICATIONS.md). Nodemailer 11.2.0 requires Node 20 or later per npm metadata and runs on local Node 24.22.1. Pinned @types/nodemailer 8.0.2 covers the SMTP API used here.
+
 ## Phase 09B.3 local acceptance
 
 The operator authorized test migration, isolated synthetic tests, development migration and first administrator bootstrap separately. Retain A-013 authentication, use fixed /account for employee acceptance, and keep brand tokens provisional. No approval for production, recovery, MFA, zone policy, master data changes or operational workflows.

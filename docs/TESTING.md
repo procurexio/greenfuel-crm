@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Phase 10B
+
+Run npm test for SMTP policy, TLS options, templates, validation and bounded errors. With approval run scripts/test-access.ps1 -Suite Outbox with the test runtime password. It verifies transaction rollback, retained fixture isolation, recipient storage, duplicate event contention, concurrent processing, stale lease fencing, temporary and permanent failures, deactivation and denied deletion. It never calls SMTP. Real SMTP acceptance is a separate interactive procedure in [notifications](NOTIFICATIONS.md).
+
 ## Phase 10A
 
 Run npm run verify with PLAYWRIGHT_CHANNEL=msedge. The optional test-access.ps1 -Suite Browser covers the synthetic employee flow with Home and Account, Escape focus return and widths 320, 768 and 1280. It writes ignored private previews and retains disabled test employees. Do not rerun the original empty-database fixture.
