@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 11A
+
+Aman confirmed SMTP verification, controlled delivery, the received sender noreply@greenfuelenergy.in and development password rotation plus local URL update. Operator-reported results. The email CLI warning is Node reparsing untyped generated Prisma TypeScript as ESM. Retain existing package semantics to avoid changing config and CLI loaders. Plant codes are provisionally trimmed and uppercased. Deactivation conservatively blocks unended grants and outstanding deliveries. Review future complaint dependencies before workflow rollout.
+
 ## Phase 10B confirmed email channel
 
 Aman confirmed internal email notifications, stored employee addresses for recipient roles and the existing one-per-assignment rule. Approved local migrations separately after test verification. Additional triggers, escalation, email uniqueness, mailbox sharing, required roles and address change policy are open. Proposed engineering defaults are documented in [notifications](NOTIFICATIONS.md). Nodemailer 11.2.0 requires Node 20 or later per npm metadata and runs on local Node 24.22.1. Pinned @types/nodemailer 8.0.2 covers the SMTP API used here.

@@ -9,8 +9,10 @@ import { Landscape } from "@/features/auth/components/brand-panel";
 export async function Workspace({
   page,
   retry,
+  children,
 }: {
-  page: "Home" | "Account";
+  page: "Home" | "Account" | "Plants";
+  children?: React.ReactNode;
   retry?: boolean;
 }) {
   const user = await viewer();
@@ -37,7 +39,7 @@ export async function Workspace({
             </form>
           </div>
         </header>
-        <main className="mx-auto grid max-w-5xl gap-6 p-4 sm:p-8 lg:p-12">
+        <main className="admin mx-auto grid max-w-5xl gap-6 p-4 sm:p-8 lg:p-12">
           {retry && (
             <p
               role="alert"
@@ -46,50 +48,54 @@ export async function Workspace({
               Sign-out failed. Please try again.
             </p>
           )}
-          {page === "Home" ? (
-            <section className="relative overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:p-10">
-              <div className="relative z-10 sm:w-3/5">
-                <p className="text-sm font-semibold text-[#bef08d]">
-                  Customer Service Management
-                </p>
-                <h2 className="mt-3 text-3xl font-semibold tracking-tight lg:text-4xl">
-                  Welcome, {user.displayName}
-                </h2>
-                <Link
-                  href="/account"
-                  className="mt-7 inline-flex min-h-11 items-center gap-3 rounded-lg bg-white px-4 font-semibold text-brand hover:bg-muted"
-                >
-                  View account <span aria-hidden>→</span>
-                </Link>
-              </div>
-              <div className="absolute right-0 bottom-0 hidden w-2/5 sm:block">
-                <Landscape />
-              </div>
-            </section>
-          ) : (
-            <Card className="gap-2 px-6">
-              <p className="text-sm font-medium text-muted-foreground">
-                Signed in as
-              </p>
-              <h2 className="text-2xl font-semibold">{user.displayName}</h2>
-            </Card>
+          {children ?? (
+            <>
+              {page === "Home" ? (
+                <section className="relative overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:p-10">
+                  <div className="relative z-10 sm:w-3/5">
+                    <p className="text-sm font-semibold text-[#bef08d]">
+                      Customer Service Management
+                    </p>
+                    <h2 className="mt-3 text-3xl font-semibold tracking-tight lg:text-4xl">
+                      Welcome, {user.displayName}
+                    </h2>
+                    <Link
+                      href="/account"
+                      className="mt-7 inline-flex min-h-11 items-center gap-3 rounded-lg bg-white px-4 font-semibold text-brand hover:bg-muted"
+                    >
+                      View account <span aria-hidden>→</span>
+                    </Link>
+                  </div>
+                  <div className="absolute right-0 bottom-0 hidden w-2/5 sm:block">
+                    <Landscape />
+                  </div>
+                </section>
+              ) : (
+                <Card className="gap-2 px-6">
+                  <p className="text-sm font-medium text-muted-foreground">
+                    Signed in as
+                  </p>
+                  <h2 className="text-2xl font-semibold">{user.displayName}</h2>
+                </Card>
+              )}
+              <Card className="gap-3 px-6">
+                <h2 className="text-lg font-semibold">Your access</h2>
+                <ul className="divide-y">
+                  {user.grants.map((g) => (
+                    <li
+                      className="flex flex-wrap items-center gap-3 py-3"
+                      key={g.role + g.plantId}
+                    >
+                      <span className="rounded-md bg-[#e5f2ea] px-3 py-1.5 text-sm font-semibold text-primary">
+                        {roles[g.role]}
+                      </span>
+                      <span>{g.plantId ? g.plantName : "Global"}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </>
           )}
-          <Card className="gap-3 px-6">
-            <h2 className="text-lg font-semibold">Your access</h2>
-            <ul className="divide-y">
-              {user.grants.map((g) => (
-                <li
-                  className="flex flex-wrap items-center gap-3 py-3"
-                  key={g.role + g.plantId}
-                >
-                  <span className="rounded-md bg-[#e5f2ea] px-3 py-1.5 text-sm font-semibold text-primary">
-                    {roles[g.role]}
-                  </span>
-                  <span>{g.plantId ? g.plantName : "Global"}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
         </main>
       </div>
     </div>

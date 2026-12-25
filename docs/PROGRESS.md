@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 11A on main from dcd2f69
+
+Operator confirmed mail delivery and sender, password rotation and the approved test grants. Existing schema reused. Added /administration/plants, active and inactive search, audit history, guarded lifecycle changes and server-side access checks. Offline dependencies, lint, formatting, types, Prisma checks, 54 unit tests, build and two public smoke cases passed. The opt-in Admin suite passed after fixing the first confirmation click. Reviewed plant directory and detail at 1280 and 320px. The separately approved development grants passed. Existing synthetic records remain. No production changes. Next is employee administration.
+
 ## Phase 10B on main from 83e534f
 
 Phase 10A was pushed and verified. Reviewed the final synthetic Home at 320, 768 and 1280px. Both local databases passed the separately authorized 0002 migration and restricted grants after the isolated test deployment and mock outbox integration passed. Existing accounts and sessions were preserved. Added server mail and notification modules, guarded commands, Prisma schema and migration, role-independent employee email validation, examples, tests and [operator notes](NOTIFICATIONS.md).

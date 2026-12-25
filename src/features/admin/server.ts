@@ -1,0 +1,39 @@
+import "server-only";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { ZodError } from "zod";
+import { cookieName } from "@/features/auth/server/config";
+import { viewer } from "@/features/auth/server/viewer";
+import { permits } from "@/features/auth/server/policy";
+import { RuleError } from "./schemas";
+export async function adminToken() {
+  const user = await viewer();
+  if (!user) redirect("/login");
+  if (!permits(user, "access.manage")) redirect("/");
+  return (await cookies()).get(cookieName)!.value;
+}
+export async function submit(
+  path: string,
+  work: (token: string) => Promise<string>,
+) {
+  const token = await adminToken();
+  let id;
+  try {
+    id = await work(token);
+  } catch (error) {
+    if (error instanceof RuleError) return error.message;
+    if (error instanceof ZodError)
+      return (
+        "Check these fields: " +
+        [...new Set(error.issues.map((i) => i.path.join(" ") || "form"))].join(
+          ", ",
+        )
+      );
+    if ((error as { code?: string })?.code === "P2002")
+      return "This code, login or membership is already in use.";
+    return "Could not save. Check your access and refresh the page.";
+  }
+  revalidatePath(path);
+  redirect(path + "?id=" + id);
+}

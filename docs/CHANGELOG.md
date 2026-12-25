@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 11A
+
+Added protected plant directory, forms, lifecycle confirmations and recent audit history. No schema or package module changes.
+
 ## Phase 10B
 
 Added stored employee email, incremental delivery outbox, mock-tested retries and lease recovery, guarded manual SMTP tools, responsive text and HTML templates and operator guidance. No production deployment or business workflow.

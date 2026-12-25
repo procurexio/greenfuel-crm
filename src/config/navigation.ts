@@ -1,6 +1,6 @@
 import "server-only";
 import type { Identity, Grant } from "@/features/auth/identity";
-import { hasAccountAccess } from "@/features/auth/server/policy";
+import { hasAccountAccess, permits } from "@/features/auth/server/policy";
 export const roles: Record<Grant["role"], string> = {
   APPLICATION_ADMIN: "Application Administrator",
   PLANT_ADMIN: "Plant Admin",
@@ -13,5 +13,8 @@ const pages = [
   { title: "Account", href: "/account" },
 ] as const;
 export function navigation(user: Identity | null) {
-  return hasAccountAccess(user) ? pages : [];
+  if (!hasAccountAccess(user)) return [];
+  return permits(user, "access.manage")
+    ? [...pages, { title: "Plants", href: "/administration/plants" }]
+    : pages;
 }

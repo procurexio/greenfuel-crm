@@ -97,7 +97,7 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
       }),
     ).rejects.toMatchObject({ code: "P2002" });
     await expect(
-      app.plant.create({ data: { code: "NO", name: "Denied", active: true } }),
+      app.plant.deleteMany({ where: { id: randomUUID() } }),
     ).rejects.toThrow();
     await expect(
       app.$transaction(async (tx) => {

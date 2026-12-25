@@ -42,3 +42,23 @@
     outline-color: #bef08d;
   }
 }
+
+@layer components {
+  .primary,
+  .secondary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-4 text-sm font-semibold disabled:opacity-60;
+  }
+  .primary {
+    @apply border-primary bg-primary text-white hover:bg-brand;
+  }
+  .secondary {
+    @apply bg-white text-primary hover:bg-muted;
+  }
+  .admin label {
+    @apply grid min-w-0 gap-1.5 text-sm font-medium;
+  }
+  .admin input:not([type="hidden"]),
+  .admin select {
+    @apply min-h-11 w-full min-w-0 rounded-lg border border-[#a9bcb1] bg-white px-3 text-base font-normal;
+  }
+}

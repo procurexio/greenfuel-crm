@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 11A
+
+Only access.manage can administer plants. Plant Admin has no delegated master rights. A direct request from an unauthorized employee returns to Home. Service calls independently deny unauthorized actors. New or edited plants never change employee roles.
+
 ## Phase 10B notification access
 
 Only trusted server workflows may enqueue. No direct client delivery or address update endpoint exists. Provisioning requires access.manage. At enqueue and delivery require the active Field Engineer grant for the active assignment plant and a usable matching email. Final assignment ownership must be checked by the future assignment module before enabling real processing. The other four roles have email storage but no implicit subscription.

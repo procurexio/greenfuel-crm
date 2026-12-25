@@ -81,7 +81,11 @@ it("limits navigation to live employee pages", () => {
     actor("PLANT_TEAM"),
     actor("BRC"),
   ])
-    expect(navigation(u).map((i) => i.href)).toEqual(["/", "/account"]);
+    expect(navigation(u).map((i) => i.href)).toEqual(
+      u === admin
+        ? ["/", "/account", "/administration/plants"]
+        : ["/", "/account"],
+    );
   for (const u of [
     null,
     { ...admin, active: false },

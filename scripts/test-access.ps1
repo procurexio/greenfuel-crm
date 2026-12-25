@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-param([ValidateSet('Database','Browser','Outbox')][string]$Suite='Database')
+param([ValidateSet('Database','Browser','Outbox','Admin')][string]$Suite='Database')
 $ErrorActionPreference='Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 if($env:DATABASE_URL -or $env:PRODUCTION_DATABASE_URL -or $env:CRM_DATABASE_HOST -or $env:LOCAL_MIGRATION_URL -or $env:NODE_ENV -eq 'production'){throw 'Use a fresh local test process'}
@@ -19,6 +19,10 @@ try {
         $env:LOCAL_MIGRATION_URL=Read-TestUrl migrator
         $env:CONFIRM_DB_TEST='greenfuel_test'
         & npm.cmd run test:db
+    } elseif($Suite -eq "Admin"){
+        $env:CONFIRM_ADMIN_TEST="greenfuel_test"
+        $env:EMAIL_NOTIFICATIONS_ENABLED="false"
+        & npm.cmd run test:admin
     } elseif($Suite -eq "Outbox"){
         $env:CONFIRM_EMAIL_TEST="greenfuel_test"
         & npm.cmd run test:outbox
@@ -30,6 +34,7 @@ try {
     if($LASTEXITCODE){throw 'Test failed. Preserve fixtures and review.'}
 } finally {
     $env:LOCAL_MIGRATION_URL=$null
+    $env:CONFIRM_ADMIN_TEST=$null
     $env:CONFIRM_EMAIL_TEST=$null
     $env:CONFIRM_DB_TEST=$null
     $env:TEST_DATABASE_URL=$null

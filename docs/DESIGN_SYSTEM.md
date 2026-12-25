@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Administration
+
+Use labelled search and status filters, responsive linked records, visible text status, paginated results, explicit form labels and pending buttons. Inline confirmations precede lifecycle changes. Retain a bounded recent activity panel.
+
 ## Phase 10A workspace
 
 Use the shared dark brand and focus tokens, existing Card, responsive sidebar and 44px minimum actions. Below 768px use an inline keyboard disclosure with Escape returning focus. The two-page hierarchy needs no nested breadcrumbs or desktop collapse. Reuse the landscape for Home. Empty grants deny access. Loading uses an announced status and sign-out failures use an alert. Defer additional primitives until a real screen requires them.

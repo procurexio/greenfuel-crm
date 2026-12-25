@@ -62,7 +62,9 @@ export function Navigation({
               strokeWidth="1.8"
               strokeLinejoin="round"
             >
-              {href === "/" ? (
+              {title === "Plants" ? (
+                <path d="M3 21V10l6 3V9l6 3V3h5v18H3ZM7 17h2m4 0h2" />
+              ) : href === "/" ? (
                 <path d="M3 10L12 3L21 10V21H15V14H9V21H3Z" />
               ) : (
                 <>

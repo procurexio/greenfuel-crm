@@ -8,6 +8,7 @@
   },
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "test:admin": "vitest run --config vitest.admin.config.mts",
     "test:outbox": "vitest run --config vitest.email.config.mts",
     "email:verify": "node --conditions=react-server --env-file=.env.local scripts/email.mts verify",
     "email:test": "node --conditions=react-server --env-file=.env.local scripts/email.mts test",

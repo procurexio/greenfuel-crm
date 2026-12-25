@@ -49,7 +49,7 @@ export async function logout(token?: string) {
   if (digest) await repo.revokeSession(digest);
 }
 
-async function administrator(token: string, tx?: repo.Transaction) {
+export async function administrator(token: string, tx?: repo.Transaction) {
   const digest = digestToken(token);
   const actor = digest ? await repo.sessionOwner(digest, tx) : null;
   if (!actor || !permits(actor, "access.manage"))

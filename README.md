@@ -1,5 +1,7 @@
 # GreenFuel CRM
 
+Phase 11A adds [Plant administration](http://127.0.0.1:3000/administration/plants) for the Application Administrator. Use the private local environment and the approved runtime grants.
+
 Phase 10B adds employee email storage and the [notification outbox](docs/NOTIFICATIONS.md). Mail is disabled by default. Follow the isolated operator procedures before any test or delivery.
 
 Phase 10A replaces the previous landing redirect. Sign-in opens the protected Home at `/`. `/account` displays the employee's current grants. Both routes support sign-out.

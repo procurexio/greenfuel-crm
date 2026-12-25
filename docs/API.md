@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Implemented administration routes
+
+GET /administration/plants accepts q, status, page, new=1 or id. The savePlant Server Action handles create, edit, activate and deactivate. No destructive action or public API.
+
 Not implemented. Finalize schema, permission policies and request/response contracts before exposing routes. Use Next.js Route Handlers only where HTTP API is useful; server-rendered pages/actions can call the same services. All internal operations require active session + role + record scope + valid transition. Use typed Zod schemas, safe projections and consistent errors. Do not accept client-supplied role, actor, authorized plant scope or complaint status as arbitrary truth.
 
 ## Candidate v1 endpoints

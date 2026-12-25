@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Phase 11A
+
+After building, run scripts/test-access.ps1 -Suite Admin with the test runtime password. The isolated Vitest suite uses retained synthetic identities, issues short-lived test sessions, starts a loopback Next server and checks Edge at 1280 and 320px. Sessions are revoked in cleanup. Synthetic records and audit history remain. Never rerun the initial empty database test on this fixture.
+
 ## Phase 10B
 
 Run npm test for SMTP policy, TLS options, templates, validation and bounded errors. With approval run scripts/test-access.ps1 -Suite Outbox with the test runtime password. It verifies transaction rollback, retained fixture isolation, recipient storage, duplicate event contention, concurrent processing, stale lease fencing, temporary and permanent failures, deactivation and denied deletion. It never calls SMTP. Real SMTP acceptance is a separate interactive procedure in [notifications](NOTIFICATIONS.md).

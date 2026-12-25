@@ -1,5 +1,9 @@
 # System architecture
 
+## Phase 11A
+
+Administration pages validate the cookie and policy before fetching explicit projections. The shared workspace handles navigation. Server Actions pass selected commands to serializable services which resolve the administrator again and commit audit and mutation together.
+
 ## Phase 10B email boundary
 
 The monolith owns a transactional PostgreSQL outbox. Future authorized assignment commands enqueue in their transaction. The separate bounded Node command claims work, validates recipient eligibility, renders both alternatives and delegates SMTP to the server-only transport. No broker, HTTP worker, or assignment workflow has been added. See [notifications](NOTIFICATIONS.md).
