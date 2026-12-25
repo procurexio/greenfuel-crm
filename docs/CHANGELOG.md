@@ -1,5 +1,11 @@
 # Changelog
 
+## Local development foundation — 25 Dec 2026
+
+- Initialized the local App Router shell, strict TypeScript, Tailwind, shadcn/ui source and pinned npm tooling.
+- Added optional local environment validation, Vitest coverage and desktop/mobile Playwright smoke tests.
+- Copied the historical Prisma draft to a validation candidate. Documented open decisions and database constraints. No database or business workflow changes.
+
 ## Database design review — 25 Dec 2026
 
 - Recorded acceptance of the preliminary relational baseline and ten provisional recommendations.

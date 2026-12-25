@@ -26,6 +26,12 @@ playwright/.auth/
 *.pem
 *.pfx
 *.key
+*.p12
+*.env
+.npmrc
+/secrets/
+/private/
+/playwright/.cache/
 
 # Private runtime data and database backups
 /uploads/

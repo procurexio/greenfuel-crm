@@ -2,6 +2,20 @@
 
 Status: relational baseline accepted for preparation. The [Prisma draft](greenfuel.draft.prisma) awaits review and validation. Confirm identity, scope, DC and workflow questions before schema migrations. PostgreSQL is preferred under A-001, pending host verification. Use UUID/internal primary keys where suitable, separate public complaint references, unique canonical SN, explicit foreign keys, indexes, UTC timestamps, transaction-safe transitions and migration versioning.
 
+## Local validation candidate — 25 December 2026
+
+[prisma/schema.prisma](../prisma/schema.prisma) derives from the unchanged [review draft](greenfuel.draft.prisma). The candidate is for CLI validation only. The following proposals do not grant rights or authorize migrations.
+
+| Review area | Proposed treatment pending confirmation |
+|---|---|
+| Plant and zone scope (O-02) | membership currently grants plant scope only. zone and state describe a complaint. If zones restrict access, require explicit plant-zone mappings and membership restrictions before allowing scoped access. Never infer a grant from an address. |
+| Authentication (O-07) | app_user lacks provider links, password credentials, session and recovery records. Choose identity provider, session and revocation rules before adding adapter tables. |
+| States (O-03) | Map Approval Pending for returns to RTP_PENDING. WAITING_FOR_APPROVAL lacks a defined non-RTP owner and exit. Resolve this before enabling it. Rejected RTP retains its decision row. A repeat creates a new case. Reopen and cancel have no approved transitions. |
+| Movement (O-03) | PICKUP_PENDING describes intent. pickup.moved_at records actual pickup or drop-off only. Do not use future movement times as schedules. If planned windows or rescheduling are required, add a distinct plan/history after confirmation. Require gate checks for either path. |
+| Shared masters (O-02/O-06) | customer and product_unit have no plant ownership column. Deny standalone browsing and cross-plant changes without explicit permission. Use scoped case projections and preserve snapshots. Confirm shared update ownership and duplicate handling. |
+| Repair and shipment (O-03/O-04) | Multiple jobs are possible. A unique challan_id stops reuse of one DC only. Lock the complaint before its jobs, verify the intended job and latest eligible QC, and reject competing shipments even under different DCs. Confirm whether every job must pass, and define split shipment or repeat-cycle identity before adding a stronger unique key. |
+| SQL integrity | The filtered unique indexes for administrator, memberships and assignment and the CHECK rules below are absent from the Prisma model. Validate custom SQL and competing writes separately in an authorized disposable database. Schema validation alone cannot prove these guarantees. |
+
 ## Confirm before finalizing the ERD
 
 The following questions trace to [open decisions](DECISIONS.md). See also the [workflow discrepancies](ARCHITECTURE.md).

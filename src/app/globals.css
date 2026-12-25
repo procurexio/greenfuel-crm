@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: white;
+  --color-border: var(--border);
+  --color-ring: var(--primary);
+  --color-muted: var(--background);
+  --color-muted-foreground: #49635b;
+  --radius-lg: var(--radius);
+}
+:root {
+  --background: #f1f5f2;
+  --foreground: #102f29;
+  --primary: #087451;
+  --border: #d3e0d9;
+  --card: #fff;
+  --radius: 0.75rem;
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: Arial, sans-serif;
+  }
+}

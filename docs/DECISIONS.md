@@ -79,3 +79,19 @@ Technical proposals for review include UUID keys, scoped membership grants, one 
 A-011 records acceptance of the overall 33-table structure as a design baseline and authorization to prepare a [Prisma review draft](greenfuel.draft.prisma). The [database refinement](DATABASE.md) proposes deriving notification ownership through the assignment, distinguishing inspected visits and ordering repair events within each job.
 
 The ten checklist defaults remain provisional (0/10 confirmed). O-01 through O-08 remain open, including identity storage, regional mapping, verification authority, workflow exceptions, shipping cardinalities and retention. No final schema, package version, migration or application initialization approved.
+
+## Local foundation — 25 December 2026
+
+A-012 supersedes the earlier deferral of local initialization. Aman authorized local setup, dependency installation, tests and candidate schema validation. This leaves production compatibility under O-07, migrations and business workflows pending. The following local selections are engineering choices. The exact dependency list and transitive resolution are in package.json and package-lock.json.
+
+| Local selection | Compatibility basis |
+|---|---|
+| Node 24.22.1, npm 11.19.1 | Existing Windows [Node 24 LTS](https://nodejs.org/en/about/previous-releases) meets the overlapping framework, CLI and test engine ranges. Use [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci) for repeatable setup. |
+| Next 16.5.3, React and React DOM 19.3.1 | [Manual App Router installation](https://nextjs.org/docs/app/getting-started/installation) preserves the existing repository. Match the [React](https://react.dev/versions) pair and Next plugin version. |
+| Strict TypeScript 5.9.3 and Zod 4.6.7 | [TypeScript 5.9](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-9.html) meets [Zod](https://zod.dev/) and Prisma prerequisites and stays within the reviewed Next tooling range. |
+| Tailwind and PostCSS plugin 4.3.5 | Follow the [Next integration](https://tailwindcss.com/docs/installation/framework-guides/nextjs) and [manual shadcn/ui setup](https://ui.shadcn.com/docs/installation/manual). Keep Card source, aliases and CSS variables in the repository. No global UI CLI. |
+| ESLint 10.17.0, TypeScript ESLint 8.77.0, Prettier 3.10.3 | Use the [Next plugin](https://nextjs.org/docs/app/api-reference/config/eslint) directly with React Hooks and [ESLint](https://eslint.org/docs/latest/use/getting-started) flat configuration. Bundled React/import plugins in the full preset have older peer limits. [Prettier](https://prettier.io/docs/install) covers application and tooling, leaving historical documents untouched. |
+| Prisma CLI 7.10.1 | Stay on the [Prisma 7](https://www.prisma.io/docs/orm/reference/system-requirements) line used by the draft. No client, driver, database server or connection needed for validation. Recheck client and adapter compatibility before persistence work. |
+| Vitest 5.1.2 and Playwright 1.66.1 | [Vitest](https://vitest.dev/guide/) runs isolated unit tests. [Playwright](https://playwright.dev/docs/intro) tests the built loopback server. |
+
+The npm registry's stable release metadata also identified React Hook Form 7.94.0, Recharts 3.11.3, ExcelJS 4.4.0 and next-auth 4.24.15 as candidates only. Recheck peers, maintenance and security when their features are authorized. No provider, adapter or production PostgreSQL version has been selected.

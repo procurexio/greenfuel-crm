@@ -9,7 +9,7 @@ Last updated: 25 December 2026. This records documentation status, not implement
 - Draft permissions, workflow, conceptual database, API outline, architecture, standards, test and deployment plans.
 - Codex persistent instructions and documentation kit prepared.
 
-## Current stage
+## Architecture review history
 System design. Aman approved A-001 on 25 December 2026 following the initial documentation review. The modular monolith and feature boundaries are documented. The preferred stack remains subject to compatibility checks, including Auth.js. No business rules changed.
 
 - Verified branch `main` tracking `origin/main` at `099c490` with a clean starting tree. Git is now initialized, superseding the earlier inventory.
@@ -28,12 +28,18 @@ System design. Aman approved A-001 on 25 December 2026 following the initial doc
 - Added [greenfuel.draft.prisma](greenfuel.draft.prisma) and updated DATABASE.md, DECISIONS.md, CHANGELOG.md and this handoff. Reviewed normalization, access, SQL-only constraints, concurrent changes and authentication dependencies.
 - Static checks matched 257 scalar columns across 33 models to the dictionary, paired 77 named relations, checked index field references and 52 diagram edges, counted 12 enums and checked local links and Git whitespace. Prisma CLI unavailable. No Prisma validation, diagram rendering, migration, database connection, dependency installation or runtime testing. Repository application scripts remain unavailable.
 
-## Next task for Codex (design only)
+## Current stage — local foundation, 25 December 2026
+
+- Started from clean main tracking origin/main at 6a012e8. A-012 authorizes local initialization. Added src/app, shared UI and environment schema, npm manifest and lockfile, tooling configuration, candidate Prisma schema and tests. Updated README, Git exclusions, architecture, database review, decisions, changelog and this record.
+- Verified Node 24.22.1 and npm 11.19.1. Resolved ESLint 9 deprecation and preset peer restrictions using ESLint 10 with the standalone Next plugin. npm ls and offline npm ci dry run passed. npm reported install-script policy warnings for Prisma and its engines. No blanket script approval added.
+- npm run verify passed with PLAYWRIGHT_CHANNEL=msedge. ESLint, Prettier, strict type checking, Prisma 7.10.1 validate and format check, 7 Vitest tests, Next build and 2 Playwright checks (desktop and mobile emulation). Rechecked formatting and TypeScript after explicitly disabling allowJs. Git exclusions tested. Historical schema unchanged. No database connection, migrations, feature implementation or deployment.
+
+## Next task
 1. Review the draft and ten provisional recommendations with Aman, starting with plant scope and dealer routing. Confirm remaining O-01 through O-08 dependencies, form samples and workflow cardinalities before final Prisma design.
-2. Continue [Windows Server discovery](DEPLOYMENT.md) in parallel. Exact versions, identity provider and production configuration remain unverified. Check official documentation and host compatibility before installation.
+2. Continue [Windows Server discovery](DEPLOYMENT.md) in parallel. Confirm identity provider and production compatibility before any server installation.
 
 ## Pending
-All application initialization, coding, automated checks, CI, UAT and deployment. No tests run because application does not exist in this kit.
+Final schema approval, database provisioning, migrations, business features, authorization and integration tests, CI, UAT and deployment remain pending.
 
 ## Handoff template for each task
 - Current task/requirement IDs:

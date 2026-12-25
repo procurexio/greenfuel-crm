@@ -1,6 +1,6 @@
 # System architecture
 
-Aman approved the modular monolith on 25 December 2026 under [A-001](DECISIONS.md). The boundaries below define the design. Implementation, package versions and production topology remain pending.
+Aman approved the modular monolith on 25 December 2026 under [A-001](DECISIONS.md). The local application shell implements the foundation described below. Feature modules and production hosting remain pending.
 
 ## Preferred stack
 
@@ -79,6 +79,14 @@ Use feature functions for cross-module writes. Keep queries focused and permit r
 ### Pre-installation checks
 
 Review [deployment discovery](DEPLOYMENT.md) with the server owner under O-07. Confirm permitted Node hosting, proxy, database, identity provider, recovery, private storage, backups, staging and expected load. Verify compatible supported versions against official documentation before setup. Verify production configuration against the Windows host and official documentation before installation. Confirm attachment retention, report size and notification channels under O-08 before sizing storage and background work.
+
+## Local foundation
+
+The status page and root layout live in src/app. Shared shadcn/ui source lives in src/components/ui with the class merge helper in src/lib/utils.ts. Tailwind uses the PostCSS plugin and CSS theme variables. The local shell uses system fonts and no external services. Its styling is provisional pending branding.
+
+Next configuration parses only declared server settings via src/config/environment.ts. Do not export parsed environment values through Next's client configuration. Prisma tooling reads prisma/schema.prisma separately, without a runtime client. Vitest and Playwright discover tests/unit and tests/smoke respectively.
+
+Create src/features/<feature>/schemas and server service, policy and data access files when an authorized use case needs them. Use server-only imports on database and privileged server modules. No feature directories, API handlers or persistence wrappers are needed for a static route.
 
 ## Proposed code layout
 ```text
