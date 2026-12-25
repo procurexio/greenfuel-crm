@@ -1,0 +1,25 @@
+# Development roadmap
+
+Sequence only; no delivery dates or cost commitments.
+
+1. Approved scope and latest business clarifications — recorded.
+2. Update SRS/requirements and permissions baseline — current documentation kit prepared.
+3. Review architecture and confirm infrastructure; resolve design-blocking decisions.
+4. Detailed database ERD and data dictionary, Prisma schema design and validation plan.
+5. Final API contracts, workflow state machine and role policies.
+6. UI design and wireframes, validate desktop and mobile engineer/dealer.
+7. Initialize repository, Next.js, TypeScript, lint/test/CI, DB/env separation, baseline build.
+8. Authentication and Application Administrator / Plant Admin / scoped roles, account recovery.
+9. Master records (plants/regions, customers, dealers/code/QR, models, physical units, users).
+10. Complaint registration (manual and dealer intake), details, filters and assignment notifications.
+11. Engineer work queue, field visit history, actual SN, unavailable/revisit, site remarks, RTP request.
+12. Plant Admin RTP approval, pickup/drop-off, gate receipt, GRN and BRC handover.
+13. BRC diagnosis, repair and spare parts, QC.
+14. BRC DC/dispatch, courier, delivery/closure.
+15. Repeat complaints, serial history, transfer robustness and audit review.
+16. Central SLA, dashboards and Excel reporting.
+17. Security review, integration/e2e tests, performance, data migration/backup dry run, UAT.
+18. Authorized Windows Server deployment with rollback, monitoring and documentation.
+19. Maintenance, controlled future changes, potential approved integrations.
+
+Treat each module as a reviewed vertical slice; do not skip tests. Foundational auth/audit and transition checks are implemented progressively, not deferred to the end.

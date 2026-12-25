@@ -1,0 +1,43 @@
+# API design — proposed contracts
+
+Not implemented. Finalize schema, permission policies and request/response contracts before exposing routes. Use Next.js Route Handlers only where HTTP API is useful; server-rendered pages/actions can call the same services. All internal operations require active session + role + record scope + valid transition. Use typed Zod schemas, safe projections and consistent errors. Do not accept client-supplied role, actor, authorized plant scope or complaint status as arbitrary truth.
+
+## Candidate v1 endpoints
+
+| Method / path | Action | Authorized owner |
+|---|---|---|
+| POST /api/v1/dealer/complaints | public submission with valid dealer code or token, validated fields, idempotency/rate limiting | Dealer submission capability |
+| GET /api/v1/complaints | scoped list with pagination, filters, SLA | permitted internal roles |
+| POST /api/v1/complaints | manual registration | Plant Admin |
+| GET /api/v1/complaints/:id | scoped detail/history | permitted roles incl. App Admin |
+| POST /api/v1/complaints/:id/assignments | assign/reassign | Plant Admin |
+| POST /api/v1/complaints/:id/visits | schedule/record visit attempt | assigned engineer |
+| PATCH /api/v1/complaints/:id/visits/:visitId | allowed visit changes | assigned engineer |
+| POST /api/v1/complaints/:id/rtp-requests | request RTP | assigned engineer |
+| POST /api/v1/rtp-requests/:id/decision | approve/reject | Plant Admin |
+| POST /api/v1/complaints/:id/pickups | pickup/drop-off details | Plant Team |
+| POST /api/v1/complaints/:id/receipts | gate/plant GRN | Plant Team |
+| POST /api/v1/receipts/:id/handover | BRC handover | Plant Team |
+| POST /api/v1/complaints/:id/repair-jobs | diagnosis/repair job | BRC |
+| PATCH /api/v1/repair-jobs/:id | allowed repair changes | BRC |
+| POST /api/v1/repair-jobs/:id/parts | formal spare record | BRC |
+| POST /api/v1/repair-jobs/:id/quality-checks | QC pass/fail | BRC |
+| POST /api/v1/complaints/:id/dispatches | DC and shipment | BRC |
+| POST /api/v1/dispatches/:id/delivery | delivery record | BRC (proposed) |
+| POST /api/v1/complaints/:id/close | authorized final closure | Plant Admin (proposed) |
+| POST /api/v1/complaints/:id/repeat | separate complaint linked to prior | Plant Admin |
+| GET /api/v1/products/:id/history | scoped serial history | permitted internal roles |
+| GET /api/v1/reports/summary | authorized dashboard metrics | App Admin / Plant Admin |
+| GET /api/v1/reports/export | filtered .xlsx export | App Admin / Plant Admin |
+| GET /api/v1/notifications | own notices | authenticated user |
+| PATCH /api/v1/notifications/:id/read | mark own notice read | recipient |
+
+Master data/user management and attachment routes will be specified after field and permission design. Use action-specific endpoints, not arbitrary status mutation, especially for RTP/QC/dispatch. Avoid public serial lookup or dealer complaint list.
+
+## Contract conventions
+- ISO 8601 UTC timestamps; API enum codes mapped to human labels in UI. Use pagination and stable sort; validate filter/sort inputs.
+- Responses use typed data and structured error code/message with field errors where useful. Standard HTTP status semantics: 400/422 validation, 401 unauthenticated, 403/404 authorized-resource failure policy, 409 conflict/stale state, 429 rate limit, 500 generic failure.
+- Keep error text free of internals and sensitive data. Avoid confirming record existence to unauthorized actors.
+- Verify idempotency/duplicate prevention for submissions, assignment notifications and dispatch; use optimistic version or transaction lock.
+- Export only authorized fields and rows with safe spreadsheet cells, filters and rate/resource limits.
+- Define OpenAPI or equivalent typed contracts after finalization; update this file when signatures change.

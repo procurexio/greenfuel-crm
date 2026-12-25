@@ -1,0 +1,74 @@
+# Complaint workflow
+
+Proposed transition specification; confirmed owners: Plant Admin approves RTP, BRC dispatches and maintains formal spare parts. All transitions must run through a server service with validation, role/scope checks and audit events. Do not expose unrestricted status dropdowns.
+
+## Main lifecycle
+
+```mermaid
+flowchart TD
+  A[Manual intake / dealer code or QR] --> B[New complaint]
+  B --> C[Plant Admin assigns engineer]
+  C --> D[Visit scheduled]
+  D --> E{Visit outcome}
+  E -->|Customer unavailable| F[Customer Not Available]
+  F --> D
+  E -->|Further visit| D
+  E -->|Resolved| G[Resolved at Site]
+  G --> H[Complaint Closed]
+  E -->|RTP request| I[Approval Pending]
+  I --> J{Plant Admin approval}
+  J -->|Rejected| K[Further review / visit]
+  K --> D
+  J -->|Approved| L[Pickup or customer drop-off]
+  L --> M[Gate / plant receipt and GRN]
+  M --> N[BRC handover]
+  N --> O[Diagnosis and repair]
+  O -->|Waiting for spares| P[Waiting for Spare Parts]
+  P --> O
+  O --> Q{QC passed?}
+  Q -->|No| O
+  Q -->|Yes| R[Ready for Dispatch]
+  R --> S[BRC dispatch with DC]
+  S --> T[Delivered]
+  T --> H
+```
+
+## Proposed transitions
+
+| From | To | Owner | Required evidence/guard |
+|---|---|---|---|
+| New Complaint | Assigned | Plant Admin | active scoped engineer, assignment event |
+| Assigned | Visit Scheduled | Engineer | planned date/time |
+| Visit Scheduled | Visit Completed | Engineer | actual visit, observed SN, findings where inspected |
+| Visit Scheduled/Completed | Customer Not Available | Engineer | attempted visit, remarks; no inspection evidence required |
+| Visit Completed | Further Visit Required / On Hold | Engineer | reason, follow-up if known |
+| Customer Not Available / Further Visit Required / On Hold | Visit Scheduled | Engineer | new visit record |
+| Visit Completed | Resolved at Site | Engineer | repair remarks, part details if any |
+| Visit Completed | Approval Pending | Engineer | RTP reason and evidence |
+| Approval Pending | RTP Approved / Further Visit Required | Plant Admin | decision, reason, actor, timestamp |
+| RTP Approved | Pickup Pending | Plant Team | collection mode/details |
+| Pickup Pending | Picked Up or Received at Plant (drop-off) | Plant Team | pickup/drop-off evidence |
+| Picked Up | Received at Plant | Plant Team | SN/condition verification, receipt and GRN |
+| Received at Plant | Handover to Repair Centre | Plant Team | handover details |
+| Handover to Repair Centre | Under Diagnosis | BRC | technician, inspection |
+| Under Diagnosis | Under Repair / Waiting for Spare Parts | BRC | diagnosis, work or required parts |
+| Waiting for Spare Parts | Under Repair | BRC | availability/remarks |
+| Under Repair | Repair Completed | BRC | work completed, formal parts, date |
+| Repair Completed | QC Passed / Under Repair | BRC | QC results, failed QC remarks |
+| QC Passed | Ready for Dispatch | BRC | repair/dispatch readiness |
+| Ready for Dispatch | Dispatched | BRC | approved QC, DC, courier, date |
+| Dispatched | Delivered | BRC (proposed) | delivered date, acknowledgement/proof |
+| Delivered / Resolved at Site | Complaint Closed | Plant Admin (proposed) | closure criteria/remarks |
+| Closed | Reopen / repeat | pending approval | repeat creates new complaint ID |
+
+State codes should be consistent across API and database, human labels presented in UI. Transition event writes current state and immutable history in one transaction; reject stale concurrent updates. A repeat case is not a status change. Reassignment is an assignment event, not a new complaint or SLA reset.
+
+## SLA
+Bands are confirmed: 0–2 green, 3–5 yellow, 6–7 red, 8+ critical red. Proposed elapsed whole days = floor((end - registeredAt) / 24 hours), end = closedAt or current time. Preserve independent stage age for reporting. Clock, hold/holiday and reopen treatment remain open (D-006/A-005/O-01). Test boundaries at 2/3, 5/6, 7/8 days. Use labels and contrast, not color alone.
+
+## Special cases
+- Customer unavailable must not close complaint. Multiple visits are separate records.
+- Serial mismatch stays visible for authorized review; never overwrite original report or link unverified unit silently.
+- Site repairs can close without RTP, GRN, QC or DC; engineer writes parts in remarks only.
+- Only BRC formal spare parts and BRC dispatch. No dispatch before required QC passes.
+- Unrepairable/warranty/replacement and cancellation/reopen flows awaiting policy; escalate rather than fabricate a transition.

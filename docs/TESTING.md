@@ -1,0 +1,37 @@
+# Testing strategy and acceptance
+
+Status: plan, no application tests executed yet. Use synthetic records and isolated test DB. Never test against production customer data. Choose test framework versions after stack confirmation.
+
+## Test layers
+Unit (pure SLA, validation, workflow guards, authorization policy), integration (database transactions, uniqueness, scope, API and files), e2e (representative browser flows on desktop/mobile), UAT with GreenFuel process owners, deployment smoke/backup restore. CI should run lint, formatting check, typecheck, unit/integration and build; e2e on appropriate environment.
+
+## Required acceptance coverage
+
+| ID | Scenario | Expected outcome |
+|---|---|---|
+| T-01 | Plant Admin registers manual call/email/WhatsApp complaint | unique complaint ID, correct source, event history |
+| T-02 | Dealer code/QR submit valid complaint | secure server dealer association; no internal read access |
+| T-03 | Invalid/revoked QR, guessed code, repeated submission | safe failure/rate limit/dedupe, no record leakage |
+| T-04 | Two units with distinct serials; duplicate SN create | distinguish units; DB rejects duplicate canonical SN |
+| T-05 | Observed serial differs from reported | both retained, no mis-link/silent overwrite |
+| T-06 | Assign and reassign complaint | one current assignment, history, one notice/event, former engineer cannot edit |
+| T-07 | Customer not available | attempted visit and remarks saved, complaint open, no forced SN/evidence |
+| T-08 | Repeat visit; site repair with parts remarks | all visits retained, engineer cannot add formal spare records |
+| T-09 | Engineer submits RTP | pending approval; only scoped Plant Admin approves/rejects |
+| T-10 | Pickup/customer drop-off and gate receipt | proper transitions, verification/GRN history, BRC handover |
+| T-11 | BRC diagnosis, spares, QC failure then pass | repair history preserved; failed QC blocks dispatch |
+| T-12 | Dispatch before QC / non-BRC dispatch | denied; authorized BRC dispatch records DC/courier/date after QC |
+| T-13 | SAP invoice reference & after-sales DC | no local invoice generation; DC required per final policy |
+| T-14 | Delivery + approved closure | evidence/dates/history preserved, SLA clock resolved |
+| T-15 | Repeat complaint | new ID/date, old record unchanged, unit history linked |
+| T-16 | SLA 0,2,3,5,6,7,8 days | green/green/yellow/yellow/red/red/critical red; same in UI/export |
+| T-17 | Cross-plant or unrelated engineer ID guess | deny via server incl. files, reports and APIs |
+| T-18 | App Admin global report and operational write attempt | global read works; no bypass of workflow roles |
+| T-19 | Filters monthly/state/zone/plant + Excel | authorized row set, consistent status/SLA counts |
+| T-20 | Concurrent assignment/status operation | stale conflicting update rejected, consistent audit |
+| T-21 | Account deactivation, role escalation attempt | revoke access; reject unauthorized elevation |
+| T-22 | Mobile field visit and dealer forms | usable at narrow viewport including errors/loading |
+| T-23 | Backups/restore, migration dry run | data and attachments recovered, rollback verified |
+
+## Definition of done
+Acceptance criteria, role and scope checks, input validation, error/empty/loading states, appropriate tests and docs completed. Run repository commands and report actual results; record untested cases/risks. Never mark pending business rule as implemented or production-ready. Review diffs, UAT and secure deployment separately.

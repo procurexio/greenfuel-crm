@@ -1,0 +1,19 @@
+# UI/UX design system — proposal
+
+Responsive web only. Branding/logo/colors await company assets; no invented brand identity. Build accessible components and coherent navigation.
+
+## Shared UI
+- Desktop: sidebar/navigation, top bar with account/notifications, filtered data tables, clear detail pages and event history.
+- Mobile: engineer-focused list/cards and visit form, touch-friendly targets, no essential desktop-only controls, avoid wide table overflow. Dealer intake simple mobile-friendly form with no CRM navigation or data search.
+- Use consistent labels, form errors, empty/loading states, keyboard focus, accessible contrast and readable spacing. Never rely on color alone. Confirm supported browsers.
+- Status and SLA are distinct: status reflects process stage; SLA reflects age. Suggested accessible badges: Green (0–2 days), Yellow (3–5), Red (6–7), darker Critical Red (8+). Always show label and age, not just color.
+
+## Role screens (proposed)
+- App Administrator: global dashboard, plants/users/RBAC/system settings, global reports and audit read views.
+- Plant Admin: plant dashboard, complaints create/list/detail, assignment and RTP review queue, scoped master data/reports.
+- Field Engineer: my complaints, notifications, product history, visit scheduling, actual SN and remarks, outcome or RTP request.
+- Plant Team: approved RTP queue, pickup/drop-off, gate receipt, GRN and BRC handover.
+- BRC: repair queue, diagnosis, repair work, formal parts, QC, DC/dispatch, delivery.
+- Dealer: code/QR intake, complaint form and minimal acknowledgement. No internal read/list.
+
+Design wireframes for complaint list/detail and mobile visit first, then validate representative workflows before implementing. Use synthetic records in prototypes.
