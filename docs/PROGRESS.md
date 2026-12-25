@@ -52,8 +52,15 @@ System design. Aman approved A-001 on 25 December 2026 following the initial doc
 - Local PostgreSQL 17.12 service identity matched. No active clients or extra database directories observed. No auto.conf override. Three private configuration backups verified. Aman confirmed the dedicated cluster, authenticated inventory and approval for only the listener change and restart. Prepared scripts/secure-local-listener.ps1. The agent lacks service restart rights. The script passed syntax and in-memory single-edit checks only. The listener remains wildcard until the operator executes and verifies the approved change.
 - After a concurrent npm install finished, offline dependency verification and npm run verify passed (lint, format, strict types, Prisma generation/validation/format, 47 unit tests, production-mode build, 2 Edge shell smoke tests). No changes to database objects or HBA, no migrations, integration tests, administrator provisioning or live login verification. Phase 10 remains blocked.
 
+## Phase 09B.2 listener diagnostics on main from 964ee43
+
+- Updated the guarded listener script, added a read-only helper and Windows PowerShell regression suite, and revised the local runbook and testing notes. The previous combined guard lost the failure category. The original trigger remains unknown. The operator confirmed all seven predicates, original multiline output (one t, exit 0) and socket ownership in read-only mode.
+- Passed the native fixture and socket suite on Windows PowerShell 5.1.26100.10248, offline dependency inspection and npm run verify (lint, formatting, types, Prisma checks, 47 unit tests, build and two Edge smoke tests). Live CRM authentication and database tests remain pending. Phase 10 stays blocked.
+
+- The operator completed the guarded restart. All seven checks passed before and after, including localhost and SCRAM after restart. Independent verification found the running service owned PID 17752 listening only on 127.0.0.1 and ::1 at port 5432. Readiness passed. No HBA or database object changes in this step.
+
 ## Next task
-1. Run the [local elevated procedure](LOCAL_POSTGRES.md) and verify authenticated loopback, service and SCRAM results. Then obtain separate HBA and provisioning approval. Preserve gates for test migration, database tests, development migration and administrator creation.
+1. Obtain separate [local HBA and provisioning approval](LOCAL_POSTGRES.md). Preserve gates for test migration, database tests, development migration and administrator creation.
 2. Review the [read-only production checks](DEPLOYMENT.md) separately. Resolve the missing listener observation and verified TLS requirement before any release.
 
 ## Pending

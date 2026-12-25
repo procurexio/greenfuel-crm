@@ -1,5 +1,9 @@
 # Changelog
 
+## Local PostgreSQL preflight diagnostics
+
+- Split the listener preflight's generic error into named SQL checks, strict native output validation and distinct failure categories. Added read-only comparison mode and Windows PowerShell regression coverage. Recheck all port owners and the restarted service PID.
+
 ## Phase 09B.2 preflight — 25 Dec 2026
 
 - Added local PostgreSQL 17.12 workload, listener, backup and rollback instructions. No database settings changed.

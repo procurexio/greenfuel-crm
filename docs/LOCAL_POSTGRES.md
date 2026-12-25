@@ -6,7 +6,25 @@ Local only. PostgreSQL binaries and psql 17.12 under C:\Program Files\PostgreSQL
 
 Aman confirmed authenticated server 17.12, password_encryption=scram-sha-256, neither target database and no GreenFuel roles. No need to repeat discovery. Configuration backups for postgresql.conf, postgresql.auto.conf and pg_hba.conf were made under the current user's LocalAppData outside Git and verified by SHA-256. No live files changed.
 
-### Approved listener change, awaiting operator execution
+**Completed on 25 December 2026.** The operator ran the guarded restart and passed every authenticated post-check. The service owns both loopback listeners on port 5432 and accepts connections. Do not rerun the wildcard procedure on this cluster. Retain the original backup and take a fresh baseline before separately authorized HBA work.
+
+### Diagnose the authenticated preflight first (historical procedure)
+
+The supplied interactive diagnostic returned true for all seven conditions in one snapshot. The four later pasted statements omitted whitespace between SQL tokens and failed separately. The code-page warning appeared in the interactive session. Neither observation establishes what the previous script received. The old guard combined a native failure, malformed output and a false SQL predicate into one message. PowerShell's array comparison also failed to reject duplicate true rows. The original trigger cannot be inferred from the generic error alone.
+
+On the local development machine, close only your own open clients normally. Use `\q` in each psql shell and disconnect your pgAdmin or IDE sessions. Do not terminate other users' backends. In Administrator Windows PowerShell 5.1 from this repository run
+
+```powershell
+.\scripts\secure-local-listener.ps1 -Environment development -BackupId 20261225-152320 -PreflightOnly -CompareOriginal
+```
+
+Enter passwords only at the local prompts. The first call uses a single line of SQL with quiet unaligned tuples. It requires exit 0 and exactly one row containing seven lowercase t/f fields. A valid row reports every check, including failures. With all seven passing, the optional second call uses the original multiline SQL and -At flags. It requires exactly one lowercase t. Both use the same psql target and ON_ERROR_STOP. The two statements observe different instants. No raw database output or credentials are logged. Omit -CompareOriginal for a single read-only check.
+
+Stop on any error. Connection and authentication failures, SQL errors, client failures, unexpected output and false predicates have separate messages. A connection error alone cannot establish an incorrect password. If NoOtherClients fails, close your own clients and repeat the diagnostic. If any other check fails, investigate its cause before proceeding. Never use the manual fallback to bypass a failed guard. The socket check requires the current PostgreSQL PID to own every listener on 5432 and rejects established sessions.
+
+The operator ran the comparison on Windows PowerShell 5.1 with PostgreSQL 17.12. All seven checks and socket checks passed. The original multiline query returned one lowercase t and exit 0. Neither a failed safety predicate nor a parsing fault reproduced.
+
+### Approved listener change (one time only)
 
 Aman confirmed the cluster is dedicated and approved only the listener change and service restart after a quiet-workload check. The current agent session cannot restart the service. In **Administrator PowerShell on the local development PC**, from the repository root, use the guarded script below. It implements the manual steps that follow, including the authenticated workload check. Do not run both paths.
 
@@ -14,7 +32,7 @@ Aman confirmed the cluster is dedicated and approved only the listener change an
 .\scripts\secure-local-listener.ps1 -Environment development -BackupId 20261225-152320
 ```
 
-Confirm LOCAL-RESTART only on this dedicated local installation. Enter the local postgres password at each psql prompt. On success check Running, only loopback addresses, localhost, SCRAM and zero invalid rules. The script attempts rollback on restart or readiness failure if the edited file still matches. An authentication failure at the final verification leaves the listener change in place for manual review. Do not reuse this backup ID on a different installation.
+Confirm LOCAL-RESTART only on this dedicated local installation. The write path repeats the preflight. Enter the local postgres password at each psql prompt. The script re-reads the service and PID after restart, verifies ownership of every listener and requires only loopback addresses. Final SQL checks expect localhost instead of the initial wildcard. The script attempts rollback on restart or readiness failure if the edited file still matches. A failed final authenticated verification leaves the listener change in place for manual review. Do not repeat the wildcard preflight after a successful change. Do not reuse this backup ID on a different installation.
 
 ### Manual fallback preflight
 
