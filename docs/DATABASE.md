@@ -1,6 +1,6 @@
-# Database design — conceptual proposal
+# Database design — PostgreSQL design baseline
 
-Status: preliminary relational model, NOT an implemented or approved Prisma schema. Confirm identity, scope, DC and workflow questions before schema migrations. PostgreSQL is preferred under A-001, pending host verification. Use UUID/internal primary keys where suitable, separate public complaint references, unique canonical SN, explicit foreign keys, indexes, UTC timestamps, transaction-safe transitions and migration versioning.
+Status: relational baseline accepted for preparation. The [Prisma draft](greenfuel.draft.prisma) awaits review and validation. Confirm identity, scope, DC and workflow questions before schema migrations. PostgreSQL is preferred under A-001, pending host verification. Use UUID/internal primary keys where suitable, separate public complaint references, unique canonical SN, explicit foreign keys, indexes, UTC timestamps, transaction-safe transitions and migration versioning.
 
 ## Confirm before finalizing the ERD
 
@@ -17,63 +17,267 @@ The following questions trace to [open decisions](DECISIONS.md). See also the [w
 | O-07 | Which identity source, recovery policy, legacy import and PostgreSQL environment apply? | Account identifiers, session persistence, import keys and migration assumptions |
 | O-08 | Which reports, period definitions, attachment limits, retention periods and notification channels apply? | Reporting indexes, document metadata and notification delivery records |
 
-## Proposed entities
+## Reading the model
 
-| Entity | Important fields and relations |
-|---|---|
-| Plant | id, code, name, active |
-| Zone / State | id, code/name; plant-to-region mapping to confirm |
-| User | id, name, login identifier, password hash or identity reference, active |
-| Role / Membership | userId, role, plantId or global scope; enforce allowed combinations |
-| Customer | id, name, contact and address data (privacy scoped) |
-| Dealer | id, unique code, name, active, routing plant/zone |
-| DealerIntakeToken | dealerId, hashed opaque token, active, optional expiration, audit |
-| ProductModel | id, code/model, name, active |
-| ProductUnit | id, modelId, serialNumberCanonical UNIQUE, serialNumberDisplay, customer/ownership relation as agreed |
-| Complaint | id, unique complaintNo, plantId, customerId, dealerId nullable, model/unitId nullable for unverified intake, reportedSN, source, issue, status, registeredAt, closedAt, previousComplaintId nullable, version |
-| ComplaintAssignment | complaintId, engineerId, assignedBy, assignedAt, endedAt, reason; one current assignee |
-| FieldVisit | complaintId, engineerId, scheduledAt, visitedAt, outcome, observedSN nullable, findings, remarks, repairsPerformed/partsRemarks, evidence |
-| RTPRequest | complaintId, requestedBy/time, reason, decision, approved/rejectedBy/time, remarks |
-| Pickup | complaintId, mode, condition, courier/pickup details, date, challan reference |
-| PlantReceipt | complaintId, receivedAt, verifyingUserId, observedSN, condition, reason, GRN reference, handoverAt/by |
-| RepairJob | complaintId, technicianId, diagnosis, repair notes/status, completionAt |
-| SparePart | id, unique code, description, active |
-| RepairPart | repairJobId, sparePartId, quantity, action, remarks, recordedBy/time |
-| QualityCheck | repairJobId, result, checkedBy/time, remarks (allow multiple checks) |
-| Dispatch | complaintId, DC number/reference, date, courier, tracking number, dispatchedBy |
-| Delivery | dispatchId, deliveredAt, acknowledgement, remarks, recordedBy |
-| Document/Attachment | type, related complaint/event, private storage key, mime/size, uploader, createdAt; explicit relation and access checks |
-| ComplaintStatusEvent | complaintId, fromStatus, toStatus, actorId, time, remarks |
-| Notification | userId, complaintId, eventId, dedupeKey, createdAt, readAt |
-| AuditEvent | actorId or public intake actor, action, entity, recordId, timestamp, safe change summary |
-| SLA configuration | approved thresholds and clock policy, if configurable; immutable version where needed |
+**Confirmed** means [FR-01 through FR-30 and the NFRs](REQUIREMENTS.md) and D-001 through D-010. A-001 sets the architecture. **Proposed** applies to every table, column, type, default, cardinality, index and implementation rule below. **Open** items O-01 through O-08 and the [ten recommendations](DECISIONS.md) require review. A required column describes the candidate design, not an approved mandatory form field. No Prisma schema or migration exists.
 
-## Core invariants
-- Product model is not physical product. ProductUnit has unique canonical SN; store reported and observed serials separately and review discrepancies. A complaint may be pending identity verification; confirm policy before migration. Do not generate fake SN.
-- One complaint per complaint ID, many complaints per product unit, many visits/assignments/status events per complaint. Repeat creates separate complaint and previousComplaintId relation. Never delete history when moving between stages.
-- Role membership and plant constraints enforced in policy and DB where possible. Prevent cross-plant ID misuse. Global App Admin is separate from scoped role.
-- Prevent duplicate current assignments, duplicate complaintNo and duplicate notification dedupeKey; use transactional updates and optimistic concurrency for workflow.
-- Formal RepairPart changes only BRC, not FieldVisit remarks.
-- Dispatch requires valid repair/QC; DC identifier uniqueness scope and format TBD; SAP invoice reference is externally issued, not locally generated.
-- Closed dates and event dates validated; SLA age derived, not stale stored color. Index complaint plant/status/registeredAt, engineer assignment, SN, related records, event timestamps. Avoid excessive indexes until evaluated.
+The dictionary expands the earlier conceptual entities. Each relation has an implicit `id uuid PRIMARY KEY`, required, generated by the server. Each arrow denotes a UUID foreign key to the target primary key. All fields are required unless marked `?`. UQ denotes a unique constraint. Optional values default to NULL. Set active flags true when enabled, complaint version to 1 at registration and record times from the server clock. Other values are explicit. Use timestamptz for instants, ISO UTC at boundaries, date for business dates, text for identifiers with leading zeros. Reject blank required text. Define allowed codes with checks after workflow review. Restrict parent deletion and key changes. Deactivate masters and preserve historical references.
 
-## ERD (conceptual)
+Each diagram shows the principal links for that section. Read from parent to child. A circle permits zero, a bar denotes one and a fork permits many. The dictionary includes supporting actor and evidence links omitted for readability. FK columns allow many children unless unique or further constrained below.
+
+### Access and organization
+
 ```mermaid
 erDiagram
-    PLANT ||--o{ COMPLAINT : owns
-    CUSTOMER ||--o{ COMPLAINT : reports
-    DEALER o|--o{ COMPLAINT : submits
-    PRODUCT_MODEL ||--o{ PRODUCT_UNIT : defines
-    PRODUCT_UNIT o|--o{ COMPLAINT : identified_by
-    COMPLAINT ||--o{ ASSIGNMENT : history
-    COMPLAINT ||--o{ FIELD_VISIT : attempts
-    COMPLAINT ||--o{ RTP_REQUEST : requests
-    COMPLAINT ||--o{ PLANT_RECEIPT : receipts
-    COMPLAINT ||--o{ REPAIR_JOB : repairs
-    REPAIR_JOB ||--o{ REPAIR_PART : records
-    REPAIR_JOB ||--o{ QUALITY_CHECK : checks
-    COMPLAINT ||--o{ DISPATCH : shipments
-    DISPATCH ||--o{ DELIVERY : delivery
-    COMPLAINT ||--o{ STATUS_EVENT : audit
+    APP_USER ||--o{ MEMBERSHIP : user_id
+    PLANT o|--o{ MEMBERSHIP : plant_id
 ```
-Cardinalities for multiple pickup/dispatch/repair cycles and plant membership must be confirmed. Prepare field-level ERD and validated Prisma schema next, not by treating this outline as final.
+
+| Relation | Responsibility | Fields in addition to id |
+|---|---|---|
+| `plant` | Operational owner | `code` text UQ<br>`name` text<br>`active` boolean |
+| `zone` | Service region | `code` text UQ<br>`name` text<br>`active` boolean |
+| `state` | Geographic state | `code` text UQ<br>`name` text<br>`active` boolean |
+| `app_user` | Individual account independent of login provider | `login_key` text UQ<br>`display_name` text<br>`active` boolean |
+| `membership` | Time-bounded role grant | `user_id` uuid → app_user<br>`role` text<br>`plant_id` uuid → plant?<br>`granted_by` uuid → app_user?<br>`granted_at` timestamptz<br>`ended_at` timestamptz?<br>`ended_by` uuid → app_user? |
+| `setting` | Current non-secret global configuration | `setting_key` text UQ<br>`value` jsonb<br>`changed_by` uuid → app_user<br>`changed_at` timestamptz |
+
+### Dealer routing and master data
+
+```mermaid
+erDiagram
+    PLANT ||--o{ DEALER : plant_id
+    DEALER ||--o{ DEALER_TOKEN : dealer_id
+    PRODUCT_MODEL ||--o{ PRODUCT_UNIT : model_id
+```
+
+| Relation | Responsibility | Fields in addition to id |
+|---|---|---|
+| `dealer` | Dealer identity and administrative owner proposed under O-05 | `code` text UQ<br>`name` text<br>`plant_id` uuid → plant<br>`active` boolean |
+| `dealer_token` | Revocable QR credential | `dealer_id` uuid → dealer<br>`token_digest` text UQ<br>`issued_by` uuid → app_user<br>`issued_at` timestamptz<br>`expires_at` timestamptz?<br>`revoked_by` uuid → app_user?<br>`revoked_at` timestamptz? |
+| `customer` | Current customer record | `name` text<br>`phone` text?<br>`email` text?<br>`address` text?<br>`active` boolean |
+| `category` | Complaint classification | `code` text UQ<br>`name` text<br>`active` boolean |
+| `product_model` | Catalog model | `code` text UQ<br>`name` text<br>`active` boolean |
+| `product_unit` | One physical item across all plants | `model_id` uuid → product_model<br>`serial_display` text<br>`serial_canonical` text UQ |
+
+### Complaints and serial history
+
+```mermaid
+erDiagram
+    PLANT ||--o{ COMPLAINT : plant_id
+    CUSTOMER ||--o{ COMPLAINT : customer_id
+    DEALER o|--o{ COMPLAINT : dealer_id
+    ZONE o|--o{ COMPLAINT : zone_id
+    STATE o|--o{ COMPLAINT : state_id
+    CATEGORY o|--o{ COMPLAINT : category_id
+    PRODUCT_MODEL o|--o{ COMPLAINT : reported_model_id
+    PRODUCT_UNIT o|--o{ COMPLAINT : unit_id
+    COMPLAINT o|--o{ COMPLAINT : previous_id
+    COMPLAINT ||--o{ STATUS_EVENT : complaint_id
+    DEALER o|--o{ STATUS_EVENT : dealer_id
+    COMPLAINT ||--o{ SERIAL_REVIEW : complaint_id
+    FIELD_VISIT o|--o{ SERIAL_REVIEW : visit_id
+    PLANT_RECEIPT o|--o{ SERIAL_REVIEW : receipt_id
+    PRODUCT_UNIT o|--o{ SERIAL_REVIEW : prior_unit_id
+    PRODUCT_UNIT o|--o{ SERIAL_REVIEW : verified_unit_id
+```
+
+| Relation | Responsibility | Fields in addition to id |
+|---|---|---|
+| `complaint` | Current case and original registration snapshot | `reference` text UQ<br>`plant_id` uuid → plant<br>`customer_id` uuid → customer<br>`dealer_id` uuid → dealer?<br>`dealer_code_snapshot` text?<br>`zone_id` uuid → zone?<br>`state_id` uuid → state?<br>`category_id` uuid → category?<br>`reported_model_id` uuid → product_model?<br>`reported_sn` text?<br>`unit_id` uuid → product_unit?<br>`previous_id` uuid → complaint?<br>`customer_name` text<br>`phone` text?<br>`email` text?<br>`address` text?<br>`source` text<br>`issue` text<br>`sap_invoice_ref` text?<br>`complaint_date` date<br>`registered_at` timestamptz<br>`registered_by` uuid → app_user?<br>`status` text<br>`closed_at` timestamptz?<br>`version` integer |
+| `status_event` | Append-only lifecycle transition | `complaint_id` uuid → complaint<br>`version` integer<br>`from_status` text?<br>`to_status` text<br>`actor_id` uuid → app_user?<br>`dealer_id` uuid → dealer?<br>`occurred_at` timestamptz<br>`remarks` text? |
+| `serial_review` | Verification or correction history | `complaint_id` uuid → complaint<br>`visit_id` uuid → field_visit?<br>`receipt_id` uuid → plant_receipt?<br>`prior_unit_id` uuid → product_unit?<br>`verified_unit_id` uuid → product_unit?<br>`outcome` text<br>`reason` text<br>`reviewed_by` uuid → app_user<br>`reviewed_at` timestamptz |
+
+### Field work and return authorization
+
+```mermaid
+erDiagram
+    COMPLAINT ||--o{ ASSIGNMENT : complaint_id
+    ASSIGNMENT ||--o{ FIELD_VISIT : assignment_id
+    FIELD_VISIT ||--o{ RTP_REQUEST : visit_id
+```
+
+| Relation | Responsibility | Fields in addition to id |
+|---|---|---|
+| `assignment` | One engineer tenure | `complaint_id` uuid → complaint<br>`engineer_id` uuid → app_user<br>`assigned_by` uuid → app_user<br>`assigned_at` timestamptz<br>`ended_at` timestamptz?<br>`reason` text? |
+| `field_visit` | One scheduled or attempted visit | `assignment_id` uuid → assignment<br>`planned_at` timestamptz<br>`actual_at` timestamptz?<br>`outcome` text?<br>`inspected` boolean?<br>`observed_sn` text?<br>`findings` text?<br>`remarks` text?<br>`repair_notes` text?<br>`parts_remarks` text? |
+| `rtp_request` | Engineer request and one Plant Admin decision | `visit_id` uuid → field_visit<br>`requested_by` uuid → app_user<br>`requested_at` timestamptz<br>`reason` text<br>`decision` text?<br>`decided_by` uuid → app_user?<br>`decided_at` timestamptz?<br>`decision_notes` text? |
+
+### Movement and repairs
+
+```mermaid
+erDiagram
+    RTP_REQUEST ||--o{ PICKUP : request_id
+    PICKUP ||--o| PLANT_RECEIPT : pickup_id
+    PLANT_RECEIPT ||--o| HANDOVER : receipt_id
+    HANDOVER ||--o{ REPAIR_JOB : handover_id
+    REPAIR_JOB ||--o{ REPAIR_EVENT : job_id
+    REPAIR_JOB ||--o{ REPAIR_PART : job_id
+    SPARE_PART ||--o{ REPAIR_PART : part_id
+    REPAIR_EVENT ||--o| QUALITY_CHECK : completion_id
+```
+
+| Relation | Responsibility | Fields in addition to id |
+|---|---|---|
+| `pickup` | Pickup or direct drop-off movement | `request_id` uuid → rtp_request<br>`mode` text<br>`condition` text<br>`collection_details` text<br>`movement_notes` text<br>`challan_ref` text?<br>`moved_at` timestamptz<br>`recorded_by` uuid → app_user |
+| `plant_receipt` | Gate verification for either arrival mode | `pickup_id` uuid → pickup UQ<br>`received_at` timestamptz<br>`verified_by` uuid → app_user<br>`observed_sn` text<br>`condition` text<br>`reason` text<br>`grn_ref` text |
+| `handover` | Separate release to repair centre | `receipt_id` uuid → plant_receipt UQ<br>`handed_at` timestamptz<br>`handed_by` uuid → app_user<br>`details` text |
+| `repair_job` | BRC repair and technician allocation | `handover_id` uuid → handover<br>`technician_id` uuid → app_user<br>`assigned_by` uuid → app_user<br>`assigned_at` timestamptz<br>`diagnosis` text?<br>`faults` text?<br>`status` text<br>`changes_made` text?<br>`completed_at` timestamptz? |
+| `repair_event` | Progress and rework timeline | `job_id` uuid → repair_job<br>`sequence_no` integer<br>`status` text<br>`notes` text<br>`recorded_by` uuid → app_user<br>`occurred_at` timestamptz |
+| `spare_part` | BRC part catalog | `code` text UQ<br>`name` text<br>`description` text?<br>`unit_of_measure` text<br>`active` boolean |
+| `repair_part` | Formal part usage or requirement | `job_id` uuid → repair_job<br>`part_id` uuid → spare_part<br>`action` text<br>`quantity` numeric<br>`remarks` text?<br>`recorded_by` uuid → app_user<br>`recorded_at` timestamptz |
+| `quality_check` | One QC attempt against completed work | `completion_id` uuid → repair_event UQ<br>`result` text<br>`remarks` text?<br>`checked_by` uuid → app_user<br>`checked_at` timestamptz |
+
+### Dispatch and delivery
+
+```mermaid
+erDiagram
+    REPAIR_JOB ||--o{ CHALLAN : job_id
+    CHALLAN ||--o| DISPATCH : challan_id
+    QUALITY_CHECK ||--o{ DISPATCH : qc_id
+    DISPATCH ||--o| DELIVERY : dispatch_id
+```
+
+| Relation | Responsibility | Fields in addition to id |
+|---|---|---|
+| `challan` | Externally issued DC under proposed O-04 policy | `job_id` uuid → repair_job<br>`dc_number` text<br>`dc_date` date<br>`details` text<br>`recorded_by` uuid → app_user<br>`recorded_at` timestamptz |
+| `dispatch` | Shipment against eligible QC and DC | `challan_id` uuid → challan UQ<br>`qc_id` uuid → quality_check<br>`courier` text<br>`tracking_ref` text<br>`dispatched_at` timestamptz<br>`remarks` text?<br>`dispatched_by` uuid → app_user |
+| `delivery` | Delivery confirmation separate from closure | `dispatch_id` uuid → dispatch UQ<br>`delivered_at` timestamptz<br>`acknowledgement` text?<br>`remarks` text?<br>`recorded_by` uuid → app_user<br>`recorded_at` timestamptz |
+
+### Evidence and operational controls
+
+```mermaid
+erDiagram
+    COMPLAINT ||--o{ ATTACHMENT : complaint_id
+    FIELD_VISIT o|--o{ ATTACHMENT : visit_id
+    RTP_REQUEST o|--o{ ATTACHMENT : request_id
+    PICKUP o|--o{ ATTACHMENT : pickup_id
+    PLANT_RECEIPT o|--o{ ATTACHMENT : receipt_id
+    REPAIR_JOB o|--o{ ATTACHMENT : job_id
+    QUALITY_CHECK o|--o{ ATTACHMENT : qc_id
+    CHALLAN o|--o{ ATTACHMENT : challan_id
+    DISPATCH o|--o{ ATTACHMENT : dispatch_id
+    DELIVERY o|--o{ ATTACHMENT : delivery_id
+    DEALER o|--o{ ATTACHMENT : dealer_id
+    ASSIGNMENT ||--o| NOTIFICATION : assignment_id
+    DEALER o|--o{ AUDIT_EVENT : dealer_id
+    COMPLAINT o|--o{ AUDIT_EVENT : complaint_id
+    PLANT o|--o{ AUDIT_EVENT : plant_id
+    COMPLAINT ||--o{ COMMAND_RECEIPT : complaint_id
+```
+
+| Relation | Responsibility | Fields in addition to id |
+|---|---|---|
+| `attachment` | Private object metadata for a case or one related event | `complaint_id` uuid → complaint<br>`visit_id` uuid → field_visit?<br>`request_id` uuid → rtp_request?<br>`pickup_id` uuid → pickup?<br>`receipt_id` uuid → plant_receipt?<br>`job_id` uuid → repair_job?<br>`qc_id` uuid → quality_check?<br>`challan_id` uuid → challan?<br>`dispatch_id` uuid → dispatch?<br>`delivery_id` uuid → delivery?<br>`purpose` text<br>`storage_key` text UQ<br>`media_type` text<br>`byte_size` bigint<br>`scan_state` text<br>`uploaded_by` uuid → app_user?<br>`dealer_id` uuid → dealer?<br>`uploaded_at` timestamptz |
+| `notification` | One durable notice per assignment | `assignment_id` uuid → assignment UQ<br>`created_at` timestamptz<br>`read_at` timestamptz? |
+| `audit_event` | Append-only access and change log | `actor_id` uuid → app_user?<br>`dealer_id` uuid → dealer?<br>`actor_kind` text<br>`action` text<br>`target_type` text<br>`target_id` uuid?<br>`complaint_id` uuid → complaint?<br>`plant_id` uuid → plant?<br>`request_id` uuid<br>`safe_summary` text<br>`occurred_at` timestamptz |
+| `command_receipt` | Successful retry key and result | `operation` text<br>`scope_digest` text<br>`key_digest` text<br>`payload_digest` text<br>`complaint_id` uuid → complaint<br>`result_type` text<br>`result_id` uuid<br>`recorded_at` timestamptz |
+
+## Constraints, access and business transactions
+
+### Identity and scope · FR-02–06, FR-27, FR-30
+
+- Use fixed role codes from [PERMISSIONS.md](PERMISSIONS.md) and server policy functions. A membership has a null plant exactly for APPLICATION_ADMIN. PLANT_ADMIN, FIELD_ENGINEER, PLANT_TEAM and BRC require a plant. Dealer submission has no staff role. Only controlled initial provisioning may lack a grantor. End time and ending actor must occur together, after the grant.
+- Proposed partial unique indexes on membership(role) for a live APPLICATION_ADMIN and (user_id, plant_id, role) for live plant grants, where live means ended_at IS NULL. The first guarantees at most one. Serialize administrator transfer and deactivation, end the old grant and create the new one atomically, and refuse to leave zero active administrators after bootstrap. Audit recovery and all permission changes. Global reporting, settings, access administration and audit reads confer no complaint mutation rights.
+- Resolve active user and live grants on every request. Plant Admin commands require membership for complaint.plant_id. Engineers write only through their own current assignment in that plant. Plant Team and BRC require matching plant and eligible workflow stage. Follow child FKs to the owning complaint even when the route supplies only a child ID. Reject mismatched route parents. Restrict lists, counts, downloads and exports before pagination or aggregation. Recheck historical access separately, deny unapproved cross-plant history and mask unrelated customer data. A notice never grants access.
+- Scope customer and product reads through permitted complaints or explicit master permissions. Enforce allowed setting keys and value shapes in server schemas. O-07 determines login normalization, provider accounts, sessions, credentials and recovery tables. No password or token material belongs in settings or audit.
+
+### Intake and identity · FR-07–10, FR-26–28
+
+- Proposed sources CALL, WHATSAPP, EMAIL, DEALER_CODE and DEALER_QR. Manual entry requires a scoped Plant Admin, with dealer optional. Public entry requires an active dealer and null staff creator. Verify code or unexpired, unrevoked token and active routing plant server-side. Store token digest only, pair revocation time and actor. Reject ambiguous routing pending O-05. Rate limit, return only an opaque reference on success and never expose an existing record lookup.
+- Create or associate the customer under scoped rules, preserve submitted contact, address, dealer code, reported model and serial snapshots, allocate a unique reference, set NEW, append initial status and audit in one transaction. The initial event alone has no prior status. A status event identifies one staff or dealer actor. Customer matching and required fields await samples. A staged intake policy would require a separate submission record before complaint creation.
+- Preserve raw serials exactly. Apply one approved normalization routine to canonical identities across plants. Preserve punctuation, case and zeros until equivalence rules are confirmed. Never synthesize serials or merge on similarity. A unique conflict triggers review of the existing unit. A reported model may differ from the verified unit model. Defer ownership history until O-06.
+- Proposed serial_review outcomes PENDING, VERIFIED and CORRECTED. Record at most one source visit or receipt belonging to the case, or neither for registration. A pending discrepancy cannot establish identity. Require a verified unit for resolution. Under lock record prior link, evidence source, reviewer and reason, then update the case link atomically. Preserve all observations. Block ambiguous history joins. Validate affected repeat links before any correction.
+- A repeat must reference an existing earlier case with the same verified unit, a new reference and new registration time. Reject self-links and cycles. Keep predecessor links immutable and scope predecessor reads independently. Reopen is a separate unresolved command, never the repeat path.
+
+### Field and plant operations · FR-11–22
+
+- Enforce one open assignment via unique (complaint_id) WHERE ended_at IS NULL. Validate active scoped engineer, end old tenure at or after its start, require transfer reason, insert new tenure and one notice addressed to that engineer. Do not move old visits. Recheck current assignment on visit submission. Rescheduling after transfer must preserve the original attempt.
+- A scheduled visit has no outcome until attempted. Pair actual time and outcome. Record a new row for each attempt. Customer unavailable requires remarks, keeps the case open and permits missing inspection fields. Require observed SN and findings when inspected. Site resolution requires repair remarks. Engineer parts remarks have no repair_part effect. Further visit, hold and waiting for approval remain distinct outcomes pending final state mapping.
+- Require the assigned engineer and matching visit for RTP. A pending request has all decision fields null. Decide once with APPROVED or REJECTED, scoped Plant Admin actor distinct from requester, time at or after request and remarks. Reject stale decisions. Rejection retains the record and blocks movement under that request.
+- Plant Team records PICKUP or DROP_OFF only after approval. Both require receipt verification, reason, condition, serial, GRN and linked evidence before handover. Enforce movement ≤ receipt ≤ handover. One receipt per movement and one handover per receipt are proposed. Multiple movements and jobs are representable pending cycle rules.
+- BRC assigns a technician after handover. Technician as staff account is provisional. Append repair_event for each progress change, including completion and rework. Update job summary in the same transaction. Formal BRC part actions REQUIRED, ADDED or REPLACED need a positive finite quantity in catalog units. No inventory balance or stock posting.
+- Each QC references a completion event for that job. FAIL requires remarks and returns the job to repair, clearing current completion time while retaining history. Require a new completion and PASS before dispatch. Never accept an earlier pass after later work or failure.
+
+### Shipping and timing · FR-23–25, FR-29
+
+- Keep SAP invoice references external. Validate DC fields separately from inbound challan and GRN. BRC dispatch locks the job, verifies latest completion and passing check belong to the same job as the DC, and records shipment, status and audit together. Guard against concurrent duplicate shipments even with different retry keys. The proposed one shipment per DC and one delivery per shipment need review for split shipments or redelivery. No global uniqueness assumption on DC or GRN numbers.
+- Require delivery time at or after shipment and acknowledgement or linked proof. Delivery never implicitly closes a case. Site resolution can bypass plant and shipping. Closure requires an authorized transition and sets closed_at ≥ registered_at. Preserve each closure in history. Do not enable cancellation, reopen or warranty/replacement transitions without policy.
+- **Confirmed bands** for whole days are 0–2 GREEN, 3–5 YELLOW, 6–7 RED and 8+ CRITICAL_RED. **Proposed A-005** calculates floor of elapsed seconds from registration to closure or a shared report cutoff divided by 86,400. Reject negative intervals. Use the same cutoff and evaluator for UI, dashboards and Excel. Reassignment has no effect under this proposal. Never persist a changing color.
+- Derive stage durations from ordered status events. Business days would require timezone, work calendar and holiday exceptions. Pauses would need approved start/end events and non-overlapping intervals. Reopening requires a rule for closed intervals. Version SLA policy if rules change and historical reproducibility is required.
+
+### Evidence, audit and concurrency · NFR-01–05
+
+- Each attachment belongs to a complaint and optionally one listed child. Check at most one child FK and exactly one uploader identity. Validate parentage and actor scope in the transaction. For dealer evidence permit only approved intake uploads tied to that submission, never subsequent file reads. Confirm public uploads before enabling. Require positive bytes, validated content type, opaque private key and scan state. Quarantine pending objects, allow only clean authorized downloads and reconcile abandoned files after failures. Back up and restore files with their metadata.
+- Restrict audit writes to append operations. Actor kind STAFF or DEALER requires the corresponding identity alone. SYSTEM or ANONYMOUS carries neither. Capture permission changes, sensitive reads, exports, downloads, denied access and operational changes. Log failures separately after rollback. Use request correlation and redacted summaries without credentials, raw payloads or unnecessary customer details. Generic audit targets and retry results are descriptive identifiers, not FKs. Validate allowed type and ID pairs in services. Never authorize from them.
+- For intake, assignment and dispatch retries use unique (operation, scope_digest, key_digest) on command_receipt. Bind scope to authenticated actor or validated dealer submission context. Match payload digest, reject changed payloads and recheck authorization before returning a previous result. Persist only successful receipts in the business transaction. Resolve concurrent duplicates by rolling back the losing transaction and reading the committed result. Retention awaits O-08.
+- Lock the affected complaint before related operational rows in a consistent order. Check expected version, current grants, assignment and transition inside the transaction. Increment version on every case mutation. Add one status_event per state change with unique (complaint_id, version), prior status equal to current status and new status matching the updated row. Version gaps are valid for edits without transitions. Roll back all operational writes on errors. Retry transient conflicts only for safe idempotent commands. Keep file and external network operations outside database transactions.
+- Use database keys, checks and unique indexes for local invariants. Enforce cross-table eligibility such as QC freshness, same-case evidence and active membership in locked service transactions. Review concurrent access revocation and use the same locking protocol for competing writers. No destructive cascades or automatic resets.
+
+## Additional index candidates
+
+PK and UQ already imply uniqueness indexes. Below, columns are in proposed leading order. Add FK lookup indexes for frequent joins where an existing leading key does not cover them. Measure with synthetic representative data before retaining extras.
+
+| Relation | Index columns and purpose |
+|---|---|
+| membership, dealer, dealer_token | membership(plant_id, role, user_id) for live rosters, dealer(plant_id, active), dealer_token(dealer_id) for revocation |
+| complaint | (plant_id, status, registered_at, id) queue, (plant_id, registered_at, id) period reports, (unit_id, registered_at) history, (previous_id) repeats, (customer_id) scoped lookup |
+| assignment, field_visit | assignment(engineer_id, assigned_at) for queues and notices, assignment(complaint_id, assigned_at) history, field_visit(assignment_id, planned_at) |
+| serial_review, rtp_request, pickup | serial_review(complaint_id, reviewed_at), rtp_request(visit_id, requested_at), pickup(request_id, moved_at) |
+| repair_job, repair_event, repair_part | repair_job(handover_id), repair_event(job_id, sequence_no) unique, repair_part(job_id, part_id) |
+| challan, dispatch | challan(job_id), challan(dc_number), dispatch(qc_id), dispatch(dispatched_at) |
+| attachment, notification | attachment(complaint_id, uploaded_at), notification via assignment(engineer_id, assigned_at) and unique assignment_id |
+| audit_event | (target_type, target_id, occurred_at), (plant_id, occurred_at), (actor_id, occurred_at) |
+
+## Refinement and Prisma review
+
+The [draft schema](greenfuel.draft.prisma) covers the accepted 33-table baseline. The ten recommendations in [DECISIONS.md](DECISIONS.md) remain provisional. Use the draft for review only. No generator, client, connection URL, migration or authentication adapter is configured. Syntax follows the [Prisma 7 configuration convention](https://www.prisma.io/docs/orm/reference/prisma-config-reference) for design purposes. Recheck the selected version before setup.
+
+### Naming and normalization
+
+Use singular PascalCase models, camelCase fields and singular snake_case PostgreSQL names via mapping. Enum codes use UPPER_SNAKE_CASE. The draft defines exact candidate lists for Role, ComplaintSource, ComplaintStatus, ReviewOutcome, VisitOutcome, RtpDecision, MovementMode, RepairStatus, PartAction, QcResult, ScanState and ActorKind. Dictionary text fields for those codes represent enum labels. Audit actions, settings and evidence purposes stay extensible with server allowlists. Use millisecond timestamptz precision and decimal(18,4) for proposed part quantities, subject to unit confirmation. UUID defaults are Prisma-generated. Active flags require an explicit value.
+
+| Relations reviewed | Normalization and retained history |
+|---|---|
+| plant, zone, state, app_user, membership, setting | Independent reference rows avoid an assumed regional hierarchy. Grant history owns roles. Identity is separate from access and configuration. |
+| dealer, dealer_token, customer, category, product_model, product_unit | Keep token rotation separate. The unit owns the globally unique identity. No customer ownership inferred from the latest complaint. |
+| complaint, status_event, serial_review | Contact and serial snapshots preserve reported facts. Current status, closure time and verified link are intentional projections. Reconcile against ordered transitions and review history. |
+| assignment, field_visit, rtp_request, notification | Resolve complaint and engineer through immutable assignment. Notification no longer duplicates the recipient. Keep requester as evidence of the actual actor and check against the visit assignment. |
+| pickup, plant_receipt, handover | Separate physical events with different timestamps, evidence and actors. Derive case and plant through the authorized return chain. |
+| repair_job, repair_event, spare_part, repair_part, quality_check | Maintain current job summary alongside ordered progress. Part lines retain action and quantity independently of catalog labels. QC identifies one specific completion. |
+| challan, dispatch, delivery | DC and QC both reach the repair job. Require equality before shipment. Store delivery evidence separately from case closure. |
+| attachment, audit_event, command_receipt | Keep case scope on evidence and retry records for authorization. Audit scope is historical. Derive other ownership through FKs and reject contradictory links. |
+
+### Authentication and access review
+
+The draft assumes one stable login key per individual. Do not equate a mutable email with an immutable provider identity. O-07 must select local credentials or federated identity, session strategy, account linking, revocation, MFA and recovery. For federation evaluate a unique issuer and subject pair linked to app_user. For local login require a separate protected password hash and expiring single-use recovery records. For persisted sessions define user FK, expiry, revocation and provider-compatible token handling. Review adapter-required user, account, session and verification fields before selecting Auth.js. No login capability is implied by app_user alone.
+
+Serialize changes to the administrator grant using one transaction-scoped lock shared by bootstrap, transfer and deactivation. Do not rely on locking an absent membership row. Check active account plus live grant after acquiring locks. Block self-escalation and prevent a globally scoped read from satisfying a plant write. Plant Admin membership management remains conditional. Scope list and detail queries identically. Recheck current assignment on writes and derive notification ownership from immutable assignment.engineer_id even after transfer. A former engineer may never edit via an old visit ID.
+
+### PostgreSQL migration review
+
+The following requirements are outside this draft's declarative schema. Review custom SQL in a future migration. No SQL has been executed. Check [Prisma index support](https://www.prisma.io/docs/orm/prisma-schema/data-model/indexes) before deciding whether predicates can instead be expressed in the pinned version.
+
+| Mechanism | Proposed enforcement |
+|---|---|
+| Partial unique indexes | membership(role) WHERE ended_at IS NULL AND role = 'APPLICATION_ADMIN', membership(user_id, plant_id, role) WHERE ended_at IS NULL AND plant_id IS NOT NULL, assignment(complaint_id) WHERE ended_at IS NULL. |
+| Filtered lookup | membership(plant_id, role, user_id) WHERE ended_at IS NULL. The draft uses a general engineer assignment index for both open and historical notices. Benchmark before adding more. |
+| Row CHECK constraints | Global role iff plant is null, paired ending/revocation fields, chronological tenure/token/decision/read times, positive versions and sequence numbers, previous_id distinct from id, closed status iff closed_at present, closure after or at registration. |
+| Row CHECK constraints | Pair visit time, outcome and inspection flag. Require findings and nonblank serial for inspection. Require unavailable remarks. Validate pending versus decided RTP fields and distinct approver. Require finite positive part quantity and positive attachment size. |
+| Row CHECK constraints | Exactly one status or upload actor, audit identity consistent with actor kind, at most one optional attachment target or serial review source using num_nonnulls. Reject blank canonical identifiers. Use explicit null tests so UNKNOWN cannot satisfy required combinations. |
+| Permissions | Restrict UPDATE and DELETE on append-only status, audit, serial review, repair event and QC history for the runtime role. Restrict operational deletion. Review privileges separately from schema ownership. |
+
+All draft FKs restrict update and deletion. Keep chronological history append-only, correcting through reviewed events. Plain unique keys, ordinary indexes and required FKs are in the draft. Checks across rows require transactional services, not row CHECK expressions.
+
+### Race conditions and acceptance criteria
+
+1. Authenticate and scope the request before resolving retry results. Uniqueness on operation, scope and key prevents duplicate successful commands. A different payload under a reused key is a conflict. A second valid submission with a different key is not automatically the same incident.
+2. Lock account and grant records consistently, then affected complaint IDs in stable order, then assignment, request or job as applicable. Recheck live authority and expected version. Coordinate unit corrections and repeat creation under the same locks. A losing writer must reload before retrying.
+3. Allocate repair_event.sequence_no under the job lock. Enforce unique (job_id, sequence_no). QC must reference the latest REPAIR_COMPLETED event for that attempt. A pass can append QC_PASSED. Dispatch requires no intervening rework or newer completion, matching DC job and unshipped eligible state. The same complaint lock serializes different shipment keys. Split shipment rules remain open.
+4. Validate form samples, enum transitions and actor permissions before final approval. RTP rejection may lead to further review. Reopening and cancellation have no authorized path in this draft. Validate a repeat independently of reopening.
+5. After toolchain authorization, run the pinned local Prisma CLI's `prisma format --check --schema docs/greenfuel.draft.prisma` and `prisma validate --schema docs/greenfuel.draft.prisma` with isolated configuration. Review mapped names, generated FK/index lengths, native types, enum mappings, optional one-to-one links and self-relations. Reconcile the dictionary before generating a client.
+6. Only after separate migration authorization, inspect generated SQL and custom checks, test fresh creation and upgrades in disposable PostgreSQL, and verify drift, negative inserts, concurrent transfers, duplicate dispatch, revocation, transaction rollback and least-privilege access. Never use production data for these checks.
+
+## Remaining approval criteria
+
+Validate the ten recommendations and remaining O-items against sample forms. Confirm every optional field, role and cycle count. Map PostgreSQL-specific constraints to reviewed migration steps only after compatibility review. Use [T-01 through T-23](TESTING.md) plus duplicate dealer retries, concurrent last-admin removal, stale QC after rework, cross-case attachment substitution, failed audit writes and paired database/file restoration as acceptance cases. These checks are planned.

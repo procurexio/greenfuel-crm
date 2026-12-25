@@ -54,3 +54,28 @@ See [architecture](ARCHITECTURE.md), [deployment discovery](DEPLOYMENT.md) and [
 - O-06: Confirm serial verification/mismatch handling, approved canonical normalization, registration before verified SN and warranty/replacement rules.
 - O-07: Obtain authorized server details, user volume, backup/storage, data migration, actual database availability, authentication/account recovery and access policy.
 - O-08: Confirm report columns, period definitions, attachment limits, notification channel and retention.
+
+## Database review — 25 December 2026
+
+Aman requested sensible defaults for review. **0 of 10 business answers confirmed.** These recommendations inform the [preliminary dictionary](DATABASE.md) only. They do not grant permissions or change D-001 through D-010. Record each eventual answer with date, source and affected documents.
+
+| # | Question | Recommendation for review | Dependency if changed |
+|---|---|---|---|
+| 1 | Plant count | Support one or many plants and create only verified plants. Actual count unknown. | O-02 determines seed records, membership and regional mappings. |
+| 2 | Complaint plant | One owning plant per case. Manual entry selects an authorized plant. Dealer entry uses an unambiguous server-side mapping. Reject ambiguous routing before registration. | O-02/O-05 may need dealer-to-plant or region mapping and a routing queue. |
+| 3 | Dealer administration | Scoped Plant Admin creates and revokes dealer codes and QR credentials, with global audit visibility. | O-05 determines issuer permissions and shared dealer ownership. |
+| 4 | Dealer reference | Automatically allocate a unique reference in the successful creation transaction and return it after commit. | O-05 review-first intake would need separate submission identity, approval and registration timestamps. |
+| 5 | Serial mismatch | Engineer or gate staff records observations. Scoped Plant Admin reviews evidence and corrects the link with a reason. Preserve raw values. | O-06 determines reviewer scope, pending cases and normalization rules. |
+| 6 | Closure | Engineer records site resolution or BRC records delivery. Plant Admin performs separate closure after checking evidence. | O-03 determines transition actor and guard per path. |
+| 7 | Reopen | Reserve audited Plant Admin reopening for erroneous closure. A repeat fault always gets a new linked case under FR-26. | O-03/O-01 determine whether reopening exists and how aging resumes. |
+| 8 | DC | Initially record an externally issued DC and attach its copy. Defer printable generation. | O-04 may require issuer, template versions, numbering series and unique scope. |
+| 9 | SLA | Count all elapsed hours including Sundays, holidays and holds under A-005. Stop at closure. | O-01 may require calendars, timezone and pause intervals. |
+| 10 | Files | Start with JPEG and PNG photos and PDF documents. Defer video, archives and editable documents pending capacity and scanning review. | O-08/O-05 determine audience, MIME allowlist, size, count, retention and public upload policy. |
+
+Technical proposals for review include UUID keys, scoped membership grants, one current assignment, versioned status history, immutable evidence references, assignment-based notification deduplication and transactional command receipts. The preliminary model does not approve any new workflow or finalize the Prisma schema.
+
+## Relational baseline accepted — Aman, 25 December 2026
+
+A-011 records acceptance of the overall 33-table structure as a design baseline and authorization to prepare a [Prisma review draft](greenfuel.draft.prisma). The [database refinement](DATABASE.md) proposes deriving notification ownership through the assignment, distinguishing inspected visits and ordering repair events within each job.
+
+The ten checklist defaults remain provisional (0/10 confirmed). O-01 through O-08 remain open, including identity storage, regional mapping, verification authority, workflow exceptions, shipping cardinalities and retention. No final schema, package version, migration or application initialization approved.

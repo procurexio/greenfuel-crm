@@ -1,5 +1,11 @@
 # Changelog
 
+## Database design review — 25 Dec 2026
+
+- Recorded acceptance of the preliminary relational baseline and ten provisional recommendations.
+- Added the 33-model Prisma design artifact, field dictionary, domain diagrams, authentication review, transaction rules and PostgreSQL constraint plan.
+- Removed redundant notification recipient storage from the proposal. Added visit inspection state and per-job repair event ordering. No runtime or database change.
+
 ## Documentation baseline 2.0 — 25 Dec 2026
 - Incorporates latest GreenFuel answers reported by Aman.
 - Distinguishes Application Administrator (global visibility/governance) and Plant Admin (operational authority).
