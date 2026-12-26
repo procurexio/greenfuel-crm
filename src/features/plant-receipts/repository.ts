@@ -1,0 +1,153 @@
+import "server-only";
+import { z } from "zod";
+import {
+  transaction,
+  sessionOwner,
+  type Transaction,
+} from "../auth/server/repository";
+import { digestToken } from "../auth/server/session";
+import { permits, requireAccess } from "../auth/server/policy";
+import { productHistory } from "../field-visits/repository";
+import { size } from "../admin/schemas";
+import { choices, stages } from "./schemas";
+export async function operator(
+  tx: Transaction,
+  token: string,
+  incoming: boolean,
+) {
+  const digest = digestToken(token),
+    actor = digest ? await sessionOwner(digest, tx) : null;
+  requireAccess(actor);
+  const global = permits(actor, "access.manage");
+  const ids = actor.grants.flatMap((g) =>
+    g.plantId &&
+    permits(actor, incoming ? "incoming.read" : "returns.read", {
+      plantId: g.plantId,
+    })
+      ? [g.plantId]
+      : [],
+  );
+  requireAccess(global || ids.length);
+  return { actor, global, ids };
+}
+export function employeeWhere(plantId: string, brc: boolean) {
+  return {
+    active: true,
+    memberships: {
+      some: {
+        role: brc ? ("BRC" as const) : ("PLANT_TEAM" as const),
+        plantId,
+        endedAt: null,
+        plant: { active: true },
+      },
+    },
+  };
+}
+const name = { select: { displayName: true } };
+export function returns(token: string, input: unknown, incoming = false) {
+  return transaction(async (tx) => {
+    const { actor, global, ids } = await operator(tx, token, incoming);
+    const f = z
+      .object({
+        q: z.string().trim().max(128).default(""),
+        stage: z
+          .string()
+          .refine((v) => !v || Object.hasOwn(choices, v))
+          .default(""),
+        id: z.uuid().optional(),
+        page: z.coerce.number().int().min(1).max(100000).default(1),
+      })
+      .parse(input);
+    const match = { contains: f.q, mode: "insensitive" as const };
+    const state = incoming ? "HANDED_OVER" : f.stage;
+    const rows = await tx.rtpRequest.findMany({
+      where: {
+        id: f.id,
+        status: "APPROVED",
+        complaint: {
+          ...(!global && { plantId: { in: ids } }),
+          status: Object.hasOwn(stages, state)
+            ? state
+            : { in: Object.keys(stages) },
+        },
+        ...(incoming && { movements: { some: { kind: "handover" } } }),
+        ...(state === "failed" && { movements: { some: { kind: "failed" } } }),
+        ...(state === "review" && {
+          movements: {
+            some: { kind: "gate", verification: { not: "Matched" } },
+          },
+        }),
+        ...(state === "grn" && {
+          movements: { some: { kind: "gate" }, none: { kind: "grn" } },
+        }),
+        ...(state === "handover" && {
+          AND: [
+            { movements: { some: { kind: "gate", verification: "Matched" } } },
+            {
+              movements: { some: { kind: "grn" }, none: { kind: "handover" } },
+            },
+          ],
+        }),
+        ...(!f.id &&
+          f.q && {
+            OR: [
+              { complaint: { reference: match } },
+              { complaint: { customerName: match } },
+              { complaint: { reportedSerial: { contains: f.q } } },
+              { movements: { some: { reference: match } } },
+              ...(z.uuid().safeParse(f.q).success ? [{ id: f.q }] : []),
+            ],
+          }),
+      },
+      include: {
+        visit: true,
+        complaint: {
+          include: {
+            plant: { select: { name: true } },
+            model: { select: { name: true } },
+            unit: { select: { serialCanonical: true } },
+            assignments: {
+              where: { endedAt: null },
+              select: { engineer: name },
+            },
+          },
+        },
+        movements: {
+          where: incoming ? { kind: { in: ["gate", "grn", "handover"] } } : {},
+          orderBy: { version: "desc" },
+          include: { actor: name, employee: name },
+        },
+      },
+      orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
+      take: f.id ? 1 : size + 1,
+      skip: f.id ? 0 : (f.page - 1) * size,
+    });
+    const c = f.id ? rows[0]?.complaint : null;
+    const manage =
+      !!c &&
+      !incoming &&
+      !global &&
+      permits(actor, "receipt.record", { plantId: c.plantId });
+    const staff = async (brc: boolean) =>
+      manage && c
+        ? tx.appUser.findMany({
+            where: {
+              ...employeeWhere(c.plantId, brc),
+              ...(brc && { id: { not: actor.id } }),
+            },
+            select: { id: true, displayName: true },
+            orderBy: { displayName: "asc" },
+          })
+        : [];
+    return {
+      incoming,
+      f,
+      rows: rows.slice(0, size),
+      more: rows.length > size,
+      manage,
+      team: await staff(false),
+      brc: await staff(true),
+      previous: c && incoming ? await productHistory(tx, c) : [],
+    };
+  });
+}

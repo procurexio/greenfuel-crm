@@ -13,6 +13,8 @@ export async function Workspace({
 }: {
   page:
     | "My Complaints"
+    | "Plant Operations"
+    | "BRC Incoming"
     | "Complaints"
     | "RTP Approvals"
     | "Home"

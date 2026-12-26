@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 17
+
+Added Plant Operations and BRC incoming queues, pickup and drop-off history, gate checks, external GRNs and controlled handover.
+
 ## Phase 16
 
 Added RTP submission, plant review, rejection and subsequent requests, protected history, serial warnings and the approved return reference. New email routes remain disabled.

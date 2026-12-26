@@ -1,0 +1,246 @@
+import { it, expect, vi } from "vitest";
+import { adminFixture } from "./fixture";
+import { database } from "@/lib/server/database";
+import { saveComplaint } from "@/features/complaints/service";
+import { changeRtp } from "@/features/rtp/service";
+import { returns } from "@/features/plant-receipts/repository";
+import { recordReturn } from "@/features/plant-receipts/service";
+import { changePlant } from "@/features/plants/service";
+import { changePlace } from "@/features/geography/service";
+import { changeEmployee } from "@/features/employees/service";
+import { authenticate, logout } from "@/features/auth/server/service";
+import { queue } from "@/features/assignments/queue";
+import { manageAssignment } from "@/features/assignments/service";
+import { saveVisit } from "@/features/field-visits/service";
+import { changeModel } from "@/features/products/service";
+vi.mock("server-only", () => ({}));
+for (const mode of ["pickup", "dropoff"])
+  it("protects physical return " + mode, async () => {
+    await adminFixture(async (admin, local) => {
+      const db = database();
+      const key = "QA-" + crypto.randomUUID().slice(0, 8);
+      const plant = await db.plant.findUniqueOrThrow({
+        where: { code: "TEST" },
+      });
+      const stateId = await changePlace(admin, "state", {
+        kind: "create",
+        code: key,
+        name: "Synthetic State",
+      });
+      const modelId = await changeModel(admin, {
+        kind: "create",
+        code: key,
+        name: key,
+      });
+      const input = {
+        action: "create",
+        requestId: crypto.randomUUID(),
+        source: "Call",
+        plantId: plant.id,
+        customerId: "new",
+        kind: "COMPANY",
+        name: key,
+        email: key + "@example.invalid",
+        address: "Private site",
+        stateId,
+        mode: "register",
+        serial: key,
+        modelId,
+        reportedModel: key,
+        complaintDate: "2026-12-19",
+        issue: "Test",
+        description: "Synthetic",
+      };
+      const id = await saveComplaint(local, input);
+      const tokens: string[] = [];
+      async function engineer(plantId: string, role = "FIELD_ENGINEER") {
+        const loginKey = crypto.randomUUID();
+        const password = crypto.randomUUID();
+        const id = await changeEmployee(admin, {
+          kind: "create",
+          loginKey,
+          displayName: loginKey,
+          password,
+          repeat: password,
+          role,
+          plantId,
+          email: "",
+        });
+        const token = await authenticate({ loginKey, password });
+        if (!token) throw Error("Test login failed");
+        tokens.push(token);
+        return { id, token, loginKey, displayName: loginKey };
+      }
+      try {
+        const a = await engineer(plant.id),
+          team = await engineer(plant.id, "PLANT_TEAM"),
+          brc = await engineer(plant.id, "BRC");
+        await manageAssignment(local, {
+          id,
+          version: 1,
+          action: "assign",
+          engineerId: a.id,
+        });
+
+        const other = await changePlant(admin, {
+          kind: "create",
+          name: key,
+          code: key,
+        });
+        const loginKey = crypto.randomUUID(),
+          password = crypto.randomUUID();
+        await changeEmployee(admin, {
+          kind: "create",
+          role: "PLANT_TEAM",
+          plantId: other,
+          loginKey,
+          displayName: "Remote",
+          password,
+          repeat: password,
+        });
+        const remote = await authenticate({ loginKey, password });
+        if (!remote) throw Error("Test session");
+        tokens.push(remote);
+        async function recommend(token: string) {
+          const visits = (await queue(token, { id })).visits!;
+          const { assignmentId, version } = visits;
+          await saveVisit(token, {
+            id,
+            assignmentId,
+            version,
+            kind: "schedule",
+            plannedDate: "2026-12-21",
+          });
+          await saveVisit(token, {
+            id,
+            assignmentId,
+            version: version + 1,
+            kind: "report",
+            actualDate: "2026-12-21",
+            available: "yes",
+            inspected: "yes",
+            observedSerial: key,
+            condition: "Used",
+            problem: "Test",
+            findings: "Fault",
+            outcome: "RTP_RECOMMENDED",
+            reason: "Bench work",
+          });
+          return {
+            id,
+            assignmentId,
+            version: version + 2,
+            action: "submit",
+            visitId: (await queue(token, { id })).visits!.history[0].id,
+            reason: "Bench work",
+          };
+        }
+
+        const cmd = await recommend(a.token);
+        const { requestId } = await changeRtp(a.token, cmd);
+        let version = cmd.version + 1;
+        const actual = async () => {
+          const [{ now }] = await db.$queryRaw<
+            { now: Date }[]
+          >`SELECT clock_timestamp() AS now`;
+          return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 16);
+        };
+        const date = (await actual()).slice(0, 10);
+        const plan = {
+          kind: "plan",
+          mode,
+          address: "Test",
+          contact: "Test",
+          expected: date,
+        };
+        function save(input: object, token = team.token) {
+          return recordReturn(token, { requestId, version, ...input });
+        }
+        await expect(save(plan)).rejects.toThrow();
+        await changeRtp(local, {
+          action: "approve",
+          requestId,
+          id,
+          version,
+          assignmentId: cmd.assignmentId,
+          reviewed: "yes",
+        });
+        version++;
+        for (const t of [admin, remote, local, a.token, brc.token])
+          await expect(save(plan, t)).rejects.toThrow();
+        expect((await returns(remote, { id: requestId })).rows).toHaveLength(0);
+        await save(plan);
+        version++;
+        const arrival = { person: "Test", condition: "Used", serial: key };
+        if (mode === "pickup") {
+          await save({
+            kind: "failed",
+            reason: "Absent",
+            actual: await actual(),
+          });
+          version++;
+          await save(plan);
+          version++;
+          await save({
+            ...arrival,
+            kind: "pickup",
+            employeeId: team.id,
+            actual: await actual(),
+          });
+          version++;
+        }
+        const gate = {
+          ...arrival,
+          kind: "gate",
+          serial: mode === "pickup" ? key : key + "x",
+          confirmed: "yes",
+          actual: await actual(),
+        };
+        const race = await Promise.allSettled([save(gate), save(gate)]);
+        if (race[0].status === "rejected" && race[1].status === "rejected")
+          throw race[0].reason;
+        expect(race.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+        version++;
+        await expect(save(gate)).rejects.toThrow();
+        const hand = {
+          kind: "handover",
+          employeeId: brc.id,
+          condition: "Used",
+          actual: await actual(),
+        };
+        await expect(save(hand)).rejects.toThrow();
+        await save({ kind: "grn", date, reference: key });
+        version++;
+        expect(
+          (await returns(brc.token, { id: requestId }, true)).rows,
+        ).toHaveLength(0);
+        await expect(save({ ...hand, employeeId: team.id })).rejects.toThrow();
+        if (mode === "pickup") {
+          const attempts = await Promise.allSettled([save(hand), save(hand)]);
+          expect(attempts.filter((r) => r.status === "fulfilled")).toHaveLength(
+            1,
+          );
+          expect(
+            (await returns(brc.token, { id: requestId }, true)).rows,
+          ).toHaveLength(1);
+        } else await expect(save(hand)).rejects.toThrow();
+        const row = (await returns(local, { id: requestId })).rows[0];
+        expect(row.complaint.status).toBe(
+          mode === "pickup" ? "HANDED_OVER" : "RECEIVED",
+        );
+        expect(row.movements.find((m) => m.kind === "gate")?.serial).toBe(
+          gate.serial,
+        );
+        expect(row.complaint.unit?.serialCanonical).toBe(key);
+        expect(
+          await db.auditEvent.count({
+            where: { complaintId: id, action: { startsWith: "return." } },
+          }),
+        ).toBe(mode === "pickup" ? 7 : 3);
+      } finally {
+        for (const t of tokens) await logout(t);
+      }
+    });
+  });

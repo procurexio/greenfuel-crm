@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 17
+
+Plant Team members record movements at their active plants. Plant Admins monitor scoped returns and IT has global read access. BRC sees handed-over records at authorized plants through /incoming. Engineers can follow assigned case status. No return action grants serial correction authority.
+
 ## Phase 16
 
 Only the current assigned engineer can submit. Plant Admins in the owning plant review and decide. The requester and current assignee cannot decide. IT has read-only oversight. The server checks live grants, assignment ID, complaint version and request state. Plant Team and BRC have no RTP access yet.

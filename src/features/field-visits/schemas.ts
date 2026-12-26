@@ -1,3 +1,4 @@
+import { stages } from "../plant-receipts/schemas";
 import { z } from "zod";
 import { serial } from "../product-units/schemas";
 export const outcomes = [
@@ -12,10 +13,15 @@ export const assignedStates = [
   ...outcomes,
   "RTP_PENDING",
   "RTP_APPROVED",
+  "PICKUP_PENDING",
+  "DROP_OFF_PENDING",
+  "PICKED_UP",
+  "RECEIVED",
+  "HANDED_OVER",
 ] as const;
 export const labels: Record<string, string> = {
   RTP_PENDING: "RTP Approval Pending",
-  RTP_APPROVED: "RTP Approved",
+  ...stages,
   NEW: "New Complaint",
   ASSIGNED: "Assigned",
   VISIT_SCHEDULED: "Visit scheduled",

@@ -5,6 +5,7 @@ const rights = {
   APPLICATION_ADMIN: [
     "models.read",
     "models.manage",
+    "returns.read",
     "complaints.read",
     "units.read",
     "access.manage",
@@ -14,6 +15,7 @@ const rights = {
   ],
   PLANT_ADMIN: [
     "models.read",
+    "returns.read",
     "complaints.read",
     "units.read",
     "units.manage",
@@ -27,8 +29,19 @@ const rights = {
     "reports.plant",
   ],
   FIELD_ENGINEER: ["complaints.mine", "visits.record", "rtp.request"],
-  PLANT_TEAM: ["pickup.record", "receipt.record", "handover.record"],
-  BRC: ["repair.record", "spares.record", "qc.record", "dispatch.record"],
+  PLANT_TEAM: [
+    "returns.read",
+    "pickup.record",
+    "receipt.record",
+    "handover.record",
+  ],
+  BRC: [
+    "incoming.read",
+    "repair.record",
+    "spares.record",
+    "qc.record",
+    "dispatch.record",
+  ],
 } as const satisfies Record<Grant["role"], readonly string[]>;
 export type Permission = (typeof rights)[keyof typeof rights][number];
 type Scope = { plantId?: string; assignedEngineerId?: string };

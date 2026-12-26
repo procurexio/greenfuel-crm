@@ -86,6 +86,7 @@ it("limits navigation to live employee pages", () => {
         ? [
             "/",
             "/account",
+            "/returns",
             "/complaints",
             "/complaints/rtp",
             "/administration/models",
@@ -101,6 +102,7 @@ it("limits navigation to live employee pages", () => {
           ? [
               "/",
               "/account",
+              "/returns",
               "/complaints",
               "/complaints/rtp",
               "/administration/models",
@@ -111,7 +113,11 @@ it("limits navigation to live employee pages", () => {
             ]
           : u.grants[0].role === "FIELD_ENGINEER"
             ? ["/", "/account", "/my-complaints"]
-            : ["/", "/account"],
+            : [
+                "/",
+                "/account",
+                u.grants[0].role === "BRC" ? "/incoming" : "/returns",
+              ],
     );
   for (const u of [
     null,

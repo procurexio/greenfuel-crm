@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 17 proposal
+## Phase 18 proposal
 
-Start from the approved RTP UUID. Confirm collection mode, pickup or customer drop-off, plant receipt, identity and condition verification, gate receipt, GRN and BRC handover. Each physical step needs separate evidence.
+Review BRC diagnosis, repair management, spare parts and quality control. Start with verified handovers only. Confirm repair authority, repeat jobs and QC rules before implementation.
 
 ## After Phase 12B.2
 

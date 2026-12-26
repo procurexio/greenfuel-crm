@@ -72,3 +72,20 @@ export function transitionRtp(
     ],
   );
 }
+export function transitionReturn(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  kind: import("../plant-receipts/schemas").Movement["kind"],
+  mode: string,
+) {
+  const status = {
+    plan: mode === "pickup" ? "PICKUP_PENDING" : "DROP_OFF_PENDING",
+    failed: "PICKUP_PENDING",
+    pickup: "PICKED_UP",
+    gate: "RECEIVED",
+    grn: "RECEIVED",
+    handover: "HANDED_OVER",
+  }[kind];
+  return transition(tx, row, actorId, status);
+}

@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 17
+
+Use globally unique external GRN numbers. Keep one collection mode per approved request and preserve each attempt. Serial adjudication, evidence uploads, SAP integration, separate BRC acknowledgement and additional notifications remain open.
+
 ## Phase 16
 
 A current engineer submits against the latest RTP recommendation, including after reassignment. Keep the visiting engineer, requester and decision maker distinct in history. Rejection returns to FOLLOW_UP. Resubmission needs a later recommending visit. Approval authorizes return only. Serial discrepancies stay open.

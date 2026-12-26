@@ -19,9 +19,24 @@ const basePages = [
 ] as const;
 export function navigation(user: Identity | null) {
   if (!hasAccountAccess(user)) return [];
-  const pages = engineerPlants(user).length
+  const personal = engineerPlants(user).length
     ? [...basePages, { title: "My Complaints", href: "/my-complaints" }]
     : basePages;
+  const pages = [
+    ...personal,
+    ...(permits(user, "access.manage") ||
+    user?.grants.some(
+      (g) => g.plantId && permits(user, "returns.read", { plantId: g.plantId }),
+    )
+      ? [{ title: "Plant Operations", href: "/returns" }]
+      : []),
+    ...(user?.grants.some(
+      (g) =>
+        g.plantId && permits(user, "incoming.read", { plantId: g.plantId }),
+    )
+      ? [{ title: "BRC Incoming", href: "/incoming" }]
+      : []),
+  ];
   const catalog = directoryScope(user, "models.read")
     ? [{ title: "Product Models", href: "/administration/models" }]
     : [];

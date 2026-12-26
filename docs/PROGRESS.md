@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 17
+
+On main from 60d42da. Implemented returns through BRC handover. Operator confirmed 0011_returns and restricted grants on greenfuel_test and greenfuel_dev. Both synthetic Returns cases passed after aligning validation and fixture timestamps with the database clock. Prisma validation, type checking, targeted ESLint and 11 policy and visit tests passed. Browser, full regression and production build omitted per scope. Track the Vite configuration and pg concurrent query warnings. Next review Phase 18 diagnosis, repairs, parts and QC.
+
 ## Phase 16
 
 On main from c323275. Added engineer RTP submission, scoped review, decisions and request history. Operator confirmed test migration 0010 and focused synthetic Rtp scenario. Development preflight found eight completed migrations and no field_visit despite the earlier Phase 15 report. Operator applied the missing 0009 from the isolated c323275 snapshot, then confirmed 0010 and restricted grants. No reset.

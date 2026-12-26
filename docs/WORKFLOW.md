@@ -1,5 +1,11 @@
 # Complaint workflow
 
+## Phase 17
+
+An approved RTP starts one return. Schedule pickup or customer drop-off. Rescheduling preserves the mode and previous attempts. Pickup needs a date and a successful collection before gate entry. A failed attempt leaves pickup pending. Drop-off may omit the expected date. The confirmed gate entry records actual arrival for either mode.
+
+Compare the observed serial with reported, registered, field and pickup evidence. Record missing serials with an explanation. Keep discrepancies pending without changing the registry. Record an external GRN for one received unit. Only a verified match and GRN permit handover to an eligible BRC employee. Handover does not close the complaint.
+
 ## Phase 16
 
 RTP_RECOMMENDED → RTP_PENDING on submission. A reviewed decision moves the complaint to RTP_APPROVED or, with a rejection reason, FOLLOW_UP. The latter permits another visit. Transfers retain the current state. No automatic closure, SLA restart, serial correction, collection or receipt.

@@ -58,27 +58,29 @@ model State {
 }
 
 model AppUser {
-  submittedRtp RtpRequest[]           @relation("Requester")
-  decidedRtp   RtpRequest[]           @relation("Reviewer")
-  assignedJobs Assignment[]           @relation("Engineer")
-  assignedByMe Assignment[]           @relation("Dispatcher")
-  transitions  ComplaintStatusEvent[]
-  complaints   Complaint[]
-  email        String?                @db.VarChar(254)
-  deliveries   EmailDelivery[]
-  id           String                 @id @default(uuid()) @db.Uuid
-  loginKey     String                 @unique @map("login_key")
-  displayName  String                 @map("display_name")
-  active       Boolean                @default(false)
-  createdAt    DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  passwordHash String                 @map("password_hash")
-  sessions     AuthSession[]
-  memberships  Membership[]           @relation("member")
-  granted      Membership[]           @relation("grantor")
-  ended        Membership[]           @relation("ender")
-  settings     Setting[]
-  events       AuditEvent[]           @relation("actor")
-  affected     AuditEvent[]           @relation("subject")
+  recordedReturns ReturnEvent[]          @relation("Recorder")
+  receivedReturns ReturnEvent[]          @relation("Recipient")
+  submittedRtp    RtpRequest[]           @relation("Requester")
+  decidedRtp      RtpRequest[]           @relation("Reviewer")
+  assignedJobs    Assignment[]           @relation("Engineer")
+  assignedByMe    Assignment[]           @relation("Dispatcher")
+  transitions     ComplaintStatusEvent[]
+  complaints      Complaint[]
+  email           String?                @db.VarChar(254)
+  deliveries      EmailDelivery[]
+  id              String                 @id @default(uuid()) @db.Uuid
+  loginKey        String                 @unique @map("login_key")
+  displayName     String                 @map("display_name")
+  active          Boolean                @default(false)
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  passwordHash    String                 @map("password_hash")
+  sessions        AuthSession[]
+  memberships     Membership[]           @relation("member")
+  granted         Membership[]           @relation("grantor")
+  ended           Membership[]           @relation("ender")
+  settings        Setting[]
+  events          AuditEvent[]           @relation("actor")
+  affected        AuditEvent[]           @relation("subject")
 
   @@map("app_user")
 }
@@ -403,23 +405,47 @@ model FieldVisit {
 }
 
 model RtpRequest {
-  id            String     @id @default(uuid()) @db.Uuid
-  complaintId   String     @map("complaint_id") @db.Uuid
-  complaint     Complaint  @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  visitId       String     @unique @map("visit_id") @db.Uuid
-  visit         FieldVisit @relation(fields: [visitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  requestedBy   String     @map("requested_by") @db.Uuid
-  requester     AppUser    @relation("Requester", fields: [requestedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  requestedAt   DateTime   @default(now()) @map("requested_at") @db.Timestamptz(3)
+  movements     ReturnEvent[]
+  id            String        @id @default(uuid()) @db.Uuid
+  complaintId   String        @map("complaint_id") @db.Uuid
+  complaint     Complaint     @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  visitId       String        @unique @map("visit_id") @db.Uuid
+  visit         FieldVisit    @relation(fields: [visitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  requestedBy   String        @map("requested_by") @db.Uuid
+  requester     AppUser       @relation("Requester", fields: [requestedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  requestedAt   DateTime      @default(now()) @map("requested_at") @db.Timestamptz(3)
   reason        String
   remarks       String?
-  status        String     @default("PENDING")
-  decidedBy     String?    @map("decided_by") @db.Uuid
-  reviewer      AppUser?   @relation("Reviewer", fields: [decidedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  decidedAt     DateTime?  @map("decided_at") @db.Timestamptz(3)
-  decisionNotes String?    @map("decision_notes")
+  status        String        @default("PENDING")
+  decidedBy     String?       @map("decided_by") @db.Uuid
+  reviewer      AppUser?      @relation("Reviewer", fields: [decidedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decidedAt     DateTime?     @map("decided_at") @db.Timestamptz(3)
+  decisionNotes String?       @map("decision_notes")
 
   @@index([complaintId, requestedAt])
   @@index([status, requestedAt])
   @@map("rtp_request")
+}
+
+model ReturnEvent {
+  id           String     @id @default(uuid()) @db.Uuid
+  requestId    String     @map("request_id") @db.Uuid
+  request      RtpRequest @relation(fields: [requestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId      String     @map("actor_id") @db.Uuid
+  actor        AppUser    @relation("Recorder", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  employeeId   String?    @map("employee_id") @db.Uuid
+  employee     AppUser?   @relation("Recipient", fields: [employeeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  version      Int
+  kind         String
+  mode         String
+  recordedAt   DateTime   @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  occurredAt   DateTime?  @map("occurred_at") @db.Timestamptz(3)
+  reference    String?
+  serial       String?
+  verification String?
+  details      Json
+
+  @@unique([requestId, version])
+  @@unique([kind, reference])
+  @@map("return_event")
 }

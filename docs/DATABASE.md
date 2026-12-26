@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 17
+
+Migration 0011_returns adds ReturnEvent with an RTP foreign key, actor, optional employee, version, event details and separate actual and recording times. A partial unique index limits each request to one completed pickup, gate receipt, GRN and handover per kind. External GRN references are globally unique across plants. Runtime access is SELECT and INSERT only. Status, version, history and audit writes share the event transaction. Actual times use the local server timezone with the PostgreSQL clock as the upper bound.
+
 ## Phase 16
 
 0010_rtp adds rtp_request. Its UUID is the stable Phase 17 reference. Foreign keys preserve the complaint, recommending visit, requester and reviewer. A unique visit ID and partial unique pending index prevent duplicate submissions. The decision trigger prevents rewrites. Runtime updates are restricted to decision fields. Versioned workflow changes, request writes and audit events commit together.

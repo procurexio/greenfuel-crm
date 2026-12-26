@@ -1,10 +1,10 @@
 # GreenFuel CRM handoff
 
-Phase 16 on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
+Phase 17 on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
 
 ## Local development
 
-Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma on PostgreSQL. Use Node 24 and npm 11. Routes live under src/app and services under src/features. Use the Windows PC, ignored local configuration and synthetic data. Never commit credentials. Test each incremental migration on greenfuel_test before separate approval for greenfuel_dev. Keep retained fixtures. Scripts prompt locally. Test and development verified through 0010_rtp after recovering the missing development 0009. See PROGRESS.md. No production deployment.
+Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma on PostgreSQL. Use Node 24 and npm 11. Routes live under src/app and services under src/features. Use the Windows PC, ignored local configuration and synthetic data. Never commit credentials. Test each incremental migration on greenfuel_test before separate approval for greenfuel_dev. Keep retained fixtures. Scripts prompt locally. Test and development verified through 0011_returns. See PROGRESS.md. No production deployment.
 
 ## Delivered
 
@@ -14,9 +14,10 @@ Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma 
 - 14 covers versioned assignment, transfers, offboarding safeguards, scoped queues and transactional email. Worker activation remains separate.
 - 15 covers sequential scheduling, attempted and completed visits, site repairs, serial observations and scoped service history. Run scripts/test-access.ps1 -Suite Visits only on the approved test fixture. See PROGRESS.md for checks and limits.
 - 16 adds RTP submission from the latest recommendation, scoped /complaints/rtp review, final decisions and versioned history. Rejection permits another visit. Proposed RTP email routes remain disabled.
+- 17 covers pickup, drop-off, gate verification, external GRN and BRC handover. See src/features/plant-receipts and the focused Returns suite.
 
 ## Continue here
 
 Review src/features/rtp, src/features/complaints/workflow.ts and src/features/field-visits. Recheck session, membership, current assignment and version in each mutation. Preserve audit, status and visit history. Plant Admins monitor their plants. IT has oversight. Engineers mention parts in remarks only. BRC owns formal part records.
 
-Next is Phase 17 — Product Pickup, Customer Drop-off, Gate Receipt, GRN and BRC Handover. Require an approved RTP request UUID and separate physical verification. Approval establishes no collection, receipt or identity correction. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, closure and reopening, SLA calendars and holds. Do not infer approval from historical draft models.
+Next is Phase 18 BRC diagnosis, repairs, spare parts and quality control. Require a completed handover before BRC work. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, closure and reopening, SLA calendars and holds. Do not infer approval from historical draft models.

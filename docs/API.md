@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 17
+
+Authenticated /returns reads and its server action use approved RTP identifiers. Writes recheck plant scope, role, complaint version and permitted next action. /incoming is read-only for scoped BRC handovers.
+
 ## Phase 16
 
 /complaints/rtp supports scoped status counts, search, paging and request detail by UUID. The saveRtp action handles submit, approve and reject. It derives identity from the session. Decision commands require explicit review confirmation.
