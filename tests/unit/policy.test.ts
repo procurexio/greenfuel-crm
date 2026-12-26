@@ -86,6 +86,7 @@ it("limits navigation to live employee pages", () => {
         ? [
             "/",
             "/account",
+            "/complaints",
             "/administration/models",
             "/administration/units",
             "/administration/customers",
@@ -99,6 +100,7 @@ it("limits navigation to live employee pages", () => {
           ? [
               "/",
               "/account",
+              "/complaints",
               "/administration/models",
               "/administration/units",
               "/administration/customers",

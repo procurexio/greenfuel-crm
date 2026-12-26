@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 13 review
+## Phase 14 proposal
 
-Read the [complaint design handoff](PHASE_13_HANDOFF.md) and resolve the intake, status, scope and SLA gates before starting implementation. Warranty, replacement and ownership transfers remain deferred.
+Review engineer assignment, reassignment, scoped queues and transactional email notifications after Phase 13 manual intake. Warranty, replacement and transfers remain deferred.
 
 ## After Phase 12B.2
 

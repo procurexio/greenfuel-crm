@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 13
+
+Added manual complaint intake, inline customer and unit registration, pending identification, scoped search and details, versioned editing, status history and provisional aging. Added guarded migration 0007 and focused tests.
+
 ## Phase 12C
 
 Added scoped, paginated registration links to customer and dealer details, registration history on units and the Phase 13 design handoff. No operational workflows or new database structures.

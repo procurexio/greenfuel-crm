@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Phase 13
+
+Select an authorized plant and customer or add the customer inline. Find a registered serial, register a new unit, or choose pending identification. Saving commits all new records with NEW, status history and audit. Filter by Pending model for IT review. After association, serial verification remains pending. A repeat gets its own reference. No assignment or closure transitions yet.
+
 ## Registration history and handoff
 
 Check the registered units on the authorized customer or dealer record. Open a unit for its initial associations and audit sequence. Preserve any disputed association for governed review. See [Phase 13 design](PHASE_13_HANDOFF.md) before complaint work.

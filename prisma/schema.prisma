@@ -20,6 +20,7 @@ enum Role {
 }
 
 model Plant {
+  complaints  Complaint[]
   units       ProductUnit[]
   customers   CustomerPlant[]
   dealers     Dealer[]
@@ -57,21 +58,23 @@ model State {
 }
 
 model AppUser {
-  email        String?         @db.VarChar(254)
+  transitions  ComplaintStatusEvent[]
+  complaints   Complaint[]
+  email        String?                @db.VarChar(254)
   deliveries   EmailDelivery[]
-  id           String          @id @default(uuid()) @db.Uuid
-  loginKey     String          @unique @map("login_key")
-  displayName  String          @map("display_name")
-  active       Boolean         @default(false)
-  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  passwordHash String          @map("password_hash")
+  id           String                 @id @default(uuid()) @db.Uuid
+  loginKey     String                 @unique @map("login_key")
+  displayName  String                 @map("display_name")
+  active       Boolean                @default(false)
+  createdAt    DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  passwordHash String                 @map("password_hash")
   sessions     AuthSession[]
-  memberships  Membership[]    @relation("member")
-  granted      Membership[]    @relation("grantor")
-  ended        Membership[]    @relation("ender")
+  memberships  Membership[]           @relation("member")
+  granted      Membership[]           @relation("grantor")
+  ended        Membership[]           @relation("ender")
   settings     Setting[]
-  events       AuditEvent[]    @relation("actor")
-  affected     AuditEvent[]    @relation("subject")
+  events       AuditEvent[]           @relation("actor")
+  affected     AuditEvent[]           @relation("subject")
 
   @@map("app_user")
 }
@@ -121,6 +124,7 @@ model Setting {
 }
 
 model ProductModel {
+  complaints  Complaint[]
   units       ProductUnit[]
   id          String        @id @default(uuid()) @db.Uuid
   code        String        @unique
@@ -136,6 +140,7 @@ model ProductModel {
 }
 
 model ProductUnit {
+  complaints      Complaint[]
   id              String       @id @default(uuid()) @db.Uuid
   serialDisplay   String       @map("serial_display")
   serialCanonical String       @unique @map("serial_canonical")
@@ -162,6 +167,8 @@ model ProductUnit {
 }
 
 model AuditEvent {
+  complaintId    String?       @map("complaint_id") @db.Uuid
+  complaint      Complaint?    @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   unitId         String?       @map("unit_id") @db.Uuid
   unit           ProductUnit?  @relation(fields: [unitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   productModelId String?       @map("product_model_id") @db.Uuid
@@ -184,6 +191,7 @@ model AuditEvent {
   action         String
   occurredAt     DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(3)
 
+  @@index([complaintId, occurredAt])
   @@index([unitId, occurredAt])
   @@index([productModelId, occurredAt])
   @@index([customerId, occurredAt])
@@ -221,6 +229,7 @@ model EmailDelivery {
 }
 
 model Customer {
+  complaints Complaint[]
   units      ProductUnit[]
   id         String          @id @default(uuid()) @db.Uuid
   code       String          @unique
@@ -247,6 +256,7 @@ model Customer {
 }
 
 model Dealer {
+  complaints Complaint[]
   units      ProductUnit[]
   id         String        @id @default(uuid()) @db.Uuid
   code       String        @unique
@@ -282,4 +292,58 @@ model CustomerPlant {
   @@id([customerId, plantId])
   @@index([plantId, active])
   @@map("customer_plant")
+}
+
+model Complaint {
+  id             String                 @id @default(uuid()) @db.Uuid
+  reference      String                 @unique
+  requestId      String                 @unique @map("request_id") @db.Uuid
+  registeredAt   DateTime               @default(now()) @map("registered_at") @db.Timestamptz(3)
+  complaintDate  DateTime               @map("complaint_date") @db.Date
+  source         String
+  status         String
+  identification String
+  customerName   String                 @map("customer_name")
+  dealerCode     String?                @map("dealer_code")
+  reportedSerial String?                @map("reported_serial")
+  reportedModel  String                 @map("reported_model")
+  original       Json
+  details        Json
+  version        Int                    @default(1)
+  plantId        String                 @map("plant_id") @db.Uuid
+  plant          Plant                  @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  customerId     String                 @map("customer_id") @db.Uuid
+  customer       Customer               @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  dealerId       String?                @map("dealer_id") @db.Uuid
+  dealer         Dealer?                @relation(fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  unitId         String?                @map("unit_id") @db.Uuid
+  unit           ProductUnit?           @relation(fields: [unitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  modelId        String?                @map("model_id") @db.Uuid
+  model          ProductModel?          @relation(fields: [modelId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  creatorId      String                 @map("creator_id") @db.Uuid
+  creator        AppUser                @relation(fields: [creatorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  previousId     String?                @map("previous_id") @db.Uuid
+  previous       Complaint?             @relation("Repeat", fields: [previousId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  repeats        Complaint[]            @relation("Repeat")
+  events         AuditEvent[]
+  history        ComplaintStatusEvent[]
+
+  @@index([plantId, registeredAt])
+  @@index([unitId])
+  @@index([customerId])
+  @@index([identification])
+  @@map("complaint")
+}
+
+model ComplaintStatusEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  complaintId String    @map("complaint_id") @db.Uuid
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId     String    @map("actor_id") @db.Uuid
+  actor       AppUser   @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status      String
+  occurredAt  DateTime  @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([complaintId, occurredAt])
+  @@map("complaint_status_event")
 }

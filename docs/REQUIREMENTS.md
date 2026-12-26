@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 13
+
+Plant Admins capture manual call, WhatsApp, email and dealer reports. Search linked customers or add one inline with shared-contact confirmation. Select a scoped serial, register a verified unit inline with an active model, or preserve a pending report without creating a unit. Unlisted models go to IT. Never fabricate serials.
+
 ## Phase 12C
 
 Preserve initial customer and dealer references for individuals and companies. Show authorized registered units and recorded registration activity only. No current-owner inference or warranty decision.

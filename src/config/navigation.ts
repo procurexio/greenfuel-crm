@@ -24,6 +24,9 @@ export function navigation(user: Identity | null) {
   const visible = directoryScope(user, "customers.manage")
     ? [
         ...pages,
+        ...(directoryScope(user, "complaints.read")
+          ? [{ title: "Complaints", href: "/complaints" }]
+          : []),
         ...catalog,
         ...(directoryScope(user, "units.read")
           ? [{ title: "Product Units", href: "/administration/units" }]

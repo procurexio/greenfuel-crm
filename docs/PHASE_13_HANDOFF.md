@@ -1,6 +1,6 @@
 # Phase 13 design handoff
 
-Design only. No complaint routes, submission tokens, workflow automation, service records or notification triggers have been introduced.
+Historical design handoff. See DECISIONS.md and WORKFLOW.md for implemented Phase 13 rules.
 
 ## Intake and authorization
 

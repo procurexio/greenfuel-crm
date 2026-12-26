@@ -1,5 +1,11 @@
 # Decision log
 
+## Phase 13
+
+Keep unlisted models on the complaint until IT associates an approved catalog entry. That decision alone cannot verify a unit. Unknown serials remain nullable. No changes to registry uniqueness or ownership.
+
+Provisional form defaults require complaint date, source, plant, customer, phone or email, service address, state, issue, description and a model or model report. Manual Dealer source requires a routed dealer. Repeat links require the same plant and customer. Age uses completed 24-hour periods from registration. Business calendars, pauses, closure and reopening remain open.
+
 ## Phase 12C — approved boundaries
 
 Show initial customer and dealer associations and scoped read-only registration history. Keep the registering plant fixed. Defer ownership and dealer changes, cross-plant service rules, replacement lineage and all warranty decisions. The earlier O-06 normalization question is resolved for verified units only. Mismatch adjudication and verification workflows remain open.

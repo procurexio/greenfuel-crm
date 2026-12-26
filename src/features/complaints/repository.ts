@@ -1,0 +1,159 @@
+import "server-only";
+import { transaction } from "../auth/server/repository";
+import { directoryActor } from "../auth/server/service";
+import { requireAccess } from "../auth/server/policy";
+import { serial } from "../product-units/schemas";
+import { filters } from "./schemas";
+import { size } from "../admin/schemas";
+import { z } from "zod";
+export function lookup(
+  token: string,
+  plantId: string,
+  kind: "customer" | "unit",
+  value: string,
+) {
+  return transaction(async (tx) => {
+    const { scope } = await directoryActor(token, "complaints.read", tx);
+    requireAccess(!scope.global && scope.ids.includes(plantId));
+    if (kind === "unit") {
+      const u = await tx.productUnit.findFirst({
+        where: { plantId, serialCanonical: serial.parse(value) },
+        select: {
+          id: true,
+          serialCanonical: true,
+          model: { select: { name: true, code: true } },
+          invoiceRef: true,
+          purchaseDate: true,
+        },
+      });
+      return { unit: u, customers: [] };
+    }
+    requireAccess(kind === "customer");
+    const term = z.string().trim().min(1).max(150).parse(value);
+    const match = { contains: term, mode: "insensitive" as const };
+    return {
+      unit: null,
+      customers: await tx.customer.findMany({
+        where: {
+          active: true,
+          links: { some: { plantId, active: true } },
+          OR: [
+            { code: match },
+            { name: match },
+            { phone: match },
+            { email: match },
+          ],
+        },
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+        take: 20,
+        select: {
+          id: true,
+          name: true,
+          code: true,
+          phone: true,
+          email: true,
+          address: true,
+          city: true,
+          postalCode: true,
+          stateId: true,
+        },
+      }),
+    };
+  });
+}
+export function complaints(token: string, input: unknown) {
+  return transaction(async (tx) => {
+    const { scope } = await directoryActor(token, "complaints.read", tx);
+    const f = filters.parse(input);
+    const global = scope.global;
+    requireAccess(!f.new || !global);
+    requireAccess(!f.plantId || global || scope.ids.includes(f.plantId));
+    const allowed = global ? {} : { plantId: { in: scope.ids } };
+    const plant = { select: { name: true } };
+    const record = f.id
+      ? await tx.complaint.findFirst({
+          where: { id: f.id, ...allowed },
+          include: {
+            plant,
+            model: { select: { name: true, code: true } },
+            previous: { select: { reference: true } },
+            history: { orderBy: { occurredAt: "asc" } },
+          },
+        })
+      : null;
+    const select = { id: true, name: true, code: true } as const;
+    const options = {
+      where: { active: true },
+      select,
+      orderBy: { name: "asc" as const },
+    };
+    const plants = await tx.plant.findMany({
+      ...options,
+      where: global ? {} : { active: true, id: { in: scope.ids } },
+    });
+    const models =
+      f.new || (global && record?.identification === "Pending model")
+        ? await tx.productModel.findMany(options)
+        : [];
+    const form = f.new
+      ? {
+          plants,
+          models,
+          states: await tx.state.findMany(options),
+          zones: await tx.zone.findMany(options),
+          dealers: await tx.dealer.findMany({
+            ...options,
+            where: { active: true, plantId: { in: scope.ids } },
+            select: { ...select, plantId: true },
+          }),
+        }
+      : null;
+    const match = { contains: f.q, mode: "insensitive" as const };
+    const rows =
+      f.id || f.new
+        ? []
+        : await tx.complaint.findMany({
+            where: {
+              ...allowed,
+              ...(f.plantId && { plantId: f.plantId }),
+              source: f.source || undefined,
+              identification: f.identification || undefined,
+              ...(f.q && {
+                OR: [
+                  { reference: match },
+                  { customerName: match },
+                  { reportedSerial: { contains: f.q } },
+                  { reportedModel: match },
+                ],
+              }),
+            },
+            select: {
+              id: true,
+              reference: true,
+              customerName: true,
+              reportedModel: true,
+              reportedSerial: true,
+              complaintDate: true,
+              registeredAt: true,
+              plant,
+              source: true,
+              status: true,
+              identification: true,
+            },
+            orderBy: [{ registeredAt: "desc" }, { id: "desc" }],
+            skip: (f.page - 1) * size,
+            take: size + 1,
+          });
+    return {
+      f,
+      global,
+      plants,
+      models,
+      form,
+      record,
+      rows: rows.slice(0, size),
+      more: rows.length > size,
+    };
+  });
+}
+export type Listing = Awaited<ReturnType<typeof complaints>>;

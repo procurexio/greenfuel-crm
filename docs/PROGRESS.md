@@ -1,5 +1,11 @@
 # Project progress
 
+## Phase 13
+
+On main from 15c8b24. Manual intake and scoped complaint management implemented. Operator reported test migration and focused synthetic PostgreSQL test passed. Development already had seven finished migrations, so the six-migration preflight stopped. Read-only Verify passed including grants. No reset or redeploy.
+
+Prisma validation and generation, type checking, targeted ESLint and 10 complaint and policy tests passed. Formatted changed TypeScript. PostgreSQL driver emitted a concurrent-query deprecation warning. No full regression, browser run or production build this phase. Next review Phase 14 engineer assignment and email notifications.
+
 ## Phase 12C on main from 9c38576
 
 Approved initial associations and read-only registration history delivered without schema changes. Linked units respect contact and registration scope. No transfer, current ownership verification, warranty or replacement decisions. Phase 13 design only in PHASE_13_HANDOFF.md.

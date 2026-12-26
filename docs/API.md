@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 13
+
+/complaints supports filters, pagination, ?new=1 and ?id=<uuid>. Authenticated server actions perform scoped customer and serial searches and save intake, versioned edits or IT model review. No public submission endpoint.
+
 ## Phase 12C read projections
 
 When id is present, page selects the registered units on customer and dealer detail or the registration history on unit detail. Results are bounded to ten with one lookahead. No ownership mutation endpoint.

@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 13
+
+0007_complaints adds complaint, complaint_status_event and an indexed audit reference. A serializable transaction reuses customer and unit commands. Unique request UUIDs prevent duplicate submissions. Unique GF references use 16 random hexadecimal digits. Initial contact, location, billing and issue JSON stays immutable alongside reported model, serial and customer name. Runtime updates cover current details, version, model and identification only. Status events are append-only for runtime. No existing rows require conversion.
+
 ## Phase 12C
 
 Reuse 0006. Unit UUID anchors future service relationships. Registration timestamps and immutable customer, dealer and plant IDs preserve initial links. Names resolve from current masters. Audit records preserve action, actor and time without field snapshots. Future dated ownership and complaint snapshot proposals are in [the handoff](PHASE_13_HANDOFF.md).

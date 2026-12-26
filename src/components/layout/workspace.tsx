@@ -12,6 +12,7 @@ export async function Workspace({
   children,
 }: {
   page:
+    | "Complaints"
     | "Home"
     | "Account"
     | "Product Units"

@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 13
+
+Plant Admins read and register in active assigned plants. They may edit contact, service address, billing, issue and remarks while NEW. Links and original snapshots are fixed. IT reads globally and may associate a pending report with an active catalog model once. Other roles lack standalone access.
+
 ## Phase 12C history
 
 IT sees global registration links. Plant Admins must have current scope for both the contact and the registering plant. Sharing a customer or rerouting a dealer cannot extend unit access to a second plant. No historical service access is granted to other roles.

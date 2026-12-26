@@ -5,6 +5,7 @@ const rights = {
   APPLICATION_ADMIN: [
     "models.read",
     "models.manage",
+    "complaints.read",
     "units.read",
     "access.manage",
     "audit.read",
@@ -13,6 +14,7 @@ const rights = {
   ],
   PLANT_ADMIN: [
     "models.read",
+    "complaints.read",
     "units.read",
     "units.manage",
     "staff.manage",
@@ -78,6 +80,7 @@ export function hasAccountAccess(actor: Identity | null) {
   );
 }
 export type DirectoryPermission =
+  | "complaints.read"
   | "units.read"
   | "units.manage"
   | "models.read"

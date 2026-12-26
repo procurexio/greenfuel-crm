@@ -1,0 +1,36 @@
+"use server";
+import { adminToken } from "@/features/admin/server";
+import { RuleError } from "@/features/admin/schemas";
+import { saveComplaint } from "@/features/complaints/service";
+import { lookup } from "@/features/complaints/repository";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { ZodError } from "zod";
+export async function search(
+  plant: string,
+  kind: "customer" | "unit",
+  value: string,
+) {
+  const token = await adminToken("complaints.read");
+  try {
+    return await lookup(token, plant, kind, value);
+  } catch {
+    return null;
+  }
+}
+export async function save(form: FormData) {
+  const token = await adminToken("complaints.read");
+  let id;
+  try {
+    id = await saveComplaint(token, Object.fromEntries(form));
+  } catch (e) {
+    if (e instanceof RuleError) return e.message;
+    if (e instanceof ZodError)
+      return (
+        "Check " + e.issues.map((i) => i.path.join(".") || i.message).join(", ")
+      );
+    return "Unable to save. Check your plant, references and serial or refresh if this record changed.";
+  }
+  revalidatePath("/complaints");
+  redirect("/complaints?id=" + id);
+}

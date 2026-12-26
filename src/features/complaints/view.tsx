@@ -1,0 +1,248 @@
+import Link from "next/link";
+import { randomUUID } from "node:crypto";
+import { notFound } from "next/navigation";
+import { Card } from "@/components/ui/card";
+import { AdminForm } from "../admin/components/form";
+import { save } from "@/app/complaints/actions";
+import type { Listing } from "./repository";
+import { ageBand, sources, states } from "./schemas";
+import { Choices, Register, Fields } from "./form";
+function Age({ at }: { at: Date }) {
+  const { days, band } = ageBand(at);
+  return (
+    <span
+      className={
+        band === "Green"
+          ? "text-green-800"
+          : band === "Yellow"
+            ? "text-yellow-800"
+            : band === "Red"
+              ? "text-red-700"
+              : "rounded bg-red-800 px-2 text-white"
+      }
+    >
+      {days}d · {band}
+    </span>
+  );
+}
+function Summary({ data }: { data: Record<string, string | null> }) {
+  return (
+    <dl className="grid gap-4 sm:grid-cols-2">
+      {Object.entries(data)
+        .filter(([, v]) => v)
+        .map(([key, value]) => (
+          <div key={key}>
+            <dt className="text-sm text-muted-foreground">
+              {key
+                .replace(/([A-Z])/g, " $1")
+                .replace(/^./, (c) => c.toUpperCase())}
+            </dt>
+            <dd className="whitespace-pre-wrap">{value}</dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+export function ComplaintView({
+  f,
+  record: r,
+  global,
+  models,
+  form,
+  plants,
+  rows,
+  more,
+}: Listing) {
+  if (f.id && !r) notFound();
+  const back = (
+    <Link href="/complaints" className="text-primary">
+      ← All complaints
+    </Link>
+  );
+  if (r) {
+    const { state, zone, ...original } = r.original as Record<string, string>;
+    const current = r.details as Record<string, string | null>;
+    const hidden = (
+      <>
+        <input type="hidden" name="id" value={r.id} />
+        <input type="hidden" name="version" value={r.version} />
+      </>
+    );
+    return (
+      <>
+        {back}
+        <Card className="min-w-0 px-5 wrap-anywhere">
+          <h2 className="text-xl font-semibold">{r.reference}</h2>
+          <p>
+            New Complaint · <Age at={r.registeredAt} /> · {r.identification}
+          </p>
+          <Summary
+            data={{
+              customer: r.customerName,
+              plant: r.plant.name,
+              source: r.source,
+              complaintDate: r.complaintDate.toISOString().slice(0, 10),
+              registered: r.registeredAt.toISOString(),
+              state,
+              zone,
+              dealer: r.dealerCode,
+              reportedModel: r.reportedModel,
+              serial: r.reportedSerial || "Unknown",
+              catalogModel: r.model && r.model.code + " · " + r.model.name,
+              previous: r.previous?.reference ?? null,
+              ...current,
+            }}
+          />
+          <details>
+            <summary className="cursor-pointer font-semibold">
+              Original intake
+            </summary>
+            <Summary
+              data={{ ...original, state, zone, stateId: null, zoneId: null }}
+            />
+          </details>
+          <h3 className="font-semibold">Status history</h3>
+          {r.history.map((h) => (
+            <p key={h.id}>
+              {h.status === "NEW" ? "New Complaint" : h.status} ·{" "}
+              {h.occurredAt.toISOString()}
+            </p>
+          ))}
+          {global && r.identification === "Pending model" && (
+            <AdminForm action={save} label="Associate approved model">
+              {hidden}
+              <input type="hidden" name="action" value="identify" />
+              <label>
+                IT catalog review
+                <select name="modelId" required>
+                  <option value="">Select approved model</option>
+                  <Choices items={models} />
+                </select>
+              </label>
+            </AdminForm>
+          )}
+          {!global && r.status === "NEW" && (
+            <details>
+              <summary className="cursor-pointer font-semibold text-primary">
+                Edit contact, billing and issue
+              </summary>
+              <AdminForm action={save} label="Save changes">
+                {hidden}
+                <input type="hidden" name="action" value="edit" />
+                <Fields data={current} />
+              </AdminForm>
+            </details>
+          )}
+        </Card>
+      </>
+    );
+  }
+  if (form)
+    return (
+      <>
+        {back}
+        <Card className="min-w-0 px-5">
+          <h2 className="text-xl font-semibold">Register complaint</h2>
+          <Register options={form} requestId={randomUUID()} />
+        </Card>
+      </>
+    );
+  const link = (page: number) =>
+    "/complaints?" +
+    new URLSearchParams({
+      q: f.q,
+      plantId: f.plantId,
+      source: f.source,
+      identification: f.identification,
+      page: String(page),
+    });
+  return (
+    <Card className="min-w-0 px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold">Complaint register</h2>
+        {!global && (
+          <Link className="primary" href="/complaints?new=1">
+            + Register complaint
+          </Link>
+        )}
+      </div>
+      <form className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="sm:col-span-2">
+          Search
+          <input
+            name="q"
+            defaultValue={f.q}
+            placeholder="Reference, customer, model or serial"
+          />
+        </label>
+        <label>
+          Plant
+          <select name="plantId" defaultValue={f.plantId}>
+            <option value="">All plants</option>
+            <Choices items={plants} />
+          </select>
+        </label>
+        <label>
+          Source
+          <select name="source" defaultValue={f.source}>
+            <option value="">All sources</option>
+            {sources.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Identification
+          <select name="identification" defaultValue={f.identification}>
+            <option value="">All products</option>
+            {states.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        <button className="secondary">Apply filters</button>
+      </form>
+      <div className="divide-y">
+        {rows.map((row) => (
+          <Link
+            className="grid gap-3 py-4 wrap-anywhere hover:bg-muted sm:grid-cols-3"
+            key={row.id}
+            href={"/complaints?id=" + row.id}
+          >
+            <div>
+              <strong className="text-primary">{row.reference}</strong>
+              <p>{row.customerName}</p>
+              <p>{row.plant.name}</p>
+            </div>
+            <div>
+              {row.reportedModel}
+              <p className="whitespace-pre-wrap font-mono">
+                {row.reportedSerial || "Serial unknown"}
+              </p>
+              {row.identification}
+            </div>
+            <div>
+              {row.complaintDate.toISOString().slice(0, 10)} · {row.source}
+              <p>{row.status === "NEW" ? "New Complaint" : row.status}</p>
+              <Age at={row.registeredAt} />
+            </div>
+          </Link>
+        ))}
+        {!rows.length && <p>No complaints match this view.</p>}
+      </div>
+      <div className="flex items-center gap-4">
+        {f.page > 1 && (
+          <Link className="secondary" href={link(f.page - 1)}>
+            Previous
+          </Link>
+        )}
+        Page {f.page}
+        {more && (
+          <Link className="secondary" href={link(f.page + 1)}>
+            Next
+          </Link>
+        )}
+      </div>
+    </Card>
+  );
+}
