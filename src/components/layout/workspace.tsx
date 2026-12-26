@@ -11,7 +11,7 @@ export async function Workspace({
   retry,
   children,
 }: {
-  page: "Home" | "Account" | "Plants" | "Employees";
+  page: "Home" | "Account" | "Plants" | "Employees" | "Zones" | "States";
   children?: React.ReactNode;
   retry?: boolean;
 }) {

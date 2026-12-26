@@ -1,5 +1,9 @@
 # Development roadmap
 
+## Phase 12 sequence
+
+Verify independent geographic administration before customer and dealer work. Resolve ownership and routing before scoped writes. Follow with model and serial registration, then ownership history. Complaint operations and warranty decisions remain outside this increment.
+
 ## After Phase 11
 
 Review master-data permissions, zone and plant relationships, notification readiness and offboarding before customer and serialized product administration. No complaint or recovery feature is implied.

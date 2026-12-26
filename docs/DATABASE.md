@@ -1,5 +1,11 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 12A.0 geographic audit
+
+Keep plant, zone and state independent. No operational foreign keys currently reference geographic records. Reuse UUIDs and unique code indexes for stable ordering. Normalize new codes to uppercase and restrict changes to name and active status. Future operational references must restrict deletion and coordinate deactivation with dependent writes before rollout. Historical audit references alone do not block status changes.
+
+Migration 0003_geography_audit adds nullable zone_id and state_id to audit_event, restrictive foreign keys, at most one geographic subject per event and separate subject/time indexes for recent activity. No backfill or changes to 0001 or 0002. Restricted runtime grants on both directories are SELECT, INSERT and UPDATE(name, active) only. Existing audit insertion and reading suffice. No plant mapping, customer visibility, routing or zone authorization follows from this proposal.
+
 ## Phase 11B
 
 No schema changes. After approval run scripts/admin-grants.ps1 with -Employees and the matching local stage. Add UPDATE on app_user(display_name,login_key,email) and membership(ended_at,ended_by). No UPDATE on grant role, password hash or original membership actor. New grants are inserted and old grants ended, never overwritten. Session revocations and audit writes commit with the command.

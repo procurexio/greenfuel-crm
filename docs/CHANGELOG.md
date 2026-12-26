@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 12A.0
+
+Added independent zone and state administration with immutable codes, status confirmation, database search and pagination, transactional activity history and restricted grants. Shared plant presentation now also supports geographic records.
+
 ## Sidebar loading fix
 
 Removed the app-wide loading text that replaced the workspace on each sidebar click. Added delayed link feedback and desktop and mobile regression coverage.

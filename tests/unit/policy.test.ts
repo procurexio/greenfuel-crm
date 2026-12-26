@@ -86,6 +86,8 @@ it("limits navigation to live employee pages", () => {
         ? [
             "/",
             "/account",
+            "/administration/zones",
+            "/administration/states",
             "/administration/plants",
             "/administration/employees",
           ]

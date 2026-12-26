@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Geographic administration
+
+Protected /administration/zones and /administration/states accept q, status, page and either id or new=1. The savePlace server action checks the directory and session before calling the authorized transactional service. Create takes code and name. Edit takes id and name. Activate and deactivate take id. There is no public lookup or delete operation.
+
 ## Employee administration
 
 GET /administration/employees supports q, status, role, sort, page, id or new=1. saveEmployee is a protected Server Action for create, edit, activate, deactivate, grant, end and revoke. No dedicated REST or password recovery endpoint.

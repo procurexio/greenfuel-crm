@@ -82,6 +82,10 @@ export function Navigation({
                 <path d="M3 21a7 7 0 0 1 14 0M10 4a4 4 0 1 0 0 8a4 4 0 1 0 0 -8M17 5q6 4 0 7M18 15q4 1 4 6" />
               ) : title === "Plants" ? (
                 <path d="M3 21V10l6 3V9l6 3V3h5v18H3ZM7 17h2m4 0h2" />
+              ) : title === "Zones" ? (
+                <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17" />
+              ) : title === "States" ? (
+                <path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0" />
               ) : href === "/" ? (
                 <path d="M3 10L12 3L21 10V21H15V14H9V21H3Z" />
               ) : (

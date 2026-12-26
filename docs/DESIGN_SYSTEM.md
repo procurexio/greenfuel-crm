@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Reference directories
+
+Plants, states and zones share responsive directory rows, form actions, inline status confirmation and recent activity. Geographic codes remain visible and disabled after creation.
+
 ## Sidebar transitions
 
 Keep the current workspace visible until the destination is ready. Announce pending navigation inside the clicked link, delaying the visual indicator by 200ms to avoid flashing on quick transitions. Respect reduced motion. Mobile navigation closes when the new page opens.

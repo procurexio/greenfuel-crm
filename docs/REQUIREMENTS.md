@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Geographic master administration
+
+Maintain independent states and zones with unique stable codes, editable names, status and administrative history. No real entries or assumed coverage. Preserve historical references when later adding dependent records.
+
 ## Phase 11 scope
 
 Application Administrator manages plant master data, individual accounts, plant memberships, contact email, status and session revocation. Keep historical references. Delegation, reset, mandatory email rules and complaint offboarding remain open.

@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 12A.0 scope
+
+Confirmed independent state and zone directories managed only by global Application Administrators. No zone grants or regional routing. O-02 still needs mapping and historical visibility decisions. O-04 does not authorize SAP invoice generation, integrations or warranty rules. O-05 dealer routing and issuance remain open. O-06 requires explicit canonicalization, unverified intake, correction and replacement decisions.
+
 ## Phase 11B conservative defaults
 
 Only the Application Administrator manages employee access until delegation is approved. Optional normalized email permits existing nulls and shared addresses. Confirm mandatory roles, uniqueness, mailbox verification and authorized editors before workflow rollout. The global administrator may update their own display name and contact address only. Keep global login, grants and status protected. An employee must retain a usable role. Grant replacement access before ending the old membership. Disablement blocks sign-in and retains memberships and history. Future complaint modules must guard unresolved work and reassignment.

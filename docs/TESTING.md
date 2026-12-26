@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Geographic directories
+
+After separate approval per stage use scripts/migrate-geography.ps1 -Stage test -Operation Migrate first. Stop on error and inspect history before any retry. Verify mode checks without granting. Build before running test-access.ps1 -Suite Admin against the retained test fixture. Inspect private zone and state previews at 320 and 1280 pixels. Run Browser and Outbox separately. Development requires independent approval after test acceptance.
+
 ## Phase 11B
 
 The Admin suite now also verifies synthetic onboarding, login normalization, duplicate rejection, profile email, multiple plants, revoked sessions, inactive plant denial, denied password and role updates, protected global administrator, activity and direct browser access. Run only against the approved retained greenfuel_test fixture. Never use actual employee credentials or enable mail in these tests.

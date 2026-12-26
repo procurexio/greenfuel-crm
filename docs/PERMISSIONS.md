@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Geographic directories
+
+Only a current global APPLICATION_ADMIN with access.manage can list, open, create, rename or change the status of states and zones. Plant membership grants no directory administration. Geographic records confer no employee access.
+
 ## Employee administration
 
 Conservative default restricts list, search, detail, profile and role changes to Application Administrator. Never trust posted actor or scope. Ordinary onboarding and grants accept only the four plant roles with an active plant. Self or global access changes are refused. Login edits, grant changes and disablement revoke existing sessions. A separate action signs an employee out on all devices. Global self-service is limited to contact and display name.

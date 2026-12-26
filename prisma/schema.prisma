@@ -32,8 +32,9 @@ model Plant {
 }
 
 model Zone {
-  id     String  @id @default(uuid()) @db.Uuid
-  code   String  @unique
+  events AuditEvent[]
+  id     String       @id @default(uuid()) @db.Uuid
+  code   String       @unique
   name   String
   active Boolean
 
@@ -41,8 +42,9 @@ model Zone {
 }
 
 model State {
-  id     String  @id @default(uuid()) @db.Uuid
-  code   String  @unique
+  events AuditEvent[]
+  id     String       @id @default(uuid()) @db.Uuid
+  code   String       @unique
   name   String
   active Boolean
 
@@ -114,6 +116,10 @@ model Setting {
 }
 
 model AuditEvent {
+  stateId    String?  @map("state_id") @db.Uuid
+  state      State?   @relation(fields: [stateId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  zoneId     String?  @map("zone_id") @db.Uuid
+  zone       Zone?    @relation(fields: [zoneId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   id         String   @id @default(uuid()) @db.Uuid
   actorId    String?  @map("actor_id") @db.Uuid
   actor      AppUser? @relation("actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
@@ -124,6 +130,8 @@ model AuditEvent {
   action     String
   occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(3)
 
+  @@index([zoneId, occurredAt])
+  @@index([stateId, occurredAt])
   @@index([actorId, occurredAt])
   @@index([subjectId, occurredAt])
   @@map("audit_event")

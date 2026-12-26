@@ -17,6 +17,8 @@ export function navigation(user: Identity | null) {
   return permits(user, "access.manage")
     ? [
         ...pages,
+        { title: "Zones", href: "/administration/zones" },
+        { title: "States", href: "/administration/states" },
         { title: "Plants", href: "/administration/plants" },
         { title: "Employees", href: "/administration/employees" },
       ]

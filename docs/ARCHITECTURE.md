@@ -1,5 +1,9 @@
 # System architecture
 
+## Geographic directory boundary
+
+The two directory routes use geography validation, queries and transactional commands. ReferenceView shares presentation with plant administration. Existing plant permissions and dependency checks remain in the plant service.
+
 ## Employee administration
 
 The employee page and action both require access.manage. Read projections omit verifier and session columns. The service delegates onboarding and disablement to the existing auth service. Profile, access and revocation commands reload grants in a serializable transaction. Authorization is checked independently of navigation.

@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 12A.0 on main from f462b53
+
+The sidebar fix is pushed. Independent global geographic administration and test migration 0003 were approved. Operator confirmed the test migration and restricted grants. npm run verify passed with 57 unit tests, production build and two public Edge checks, with the two authenticated cases gated. Offline dependency inspection passed. Retained test fixture results show all three administration files passed. Reviewed 320px and 1280px geographic previews. Operator confirmed Admin, Browser and mock Outbox passed and separately approved and verified the development migration and grants. Next confirm customer visibility and dealer routing. No operational data or geographic routing added.
+
 ## Sidebar navigation on main from 5bb45b0
 
 Removed the root loading fallback and kept feedback inside the pending link. Lint, formatting, types, Prisma checks and 55 unit tests passed for the sidebar work. The built app passed two public Edge cases. The operator confirmed the full Browser suite passed, including delayed Account navigation on desktop and mobile.

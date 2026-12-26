@@ -1,5 +1,7 @@
 # GreenFuel CRM
 
+Global administrators can maintain [Zones](http://127.0.0.1:3000/administration/zones) and [States](http://127.0.0.1:3000/administration/states) after the geographic audit migration and runtime grants. Verify codes before saving. They remain fixed.
+
 Phase 11B adds the Application Administrator's [employee directory](http://127.0.0.1:3000/administration/employees). Create an active plant before onboarding. Use individual credentials and never share development secrets.
 
 Phase 11A adds [Plant administration](http://127.0.0.1:3000/administration/plants) for the Application Administrator. Use the private local environment and the approved runtime grants.
