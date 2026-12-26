@@ -1,4 +1,5 @@
 import "server-only";
+import { RuleError } from "@/features/admin/schemas";
 import { database } from "@/lib/server/database";
 import type { Prisma } from "@/generated/prisma/client";
 import { resolveIdentity } from "./session";
@@ -129,7 +130,27 @@ export function isGlobal(tx: Transaction, userId: string) {
     select: { id: true },
   });
 }
+export async function requireTransferred(
+  tx: Transaction,
+  engineerId: string,
+  plantId?: string,
+) {
+  if (
+    await tx.assignment.findFirst({
+      where: {
+        engineerId,
+        endedAt: null,
+        ...(plantId && { complaint: { plantId } }),
+      },
+      select: { id: true },
+    })
+  )
+    throw new RuleError(
+      "Transfer outstanding complaints before removing engineer access.",
+    );
+}
 export async function disableAccount(tx: Transaction, id: string) {
+  await requireTransferred(tx, id);
   await tx.appUser.update({
     where: { id, active: true },
     data: { active: false },

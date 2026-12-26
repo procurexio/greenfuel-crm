@@ -58,6 +58,8 @@ model State {
 }
 
 model AppUser {
+  assignedJobs Assignment[]           @relation("Engineer")
+  assignedByMe Assignment[]           @relation("Dispatcher")
   transitions  ComplaintStatusEvent[]
   complaints   Complaint[]
   email        String?                @db.VarChar(254)
@@ -295,6 +297,7 @@ model CustomerPlant {
 }
 
 model Complaint {
+  assignments    Assignment[]
   id             String                 @id @default(uuid()) @db.Uuid
   reference      String                 @unique
   requestId      String                 @unique @map("request_id") @db.Uuid
@@ -346,4 +349,21 @@ model ComplaintStatusEvent {
 
   @@index([complaintId, occurredAt])
   @@map("complaint_status_event")
+}
+
+model Assignment {
+  id          String    @id @default(uuid()) @db.Uuid
+  complaintId String    @map("complaint_id") @db.Uuid
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  engineerId  String    @map("engineer_id") @db.Uuid
+  engineer    AppUser   @relation("Engineer", fields: [engineerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  assignedBy  String    @map("assigned_by") @db.Uuid
+  dispatcher  AppUser   @relation("Dispatcher", fields: [assignedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  assignedAt  DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  endedAt     DateTime? @map("ended_at") @db.Timestamptz(3)
+  reason      String?
+
+  @@index([complaintId, assignedAt])
+  @@index([engineerId, endedAt, assignedAt])
+  @@map("assignment")
 }

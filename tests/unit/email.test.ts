@@ -102,3 +102,21 @@ it("verifies separately and sends only one normalized recipient with a stable ID
     messageId,
   });
 });
+it("escapes assignment fields and links to protected detail", () => {
+  const id = crypto.randomUUID();
+  const mail = renderEmail("assignment", env.APP_URL, {
+    id,
+    model: "<test>",
+    issue: "Check & verify",
+    location: "Synthetic region",
+    reference: "GF-TEST",
+    engineer: "Engineer",
+    admin: "Manager",
+    serial: "…0001",
+    date: new Date(0).toISOString(),
+  });
+  expect(mail.html).toContain("&lt;test&gt;");
+  expect(mail.html).toContain("Check &amp; verify");
+  expect(mail.text).toContain(env.APP_URL + "/my-complaints?id=" + id);
+  expect(mail.text).toContain("GF-TEST");
+});

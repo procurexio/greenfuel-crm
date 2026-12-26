@@ -97,6 +97,24 @@ export function EmployeeView({
             </h2>
             {e && <Status active={e.active} />}
           </div>
+          {e && e.assignedJobs.length > 0 && (
+            <section className="grid gap-2 rounded-lg bg-amber-50 p-4">
+              <strong>Outstanding complaints</strong>
+              <p>
+                A Plant Admin must transfer these before removing the relevant
+                engineer access.
+              </p>
+              {e.assignedJobs.map(({ complaint: c }) => (
+                <Link
+                  key={c.id}
+                  className="text-primary underline"
+                  href={"/complaints?id=" + c.id}
+                >
+                  {c.reference} · {c.plant.name}
+                </Link>
+              ))}
+            </section>
+          )}
           {shared && e ? (
             <p>
               {e.loginKey} · {e.email ?? "No email"}

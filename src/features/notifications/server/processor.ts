@@ -1,4 +1,5 @@
 import "server-only";
+import { assignmentMessage } from "./assignment.ts";
 import type { PrismaClient } from "../../../generated/prisma/client.ts";
 import { claim, finish } from "./repository.ts";
 import { eligibleEmail } from "./service.ts";
@@ -17,19 +18,25 @@ export function failure(error: unknown, attempts: number) {
 }
 export async function processOne(
   db: PrismaClient,
-  send: (to: string, id: string) => Promise<string | null>,
+  send: (
+    to: string,
+    id: string,
+    message: NonNullable<Awaited<ReturnType<typeof assignmentMessage>>>,
+  ) => Promise<string | null>,
+  eventId?: string,
 ) {
-  const job = await claim(db);
+  const job = await claim(db, eventId);
   if (!job) return false;
   if (job.status === "FAILED") return true;
   const email = await eligibleEmail(db, job.recipientId, job.plantId);
-  if (!email || email !== job.emailSnapshot) {
+  const message = await assignmentMessage(db, job);
+  if (!message || !email || email !== job.emailSnapshot) {
     await finish(db, job, { status: "SKIPPED", lastError: "UNAVAILABLE" });
     return true;
   }
   let providerId;
   try {
-    providerId = await send(email, job.id);
+    providerId = await send(email, job.id, message);
   } catch (error) {
     await finish(db, job, failure(error, job.attempts));
     return true;

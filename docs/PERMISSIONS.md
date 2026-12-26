@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 14
+
+A Plant Admin assigns or transfers only within an authorized active plant. IT sees assignment history globally and cannot assign. My Complaints requires a live Field Engineer grant in the complaint plant and a current assignment to the session user on each server read. No directory access follows. Deactivation and removal of the relevant engineer membership require prior transfers.
+
 ## Phase 13
 
 Plant Admins read and register in active assigned plants. They may edit contact, service address, billing, issue and remarks while NEW. Links and original snapshots are fixed. IT reads globally and may associate a pending report with an active catalog model once. Other roles lack standalone access.

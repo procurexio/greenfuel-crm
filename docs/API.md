@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 14
+
+The complaint save action accepts versioned assignment and notification recovery commands. /my-complaints supports search, status and page, with ?id=<complaint UUID> for current-assignment details. Out-of-scope records are unavailable.
+
 ## Phase 13
 
 /complaints supports filters, pagination, ?new=1 and ?id=<uuid>. Authenticated server actions perform scoped customer and serial searches and save intake, versioned edits or IT model review. No public submission endpoint.

@@ -1,4 +1,5 @@
 import "server-only";
+import { assignmentPanel } from "../assignments/repository";
 import { transaction } from "../auth/server/repository";
 import { directoryActor } from "../auth/server/service";
 import { requireAccess } from "../auth/server/policy";
@@ -116,6 +117,7 @@ export function complaints(token: string, input: unknown) {
             where: {
               ...allowed,
               ...(f.plantId && { plantId: f.plantId }),
+              status: f.status || undefined,
               source: f.source || undefined,
               identification: f.identification || undefined,
               ...(f.q && {
@@ -134,6 +136,10 @@ export function complaints(token: string, input: unknown) {
               reportedModel: true,
               reportedSerial: true,
               complaintDate: true,
+              assignments: {
+                where: { endedAt: null },
+                select: { engineer: { select: { displayName: true } } },
+              },
               registeredAt: true,
               plant,
               source: true,
@@ -151,6 +157,7 @@ export function complaints(token: string, input: unknown) {
       models,
       form,
       record,
+      panel: record ? await assignmentPanel(tx, record, global) : null,
       rows: rows.slice(0, size),
       more: rows.length > size,
     };

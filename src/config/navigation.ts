@@ -1,6 +1,7 @@
 import "server-only";
 import type { Identity, Grant } from "@/features/auth/identity";
 import {
+  engineerPlants,
   hasAccountAccess,
   permits,
   directoryScope,
@@ -12,12 +13,15 @@ export const roles: Record<Grant["role"], string> = {
   PLANT_TEAM: "Plant Team",
   BRC: "BRC",
 };
-const pages = [
+const basePages = [
   { title: "Home", href: "/" },
   { title: "Account", href: "/account" },
 ] as const;
 export function navigation(user: Identity | null) {
   if (!hasAccountAccess(user)) return [];
+  const pages = engineerPlants(user).length
+    ? [...basePages, { title: "My Complaints", href: "/my-complaints" }]
+    : basePages;
   const catalog = directoryScope(user, "models.read")
     ? [{ title: "Product Models", href: "/administration/models" }]
     : [];

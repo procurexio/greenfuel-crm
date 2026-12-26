@@ -4,6 +4,7 @@ import {
   provisionEmployee,
 } from "@/features/auth/server/service";
 import {
+  requireTransferred,
   disableAccount,
   transaction,
   audit,
@@ -137,6 +138,8 @@ export async function changeEmployee(token: string, input: unknown) {
             "Keep one active plant role. Add a replacement first or deactivate the employee.",
           );
         plantId = grant.plantId;
+        if (grant.role === "FIELD_ENGINEER")
+          await requireTransferred(tx, id, plantId);
         action += "." + grant.role;
         await tx.membership.update({
           where: { id: grant.id, userId: id, endedAt: null },

@@ -34,8 +34,12 @@ async function main() {
     });
     try {
       for (let i = 0; i < 25; i++) {
-        const processed = await processOne(db, (to, id) =>
-          client.send(to, id, renderEmail("assignment", config.APP_URL)),
+        const processed = await processOne(db, (to, id, message) =>
+          client.send(
+            to,
+            id,
+            renderEmail("assignment", config.APP_URL, message),
+          ),
         );
         if (!processed) break;
       }

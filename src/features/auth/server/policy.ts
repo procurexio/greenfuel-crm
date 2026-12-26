@@ -26,7 +26,7 @@ const rights = {
     "rtp.decide",
     "reports.plant",
   ],
-  FIELD_ENGINEER: ["visits.record", "rtp.request"],
+  FIELD_ENGINEER: ["complaints.mine", "visits.record", "rtp.request"],
   PLANT_TEAM: ["pickup.record", "receipt.record", "handover.record"],
   BRC: ["repair.record", "spares.record", "qc.record", "dispatch.record"],
 } as const satisfies Record<Grant["role"], readonly string[]>;
@@ -119,5 +119,17 @@ export function allowGrant(
     role !== "APPLICATION_ADMIN" &&
     (scope.global ||
       (operationalRoles.includes(role) && scope.ids.includes(plantId)))
+  );
+}
+export function engineerPlants(actor: Identity | null) {
+  if (!actor || !hasAccountAccess(actor)) return [];
+  return actor.grants.flatMap((g) =>
+    g.plantId &&
+    permits(actor, "complaints.mine", {
+      plantId: g.plantId,
+      assignedEngineerId: actor.id,
+    })
+      ? [g.plantId]
+      : [],
   );
 }

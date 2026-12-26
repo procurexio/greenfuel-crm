@@ -61,6 +61,24 @@ export async function employeeRecords(
         where: { ...allowed, id },
         select: {
           ...profile,
+          assignedJobs: {
+            where: {
+              endedAt: null,
+              ...(!scope.global && {
+                complaint: { plantId: { in: scope.ids } },
+              }),
+            },
+            select: {
+              complaint: {
+                select: {
+                  id: true,
+                  reference: true,
+                  plant: { select: { name: true } },
+                },
+              },
+            },
+            orderBy: { assignedAt: "asc" },
+          },
           _count: { select: { memberships: { where: { endedAt: null } } } },
           memberships: {
             where: visible,

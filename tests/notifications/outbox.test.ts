@@ -6,6 +6,10 @@ import { enqueueAssignment } from "@/features/notifications/server/service";
 import { claim, finish } from "@/features/notifications/server/repository";
 import { processOne } from "@/features/notifications/server/processor";
 vi.mock("server-only", () => ({}));
+// These synthetic lease tests do not create complaints. Assignment eligibility is tested in the assignment suite.
+vi.mock("@/features/notifications/server/assignment", () => ({
+  assignmentMessage: async () => ({}),
+}));
 it("retains isolated delivery history with rollback, deduplication, fenced claims, retries and deactivation", async () => {
   if (
     process.env.CONFIRM_EMAIL_TEST !== "greenfuel_test" ||

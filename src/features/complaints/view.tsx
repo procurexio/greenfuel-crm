@@ -1,3 +1,4 @@
+import { AssignmentPanel } from "../assignments/panel";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
@@ -5,26 +6,9 @@ import { Card } from "@/components/ui/card";
 import { AdminForm } from "../admin/components/form";
 import { save } from "@/app/complaints/actions";
 import type { Listing } from "./repository";
-import { ageBand, sources, states } from "./schemas";
+import { Age } from "./age";
+import { sources, states } from "./schemas";
 import { Choices, Register, Fields } from "./form";
-function Age({ at }: { at: Date }) {
-  const { days, band } = ageBand(at);
-  return (
-    <span
-      className={
-        band === "Green"
-          ? "text-green-800"
-          : band === "Yellow"
-            ? "text-yellow-800"
-            : band === "Red"
-              ? "text-red-700"
-              : "rounded bg-red-800 px-2 text-white"
-      }
-    >
-      {days}d · {band}
-    </span>
-  );
-}
 function Summary({ data }: { data: Record<string, string | null> }) {
   return (
     <dl className="grid gap-4 sm:grid-cols-2">
@@ -52,6 +36,7 @@ export function ComplaintView({
   plants,
   rows,
   more,
+  panel,
 }: Listing) {
   if (f.id && !r) notFound();
   const back = (
@@ -74,8 +59,18 @@ export function ComplaintView({
         <Card className="min-w-0 px-5 wrap-anywhere">
           <h2 className="text-xl font-semibold">{r.reference}</h2>
           <p>
-            New Complaint · <Age at={r.registeredAt} /> · {r.identification}
+            {r.status === "NEW" ? "New Complaint" : "Assigned"} ·{" "}
+            <Age at={r.registeredAt} /> · {r.identification}
           </p>
+          {panel && (
+            <AssignmentPanel
+              key={r.version}
+              panel={panel}
+              global={global}
+              id={r.id}
+              version={r.version}
+            />
+          )}
           <Summary
             data={{
               customer: r.customerName,
@@ -152,6 +147,7 @@ export function ComplaintView({
     new URLSearchParams({
       q: f.q,
       plantId: f.plantId,
+      status: f.status,
       source: f.source,
       identification: f.identification,
       page: String(page),
@@ -200,6 +196,14 @@ export function ComplaintView({
             ))}
           </select>
         </label>
+        <label>
+          Assignment
+          <select name="status" defaultValue={f.status}>
+            <option value="">All complaints</option>
+            <option value="NEW">Unassigned</option>
+            <option value="ASSIGNED">Assigned</option>
+          </select>
+        </label>
         <button className="secondary">Apply filters</button>
       </form>
       <div className="divide-y">
@@ -213,6 +217,9 @@ export function ComplaintView({
               <strong className="text-primary">{row.reference}</strong>
               <p>{row.customerName}</p>
               <p>{row.plant.name}</p>
+              <p className="text-sm font-semibold">
+                {row.assignments[0]?.engineer.displayName ?? "Unassigned"}
+              </p>
             </div>
             <div>
               {row.reportedModel}

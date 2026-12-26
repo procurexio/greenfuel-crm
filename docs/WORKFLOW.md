@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Phase 14
+
+Filter Unassigned, open the complaint and confirm an eligible engineer. Workload counts current assignments at this plant. NEW becomes ASSIGNED. Reassignment requires another engineer and a reason. It ends the previous row, records another ASSIGNED event and preserves the reference and registration clock. Use the outstanding complaint links on Employees to transfer work individually before offboarding. No automatic transfers or visits.
+
 ## Phase 13
 
 Select an authorized plant and customer or add the customer inline. Find a registered serial, register a new unit, or choose pending identification. Saving commits all new records with NEW, status history and audit. Filter by Pending model for IT review. After association, serial verification remains pending. A repeat gets its own reference. No assignment or closure transitions yet.

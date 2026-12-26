@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 14
+
+0008_assignments adds restrictive references to complaint and employee IDs, one open row per complaint via a partial unique index, history and engineer queue indexes, and ASSIGNED in both status checks. Serializable writes check complaint version and plant access. A transfer records the previous end and new start at the transaction timestamp. Runtime can read and insert assignments and update only their end time. Additional column grants cover complaint status and delivery address recovery.
+
 ## Phase 13
 
 0007_complaints adds complaint, complaint_status_event and an indexed audit reference. A serializable transaction reuses customer and unit commands. Unique request UUIDs prevent duplicate submissions. Unique GF references use 16 random hexadecimal digits. Initial contact, location, billing and issue JSON stays immutable alongside reported model, serial and customer name. Runtime updates cover current details, version, model and identification only. Status events are append-only for runtime. No existing rows require conversion.

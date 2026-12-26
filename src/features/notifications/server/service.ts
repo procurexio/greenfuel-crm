@@ -24,7 +24,7 @@ export async function eligibleEmail(
   });
   return address.safeParse(user?.email).data ?? null;
 }
-// Internal only. The future authorized assignment service must supply the persisted event.
+// Called inside the assignment transaction with the persisted event ID.
 export async function enqueueAssignment(
   tx: Prisma.TransactionClient,
   event: { id: string; engineerId: string; plantId: string },

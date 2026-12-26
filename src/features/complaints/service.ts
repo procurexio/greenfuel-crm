@@ -19,11 +19,14 @@ export function saveComplaint(token: string, input: Record<string, unknown>) {
         where: {
           id,
           version,
-          status: initialStatus(),
+          status:
+            action === "identify"
+              ? { in: ["NEW", "ASSIGNED"] }
+              : initialStatus(),
           ...(!scope.global && { plantId: { in: scope.ids } }),
         },
       });
-      const where = { id, version, status: initialStatus() };
+      const where = { id, version, status: row.status };
       if (action === "identify") {
         requireAccess(
           scope.global &&

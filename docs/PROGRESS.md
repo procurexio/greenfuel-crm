@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 14
+
+On main from be1a2c1. Implemented assignments, transfers, offboarding safeguards, engineer queue and transactional notifications. Operator confirmed 0008 and grants on test and development, and the focused test database assignment scenario with mock mail. Prisma formatting, generation and validation, TypeScript, targeted ESLint, 16 unit tests and a 320px Edge check of static queue markup passed. No live mail, authenticated browser run, full regression or production build. Next review Phase 15 Field Engineer Visit Management.
+
 ## Phase 13
 
 On main from 15c8b24. Manual intake and scoped complaint management implemented. Operator reported test migration and focused synthetic PostgreSQL test passed. Development already had seven finished migrations, so the six-migration preflight stopped. Read-only Verify passed including grants. No reset or redeploy.

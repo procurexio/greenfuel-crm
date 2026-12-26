@@ -1,5 +1,11 @@
 # Email notifications
 
+## Phase 14
+
+Each committed assignment queues one ENGINEER_ASSIGNED event keyed by assignment UUID. Before delivery the existing worker checks the current assignment, plant, active engineer membership and email snapshot. Superseded events are skipped. The authenticated detail link uses APP_URL. Mail includes city/state, serial suffix and a brief issue with common phone and email patterns masked. Keep personal data out of free text. An already submitted SMTP message cannot be recalled.
+
+Missing email creates a SKIPPED record. After authorized profile correction, a Plant Admin can explicitly retry a current FAILED or SKIPPED delivery from complaint details. Recovery audits the action and refreshes the same row’s address and retry budget. Worker scheduling and live delivery remain disabled for this phase.
+
 ## Phase 12A.1 recipient boundary
 
 Only assignment mail to the assigned engineer is confirmed. Check current assignment, active membership, plant and email before delivery. Proposed RTP and operational escalation recipients are scoped Plant Admins. IT security or infrastructure alerts require approval. No routine IT copies or new triggers.
@@ -16,9 +22,9 @@ All five roles use the same optional app_user.email column. The employee schema 
 
 ## Server boundary
 
-The assignment module is pending. Its authorized service must check plant scope and resolve the new assignment and engineer from the database. Call enqueueAssignment with that persisted event and the same Prisma transaction as assignment and audit. Never pass arbitrary HTTP recipient data. The outbox uses (ENGINEER_ASSIGNED, event_id) as its unique key. The event UUID will reference the future assignment. Reconcile existing event IDs and ownership before adding the restrictive FK. A future in-app notification can own read state separately. Before enabling the worker integrate current assignment checks for transfers and confirm stale-event policy.
+The authorized service calls enqueueAssignment with the persisted event inside the assignment transaction. Earlier synthetic event IDs predate assignments, so a foreign key requires reconciliation.
 
-The outbox records the employee and plant, immutable address snapshot, attempt counter, next eligible time, lease and delivery result. Missing email, inactive plants, inactive users or missing membership produce SKIPPED. Recheck eligibility and address immediately before delivery. Disabling the worker leaves pending work queued. Review backlog before enabling. SMTP runs after commit and cannot roll back the assignment. A DB failure while inserting the outbox aborts the whole transaction.
+The outbox records the employee and plant, address snapshot for the current delivery cycle, attempt counter, next eligible time, lease and delivery result. Missing email, inactive plants, inactive users or missing membership produce SKIPPED. Recheck eligibility and address immediately before delivery. Disabling the worker leaves pending work queued. Review backlog before enabling. SMTP runs after commit and cannot roll back the assignment. A DB failure while inserting the outbox aborts the whole transaction.
 
 The supervised command processes at most 25 items per invocation using UPDATE with FOR UPDATE SKIP LOCKED. PostgreSQL time governs a five-minute lease. Completion compares the lease UUID. Expired work is reclaimable. Each claim consumes an attempt including interrupted work. Five attempts maximum, with 1, 2, 4 and 8 minute delays for temporary failures. Keep clocks synchronized. SMTP 5xx is terminal. Only controlled error codes are persisted. SENT means SMTP accepted the message. Message-ID is stable per delivery. A crash after acceptance but before saving success or a send exceeding the lease can duplicate mail. Exactly-once delivery is unavailable. Do not automatically replay FAILED or SKIPPED events.
 

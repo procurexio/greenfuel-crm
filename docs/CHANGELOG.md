@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 14
+
+Added assignment and reasoned transfers, employee offboarding checks, scoped My Complaints, history, delivery warnings and recovery. Reused the existing SMTP worker and outbox.
+
 ## Phase 13
 
 Added manual complaint intake, inline customer and unit registration, pending identification, scoped search and details, versioned editing, status history and provisional aging. Added guarded migration 0007 and focused tests.

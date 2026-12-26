@@ -107,7 +107,9 @@ it("limits navigation to live employee pages", () => {
               "/administration/dealers",
               "/administration/employees",
             ]
-          : ["/", "/account"],
+          : u.grants[0].role === "FIELD_ENGINEER"
+            ? ["/", "/account", "/my-complaints"]
+            : ["/", "/account"],
     );
   for (const u of [
     null,
