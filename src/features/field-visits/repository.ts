@@ -59,6 +59,19 @@ export async function productHistory(
         orderBy: { requestedAt: "asc" },
         select: {
           status: true,
+          challan: {
+            select: {
+              number: true,
+              plantName: true,
+              plan: {
+                select: {
+                  courier: true,
+                  tracking: true,
+                  dispatch: { select: { dispatchedAt: true } },
+                },
+              },
+            },
+          },
           movements: {
             orderBy: { version: "asc" },
             select: {
@@ -103,6 +116,7 @@ export async function productHistory(
     reference: c.reference,
     returns: c.requests.map((r) => ({
       status: r.status,
+      challan: r.challan,
       references: r.movements.flatMap((m) =>
         m.reference ? [m.reference] : [],
       ),

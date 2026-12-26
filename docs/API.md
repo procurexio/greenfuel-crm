@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 19
+
+The /incoming shipping action accepts dc, prepare or dispatch with RTP UUID and current complaint version. Eligibility and permissions are recalculated server-side. Search includes scoped DC, courier and tracking references. No third-party calls.
+
 ## Phase 18
 
 /incoming supports stage, search and page filters. Its server action validates the RTP request, complaint version, performer and action-specific fields. /returns provides authorized oversight. No dispatch operation is exposed.

@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 19
+
+External DC numbers are unique per sending plant after trimming, with exact case. Only verified missing destination fields may be completed. Preserve existing complaint values and use courier only. One serialized return has one DC, one plan and one physical dispatch. AWBs may repeat. Official issuance and printing, alternate destinations, correction authority, cancellation, split shipments, redispatch, carrier exceptions and new email triggers remain open.
+
 ## Phase 18
 
 Use one job per handover with multiple repair cycles. Completion and pending QC share one stage. The handover reference, event sequence and QC UUID identify the job, activity and inspection. Optional part codes and historical descriptions avoid a mandatory stock master. No mandatory independent QC performer. Administrative review disposition and new notifications remain open.

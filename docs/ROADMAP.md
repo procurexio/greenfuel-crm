@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 19 proposal
+## Phase 20 proposal
 
-Confirm Delivery Challan references, BRC dispatch and courier management. Require readiness and latest-cycle QC. Prevent duplicate dispatch. No shipment or delivery records exist in Phase 18.
+Confirm delivery evidence, closure authority, reopening, repeat complaints and SLA stop rules. Expected delivery does not prove receipt.
 
 ## After Phase 12B.2
 

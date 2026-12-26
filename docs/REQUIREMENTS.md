@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 19
+
+FR-23 and FR-24 cover external after-sales DC registration, verified complaint destination, manual courier preparation, confirmed dispatch and pending delivery. Dispatch leaves SLA bands and baseline unchanged. No CRM invoice or automatic tracking. Delivery confirmation and closure are deferred.
+
 ## Phase 18
 
 FR-20 and FR-21 include immutable diagnosis, repair activities, parts waits, actual usage, repeat completions, linked QC attempts and explicit readiness. FR-27 includes scoped return and repair history. Warranty, replacement, scrap, charges, procurement, dispatch and new email triggers remain outside this implementation.

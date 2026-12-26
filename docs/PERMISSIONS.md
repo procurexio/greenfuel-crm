@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 19
+
+BRC uses dispatch.record at active plants. Plant Admins monitor their plants in Plant Operations. IT has global read-only oversight. Plant Team sees progress. Assigned engineers see complaint status and permitted same-plant, same-customer, same-unit service history without destination snapshots.
+
 ## Phase 18
 
 Only active plant-scoped BRC users write repairs, consumption and QC through /incoming. The performer must be an active BRC member of that plant. The recorder may be the performer. IT and Plant Admins monitor globally and by authorized plant respectively in /returns. Plant Team sees status only for repairs. Engineers retain assigned status and previous service summaries for the same unit, plant and customer.

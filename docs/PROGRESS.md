@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 19
+
+On main from e66351d. Phase 19 implemented through pending delivery. Operator confirmed 0013_dispatch and restricted grants on test and development and the focused Returns suite covering authorization, address protection, rollback and concurrent dispatch. Prisma validation and generation, typecheck, targeted ESLint and Prettier, and 12 unit tests passed. Browser, full regression and production build omitted per scope. Next review Phase 20.
+
 ## Phase 18
 
 On main from e32c810. Phase 18 through dispatch readiness implemented. Operator confirmed migration 0012_repairs and restricted grants on test and development. Focused Returns passed after aligning repair dates with handover local-day conversion, including rollback, role scope, concurrent completion, parts and repeated QC. Prisma validation and generation, typecheck, targeted lint, Prettier and 13 unit tests passed. Browser, full regression and build omitted per brief. Vite and pg warnings remain. Next review Phase 19.

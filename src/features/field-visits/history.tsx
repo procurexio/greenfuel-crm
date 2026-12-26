@@ -120,6 +120,19 @@ export function PreviousService({
               <strong>
                 RTP · {r.status} · {r.references.join(" · ")}
               </strong>
+              {r.challan && (
+                <p>
+                  DC {r.challan.number} · {r.challan.plantName}{" "}
+                  {r.challan.plan?.dispatch && (
+                    <>
+                      {" "}
+                      · {r.challan.plan.courier} · {r.challan.plan.tracking} ·{" "}
+                      {r.challan.plan.dispatch.dispatchedAt.toISOString()} ·
+                      Pending delivery
+                    </>
+                  )}
+                </p>
+              )}
               {r.repairs.map((e, i) => (
                 <p key={i}>
                   {day(e.date)} · {names[e.kind as Action]} · {e.summary}

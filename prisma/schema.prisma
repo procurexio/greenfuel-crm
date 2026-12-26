@@ -20,6 +20,7 @@ enum Role {
 }
 
 model Plant {
+  challan     Challan[]
   complaints  Complaint[]
   units       ProductUnit[]
   customers   CustomerPlant[]
@@ -58,31 +59,34 @@ model State {
 }
 
 model AppUser {
-  repairEntries    RepairEvent[]          @relation("RepairRecorder")
-  performedRepairs RepairEvent[]          @relation("Performer")
-  recordedReturns  ReturnEvent[]          @relation("Recorder")
-  receivedReturns  ReturnEvent[]          @relation("Recipient")
-  submittedRtp     RtpRequest[]           @relation("Requester")
-  decidedRtp       RtpRequest[]           @relation("Reviewer")
-  assignedJobs     Assignment[]           @relation("Engineer")
-  assignedByMe     Assignment[]           @relation("Dispatcher")
-  transitions      ComplaintStatusEvent[]
-  complaints       Complaint[]
-  email            String?                @db.VarChar(254)
-  deliveries       EmailDelivery[]
-  id               String                 @id @default(uuid()) @db.Uuid
-  loginKey         String                 @unique @map("login_key")
-  displayName      String                 @map("display_name")
-  active           Boolean                @default(false)
-  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  passwordHash     String                 @map("password_hash")
-  sessions         AuthSession[]
-  memberships      Membership[]           @relation("member")
-  granted          Membership[]           @relation("grantor")
-  ended            Membership[]           @relation("ender")
-  settings         Setting[]
-  events           AuditEvent[]           @relation("actor")
-  affected         AuditEvent[]           @relation("subject")
+  dispatchEntries     Dispatch[]
+  dispatchPlanEntries DispatchPlan[]
+  challanEntries      Challan[]
+  repairEntries       RepairEvent[]          @relation("RepairRecorder")
+  performedRepairs    RepairEvent[]          @relation("Performer")
+  recordedReturns     ReturnEvent[]          @relation("Recorder")
+  receivedReturns     ReturnEvent[]          @relation("Recipient")
+  submittedRtp        RtpRequest[]           @relation("Requester")
+  decidedRtp          RtpRequest[]           @relation("Reviewer")
+  assignedJobs        Assignment[]           @relation("Engineer")
+  assignedByMe        Assignment[]           @relation("Dispatcher")
+  transitions         ComplaintStatusEvent[]
+  complaints          Complaint[]
+  email               String?                @db.VarChar(254)
+  deliveries          EmailDelivery[]
+  id                  String                 @id @default(uuid()) @db.Uuid
+  loginKey            String                 @unique @map("login_key")
+  displayName         String                 @map("display_name")
+  active              Boolean                @default(false)
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  passwordHash        String                 @map("password_hash")
+  sessions            AuthSession[]
+  memberships         Membership[]           @relation("member")
+  granted             Membership[]           @relation("grantor")
+  ended               Membership[]           @relation("ender")
+  settings            Setting[]
+  events              AuditEvent[]           @relation("actor")
+  affected            AuditEvent[]           @relation("subject")
 
   @@map("app_user")
 }
@@ -148,6 +152,7 @@ model ProductModel {
 }
 
 model ProductUnit {
+  challan         Challan[]
   complaints      Complaint[]
   id              String       @id @default(uuid()) @db.Uuid
   serialDisplay   String       @map("serial_display")
@@ -407,6 +412,7 @@ model FieldVisit {
 }
 
 model RtpRequest {
+  challan       Challan?
   movements     ReturnEvent[]
   id            String        @id @default(uuid()) @db.Uuid
   complaintId   String        @map("complaint_id") @db.Uuid
@@ -454,6 +460,7 @@ model ReturnEvent {
 }
 
 model RepairEvent {
+  challan      Challan?
   id           String       @id @default(uuid()) @db.Uuid
   jobId        String       @map("job_id") @db.Uuid
   job          ReturnEvent  @relation(fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Restrict)
@@ -475,4 +482,72 @@ model RepairEvent {
   @@index([actorId])
   @@index([performerId])
   @@map("repair_event")
+}
+
+model Challan {
+  plan        DispatchPlan?
+  id          String        @id @default(uuid()) @db.Uuid
+  recordedAt  DateTime      @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  remarks     String
+  actorId     String        @map("actor_id") @db.Uuid
+  actor       AppUser       @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  requestId   String        @unique @map("request_id") @db.Uuid
+  request     RtpRequest    @relation(fields: [requestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  unitId      String        @map("unit_id") @db.Uuid
+  unit        ProductUnit   @relation(fields: [unitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  plantId     String        @map("plant_id") @db.Uuid
+  plant       Plant         @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  qcId        String        @unique @map("qc_id") @db.Uuid
+  qc          RepairEvent   @relation(fields: [qcId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  number      String
+  issued      DateTime      @db.Date
+  destination Json
+  reason      String
+  serial      String
+  model       String
+  plantName   String        @map("plant_name")
+
+  @@unique([plantId, number])
+  @@index([unitId])
+  @@index([actorId])
+  @@map("challan")
+}
+
+model DispatchPlan {
+  dispatch    Dispatch?
+  id          String    @id @default(uuid()) @db.Uuid
+  recordedAt  DateTime  @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  remarks     String
+  actorId     String    @map("actor_id") @db.Uuid
+  actor       AppUser   @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  challanId   String    @unique @map("challan_id") @db.Uuid
+  challan     Challan   @relation(fields: [challanId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proposed    DateTime  @db.Date
+  packaging   String
+  accessories String
+  courier     String
+  tracking    String
+  booking     String
+  contact     String
+  url         String
+  expected    DateTime? @db.Date
+
+  @@index([tracking])
+  @@index([actorId])
+  @@map("dispatch_plan")
+}
+
+model Dispatch {
+  id           String       @id @default(uuid()) @db.Uuid
+  recordedAt   DateTime     @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  remarks      String
+  actorId      String       @map("actor_id") @db.Uuid
+  actor        AppUser      @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  planId       String       @unique @map("plan_id") @db.Uuid
+  plan         DispatchPlan @relation(fields: [planId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  dispatchedAt DateTime     @map("dispatched_at") @db.Timestamptz(3)
+
+  @@index([dispatchedAt])
+  @@index([actorId])
+  @@map("dispatch")
 }

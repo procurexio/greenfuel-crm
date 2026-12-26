@@ -101,3 +101,18 @@ export function transitionRepair(
   if (!next) throw new RuleError("Refresh to review the latest repair stage.");
   return transition(tx, row, actorId, next);
 }
+export function transitionDispatch(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  confirmed: boolean,
+) {
+  if (row.status !== "READY_DISPATCH")
+    throw new RuleError("Dispatch requires current repair readiness.");
+  if (confirmed) return transition(tx, row, actorId, "DISPATCHED");
+  return tx.complaint.update({
+    where: { id: row.id, version: row.version, status: row.status },
+    data: { version: { increment: 1 } },
+    select: { id: true },
+  });
+}

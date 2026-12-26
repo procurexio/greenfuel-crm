@@ -1,3 +1,4 @@
+import { queues } from "../dispatch/schemas";
 import { incomingStages } from "../repairs/schemas";
 import { visitHistory } from "../field-visits/repository";
 import "server-only";
@@ -55,7 +56,10 @@ export function returns(token: string, input: unknown, incoming = false) {
         stage: z
           .string()
           .refine(
-            (v) => !v || Object.hasOwn(incoming ? incomingStages : choices, v),
+            (v) =>
+              !v ||
+              Object.hasOwn(queues, v) ||
+              Object.hasOwn(incoming ? incomingStages : choices, v),
           )
           .default(""),
         id: z.uuid().optional(),
@@ -63,17 +67,27 @@ export function returns(token: string, input: unknown, incoming = false) {
       })
       .parse(input);
     const match = { contains: f.q, mode: "insensitive" as const };
-    const state = f.stage;
+    const shippingScope = ids.filter((plantId) =>
+      permits(actor, incoming ? "dispatch.record" : "reports.plant", {
+        plantId,
+      }),
+    );
+    const shippingFilter = Object.hasOwn(queues, f.stage);
+    const state = shippingFilter ? "READY_DISPATCH" : f.stage;
+    const scope = shippingFilter ? shippingScope : ids;
     const rows = await tx.rtpRequest.findMany({
       where: {
         id: f.id,
         status: "APPROVED",
         complaint: {
-          ...(!global && { plantId: { in: ids } }),
+          ...(!global && { plantId: { in: scope } }),
           status: Object.hasOwn(stages, state)
             ? state
             : { in: Object.keys(incoming ? incomingStages : stages) },
         },
+        ...(f.stage === "pendingDC" && { challan: null }),
+        ...(f.stage === "registered" && { challan: { plan: null } }),
+        ...(f.stage === "prepared" && { challan: { plan: { isNot: null } } }),
         ...(incoming && { movements: { some: { kind: "handover" } } }),
         ...(state === "failed" && { movements: { some: { kind: "failed" } } }),
         ...(state === "review" && {
@@ -96,6 +110,17 @@ export function returns(token: string, input: unknown, incoming = false) {
           f.q && {
             OR: [
               { complaint: { reference: match } },
+              { complaint: { unit: { serialCanonical: { contains: f.q } } } },
+              {
+                challan: {
+                  ...(!global && { plantId: { in: shippingScope } }),
+                  OR: [
+                    { number: match },
+                    { plan: { tracking: match } },
+                    { plan: { courier: match } },
+                  ],
+                },
+              },
               { complaint: { customerName: match } },
               { complaint: { reportedSerial: { contains: f.q } } },
               { movements: { some: { reference: match } } },
@@ -120,7 +145,20 @@ export function returns(token: string, input: unknown, incoming = false) {
         movements: {
           where: incoming ? { kind: { in: ["gate", "grn", "handover"] } } : {},
           orderBy: { version: "desc" },
-          include: { actor: name, employee: name },
+          include: {
+            actor: name,
+            employee: name,
+            repairs: {
+              orderBy: { version: "desc" },
+              take: 3,
+              select: {
+                id: true,
+                completionId: true,
+                actual: true,
+                kind: true,
+              },
+            },
+          },
         },
       },
       orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
@@ -163,7 +201,28 @@ export function returns(token: string, input: unknown, incoming = false) {
             orderBy: { displayName: "asc" },
           })
         : [];
+    const shippingIds = rows
+      .filter((r) => global || shippingScope.includes(r.complaint.plantId))
+      .map((r) => r.id);
+    const challans = shippingIds.length
+      ? await tx.challan.findMany({
+          where: { requestId: { in: shippingIds } },
+          include: {
+            actor: name,
+            plan: {
+              include: { actor: name, dispatch: { include: { actor: name } } },
+            },
+          },
+        })
+      : [];
+    const [{ now }] = await tx.$queryRaw<
+      { now: Date }[]
+    >`SELECT clock_timestamp() AS now`;
     return {
+      now,
+      challans,
+      shippingIds,
+      showShipping: global || shippingScope.length > 0,
       incoming,
       repair,
       monitor,

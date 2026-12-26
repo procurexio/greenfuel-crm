@@ -1,3 +1,5 @@
+import { Shipping } from "../dispatch/panel";
+import { queues } from "../dispatch/schemas";
 import { RepairPanel } from "../repairs/panel";
 import { incomingStages } from "../repairs/schemas";
 import { VisitHistory } from "../field-visits/history";
@@ -28,6 +30,10 @@ export async function Operations({
   const {
     f,
     rows,
+    now,
+    challans,
+    shippingIds,
+    showShipping,
     more,
     manage,
     repair,
@@ -61,7 +67,11 @@ export async function Operations({
               <input
                 name="q"
                 defaultValue={f.q}
-                placeholder="Reference, customer or serial"
+                placeholder={
+                  showShipping
+                    ? "Customer, serial, DC, courier or AWB"
+                    : "Reference, customer or serial"
+                }
               />
             </label>
             {
@@ -69,13 +79,14 @@ export async function Operations({
                 Queue
                 <select name="stage" defaultValue={f.stage}>
                   <option value="">All stages</option>
-                  {Object.entries(incoming ? incomingStages : choices).map(
-                    ([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ),
-                  )}
+                  {Object.entries({
+                    ...(incoming ? incomingStages : choices),
+                    ...(showShipping ? queues : {}),
+                  }).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
                 </select>
               </label>
             }
@@ -155,6 +166,16 @@ export async function Operations({
                 {gate.reference} · GRN {grn?.reference || "pending"}
               </p>
             )}
+            {shippingIds.includes(r.id) &&
+              ["READY_DISPATCH", "DISPATCHED"].includes(c.status) && (
+                <Shipping
+                  row={r}
+                  now={now}
+                  detail={!!f.id}
+                  write={repair}
+                  dc={challans.find((d) => d.requestId === r.id)}
+                />
+              )}
             {!f.id ? (
               <Link className="secondary" href={path + "?id=" + r.id}>
                 View details

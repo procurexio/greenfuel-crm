@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Phase 19
+
+From BRC Incoming, filter Ready for dispatch, Pending Delivery Challan, registered DCs, prepared dispatches or Dispatched / Pending delivery. Verify the complaint destination, record the external DC, then prepare the courier booking. Both steps keep the case ready. Confirm physical release with serial and plant-local time. The service rechecks receipt, handover, identity, the most recent completion, linked QC pass and readiness at each step. Dispatch keeps the complaint open and aging from registration. Expected delivery is informational.
+
 ## Phase 18
 
 BRC starts diagnosis after verified gate receipt, GRN and handover. Record findings, start a repair cycle, then log work and actual consumption. Waiting requests record estimates and delay reasons. Resume before continuing. Waiting leaves complaint age running.

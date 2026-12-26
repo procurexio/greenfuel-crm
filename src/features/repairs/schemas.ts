@@ -6,6 +6,7 @@ export const repairStages = {
   QC_PENDING: "Repair completed · QC pending",
   REWORK: "QC failed · Rework required",
   QC_PASSED: "QC passed",
+  DISPATCHED: "Dispatched · Pending delivery",
   READY_DISPATCH: "Ready for dispatch",
   REPAIR_REVIEW: "Administrative review required",
 };

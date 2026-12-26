@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 19
+
+0013_dispatch extends status checks and adds challan, dispatch_plan and dispatch with runtime SELECT and INSERT only. Unique foreign keys connect one approved RTP to one DC, one plan and one shipment. The DC captures the unit, model, plant, immutable recipient details and QC reference. QC links to the repair job and completion. Quantity is always one by construction. Actor and recording time are separate from business dates. The physical release transaction records status, version, audit and shipment together.
+
 ## Phase 18
 
 0012_repairs extends complaint status checks. The unique BRC handover reference identifies one job. repair_event stores ordered entries keyed by handover ID and sequence, separate recorder and performer, actual date, recording timestamp and validated details. Positive decimal quantities distinguish wait requests from consumption by event kind. QC event UUIDs reference a unique preceding completion. A trigger enforces handover and same-job completion links. Runtime has SELECT and INSERT only. Versioned complaint updates, status history, repair events and audits commit together.

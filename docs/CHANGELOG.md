@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 19
+
+Added external challans, courier preparation, confirmed physical dispatch, scoped shipment history and pending delivery queues.
+
 ## Phase 18
 
 Extended BRC Incoming with diagnosis, repair cycles, parts waits and usage, QC, review holds and dispatch readiness. Added scoped repair monitoring and service history.

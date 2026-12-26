@@ -1,3 +1,4 @@
+import { recordShipping } from "@/features/dispatch/service";
 import { recordRepair } from "@/features/repairs/service";
 import { it, expect, vi } from "vitest";
 import { adminFixture } from "./fixture";
@@ -341,6 +342,22 @@ for (const mode of ["pickup", "dropoff"])
             ).rejects.toThrow();
             await step("pass", qc);
           }
+          const dc = {
+            kind: "dc",
+            number: " " + key + " ",
+            issued: date,
+            verified: "yes",
+            recipient: key,
+            address: "Private site",
+            phone: "9999999999",
+            city: "Test",
+            state: (row.complaint.original as { state: string }).state,
+            postalCode: "123456",
+            reason: "Return",
+          };
+          const ship = (fields: object, token = brc.token) =>
+            recordShipping(token, { requestId, version, ...fields });
+          await expect(ship(dc)).rejects.toThrow();
           await step("ready", { remarks: "Test" });
           await expect(repair("start")).rejects.toThrow();
           const history = await db.repairEvent.findMany({
@@ -390,6 +407,102 @@ for (const mode of ["pickup", "dropoff"])
           expect(
             (await returns(outsider.token, { id: requestId }, true)).rows,
           ).toHaveLength(0);
+          for (const token of [
+            admin,
+            local,
+            team.token,
+            a.token,
+            outsider.token,
+          ])
+            await expect(ship(dc, token)).rejects.toThrow();
+          await expect(ship({ ...dc, address: "Different" })).rejects.toThrow();
+          await ship(dc);
+          version++;
+          await expect(ship(dc)).rejects.toThrow();
+          const registered = (await returns(local, { id: requestId }))
+            .challans[0];
+          expect(registered.number).toBe(key);
+          expect(registered.destination).toMatchObject({
+            address: "Private site",
+            city: "Test",
+          });
+          const booking = {
+            kind: "prepare",
+            proposed: date,
+            courier: "Test",
+            tracking: "AB/12",
+            packaging: "Sealed",
+          };
+          await expect(
+            ship({ ...booking, url: "javascript:void(0)" }),
+          ).rejects.toThrow();
+          await ship(booking);
+          version++;
+          const prepared = await returns(
+            brc.token,
+            { id: requestId, stage: "prepared" },
+            true,
+          );
+          expect(prepared.rows[0].complaint.status).toBe("READY_DISPATCH");
+          expect(prepared.rows[0].complaint.details).toEqual(
+            row.complaint.details,
+          );
+          const send = {
+            kind: "dispatch",
+            serial: key,
+            actual: await actual(),
+            confirmed: "yes",
+          };
+          await expect(ship({ ...send, serial: key + "X" })).rejects.toThrow();
+          for (const token of [
+            admin,
+            local,
+            team.token,
+            a.token,
+            outsider.token,
+          ])
+            await expect(ship(send, token)).rejects.toThrow();
+          const planId = prepared.challans[0].plan!.id;
+          await expect(
+            db.$transaction(async (tx) => {
+              await tx.dispatch.create({
+                data: {
+                  planId,
+                  actorId: brc.id,
+                  dispatchedAt: new Date(send.actual),
+                  remarks: "Synthetic",
+                },
+              });
+              throw Error("Rollback dispatch");
+            }),
+          ).rejects.toThrow("Rollback dispatch");
+          expect(await db.dispatch.count({ where: { planId } })).toBe(0);
+          const raceShip = await Promise.allSettled([ship(send), ship(send)]);
+          if (
+            raceShip[0].status === "rejected" &&
+            raceShip[1].status === "rejected"
+          )
+            throw raceShip[0].reason;
+          expect(raceShip.filter((x) => x.status === "fulfilled")).toHaveLength(
+            1,
+          );
+          version++;
+          await expect(ship(send)).rejects.toThrow();
+          const sent = await returns(
+            brc.token,
+            { stage: "DISPATCHED", q: key },
+            true,
+          );
+          expect(sent.rows[0].complaint.status).toBe("DISPATCHED");
+          expect(sent.challans[0].plan?.dispatch?.actorId).toBe(brc.id);
+          expect(
+            (await returns(team.token, { id: requestId })).challans,
+          ).toHaveLength(0);
+          expect(
+            await db.auditEvent.count({
+              where: { complaintId: id, action: { startsWith: "shipping." } },
+            }),
+          ).toBe(3);
         }
       } finally {
         for (const t of tokens) await logout(t);
