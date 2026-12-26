@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HistoryPages } from "./registered-units";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { AdminForm } from "@/features/admin/components/form";
@@ -15,6 +16,7 @@ export function Registry({
   plants,
   models,
   events,
+  moreEvents,
   rows,
   count,
 }: Awaited<ReturnType<typeof units>>) {
@@ -77,6 +79,10 @@ export function Registry({
                 " · " +
                 r.model.name +
                 (r.model.active ? "" : " (inactive)"),
+              "Registered (UTC)": r.createdAt
+                .toISOString()
+                .slice(0, 16)
+                .replace("T", " "),
               "Registering plant": r.plant.name,
               "Initial customer": customer
                 ? customer.code + " · " + customer.name
@@ -197,7 +203,27 @@ export function Registry({
             </AdminForm>
           ))}
       </Card>
-      {r && <History events={events} />}
+      {r && (
+        <>
+          <History
+            title="Registration history"
+            events={events.map((e) => ({
+              ...e,
+              action:
+                e.action === "unit.register"
+                  ? "Unit registered"
+                  : e.action === "unit.edit"
+                    ? "Registration details edited"
+                    : e.action,
+            }))}
+          />
+          <HistoryPages
+            page={filters.page}
+            more={moreEvents}
+            path={path + "?id=" + r.id}
+          />
+        </>
+      )}
     </>
   );
 }

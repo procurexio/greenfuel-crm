@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 12C
+
+Reuse 0006. Unit UUID anchors future service relationships. Registration timestamps and immutable customer, dealer and plant IDs preserve initial links. Names resolve from current masters. Audit records preserve action, actor and time without field snapshots. Future dated ownership and complaint snapshot proposals are in [the handoff](PHASE_13_HANDOFF.md).
+
 ## 0006_units
 
 ProductUnit uses a UUID and immutable original and canonical serial strings. PostgreSQL C collation, a trim and printable-ASCII check and a unique index enforce case-sensitive identity under concurrency. Restricted references link the active model, registering plant and optional customer and dealer. Indexes cover scope with serial, references and unit audit time. Access to linked personal data is rechecked on read. Runtime SELECT, INSERT and UPDATE(invoice_ref, purchase_date, remarks, updated_at) only. No hard deletion, identity overwrite or customer reassignment. No relationship requiring future complaints to have a verified unit.

@@ -1,5 +1,6 @@
 import { it, expect, vi } from "vitest";
 import { adminFixture, browserCheck, capture } from "./fixture";
+import { readContacts } from "@/features/admin/contact-reader";
 import { database } from "@/lib/server/database";
 import { changeModel } from "@/features/products/service";
 import { changeUnit, units } from "@/features/product-units/service";
@@ -112,6 +113,29 @@ it("restricts verified units to registration plants and fences duplicate serials
         plantId: other,
       });
       expect((await units(local, { id })).dealer).toBeNull();
+      expect(
+        (await readContacts(remote, "dealers", { id: dealerId })).registrations,
+      ).toHaveLength(0);
+      expect(
+        (await readContacts(itToken, "dealers", { id: dealerId }))
+          .registrations,
+      ).toHaveLength(2);
+      await changeCustomer(itToken, {
+        id: cid,
+        action: "save",
+        kind: "COMPANY",
+        name: key,
+        plants: [plantId, other],
+      });
+      expect(
+        (await readContacts(remote, "customers", { id: cid })).registrations,
+      ).toHaveLength(0);
+      expect(
+        (await readContacts(local, "customers", { id: cid })).registrations,
+      ).toHaveLength(2);
+      expect(
+        (await units(local, { id })).events.map((e) => e.action),
+      ).toContain("unit.register");
       await expect(
         db.productUnit.update({
           where: { id },
@@ -164,8 +188,17 @@ it("restricts verified units to registration plants and fences duplicate serials
             .getByRole("button", { name: "Register unit", exact: true })
             .click();
           await page.getByText("Confirm register unit").click();
-          await page.getByText("Recent activity").waitFor();
+          await page.getByText("Registration history").waitFor();
           await capture(page, "unit");
+          await page.goto(
+            new URL("/administration/customers?id=" + cid, page.url()).href,
+          );
+          await page.getByText("Registered units", { exact: true }).waitFor();
+          await capture(page, "linked-units");
+          await page
+            .locator("a[href='/administration/units?id=" + id + "']")
+            .click();
+          await page.getByText("Registration details edited").waitFor();
         },
       );
     } finally {

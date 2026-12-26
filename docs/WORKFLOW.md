@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Registration history and handoff
+
+Check the registered units on the authorized customer or dealer record. Open a unit for its initial associations and audit sequence. Preserve any disputed association for governed review. See [Phase 13 design](PHASE_13_HANDOFF.md) before complaint work.
+
 ## Register a verified unit
 
 Check the physical serial and choose the registering plant and active model. Enter optional references, then confirm the irreversible identity choices. A duplicate requires IT review through the existing channel. Do not assign another serial to work around it. No automatic correction or transfer.

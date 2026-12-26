@@ -126,7 +126,9 @@ export function Directory({
 }
 export function History({
   events,
+  title = "Recent activity",
 }: {
+  title?: string;
   events: {
     id: string;
     action: string;
@@ -136,7 +138,7 @@ export function History({
 }) {
   return (
     <section className="rounded-xl border bg-white p-5">
-      <h2 className="mb-3 font-semibold">Recent activity</h2>
+      <h2 className="mb-3 font-semibold">{title}</h2>
       {!events.length && <p>No activity recorded.</p>}
       <ol className="divide-y">
         {events.map((e) => (

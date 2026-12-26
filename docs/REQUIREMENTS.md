@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 12C
+
+Preserve initial customer and dealer references for individuals and companies. Show authorized registered units and recorded registration activity only. No current-owner inference or warranty decision.
+
 ## Phase 12B.2
 
 Each verified physical unit has one globally unique case-sensitive serial. Use a central model and one registering plant. Allow optional linked customer and routed dealer at registration. No unverified unit registration. Do not require verified identity as a prerequisite for future complaint intake.

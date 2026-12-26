@@ -1,5 +1,9 @@
 # Development roadmap
 
+## Phase 13 review
+
+Read the [complaint design handoff](PHASE_13_HANDOFF.md) and resolve the intake, status, scope and SLA gates before starting implementation. Warranty, replacement and ownership transfers remain deferred.
+
 ## After Phase 12B.2
 
 Review ownership evidence and history boundaries before any reassignment. Serial identity correction, transfers, replacement serial lineage, cross-plant history and warranty decisions remain separate.

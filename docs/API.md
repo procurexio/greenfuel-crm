@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 12C read projections
+
+When id is present, page selects the registered units on customer and dealer detail or the registration history on unit detail. Results are bounded to ten with one lookahead. No ownership mutation endpoint.
+
 ## Unit registry
 
 Protected /administration/units accepts q (case-sensitive serial or model substring), model status, sort (serial or model), page, id or new=1. The strict saveUnit action handles register and edit. Unknown and out-of-scope IDs produce the same missing detail. No public serial service.

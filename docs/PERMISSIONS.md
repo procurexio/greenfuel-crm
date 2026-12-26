@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 12C history
+
+IT sees global registration links. Plant Admins must have current scope for both the contact and the registering plant. Sharing a customer or rerouting a dealer cannot extend unit access to a second plant. No historical service access is granted to other roles.
+
 ## Phase 12B.2
 
 units.read is global for IT and scoped to the registering plant for Plant Admins. units.manage is Plant Admin only. Creation checks active plant and model, optional active customer link and dealer route. Even IT cannot change identity or ownership here. Edits by the registering plant are limited to invoice, purchase date and remarks. Out-of-scope duplicates disclose no plant or contact details.

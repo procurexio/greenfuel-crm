@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 12C — approved boundaries
+
+Show initial customer and dealer associations and scoped read-only registration history. Keep the registering plant fixed. Defer ownership and dealer changes, cross-plant service rules, replacement lineage and all warranty decisions. The earlier O-06 normalization question is resolved for verified units only. Mismatch adjudication and verification workflows remain open.
+
 ## Phase 12B.2 — approved physical unit rules
 
 Plant Admins register verified units for an authorized plant using an active catalog model. IT reads globally. No other standalone visibility. Preserve the submitted serial, trim only outer ASCII spaces for a globally unique case-sensitive key of 1–128 printable ASCII characters. Preserve zeros, punctuation and internal spaces. Unknown or unverified intake remains separate. Optional linked customer and routed dealer are fixed at registration. Corrections and transfers require a future decision. Only invoice reference, purchase date and remarks are editable.

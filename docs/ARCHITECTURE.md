@@ -1,5 +1,9 @@
 # System architecture
 
+## Registration history
+
+The authorized contact query projects a bounded page of unit references inside its read transaction. Following a link performs a fresh unit authorization check. Timeline entries come from real audit events. Future service histories must join actual workflow sources by unit UUID and authorized complaint.
+
 ## Unit registry
 
 The product-units module owns verified serial validation and plant-scoped reads. Separate database checks enforce global uniqueness and limit edit columns. Resolve associations in the registration transaction and recheck current visibility before projecting customer or dealer details. Future observations remain separate from verified identity.

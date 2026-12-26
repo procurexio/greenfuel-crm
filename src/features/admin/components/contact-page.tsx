@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RegisteredUnits } from "@/features/product-units/registered-units";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Workspace } from "@/components/layout/workspace";
@@ -304,6 +305,14 @@ export async function ContactPage({
               </>
             )}
           </Card>
+          {r && (
+            <RegisteredUnits
+              rows={data.registrations}
+              more={data.moreUnits}
+              page={filters.page}
+              path={path + "?id=" + r.id}
+            />
+          )}
           {r && <History events={data.events} />}
         </>
       )}

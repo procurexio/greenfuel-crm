@@ -1,5 +1,9 @@
 # GreenFuel CRM
 
+## Registration history
+
+Open a customer or dealer to see authorized initial registrations. Follow a serial to see its registered plant and history. These associations do not establish current ownership. See the [Phase 13 design handoff](docs/PHASE_13_HANDOFF.md).
+
 ## Product Units
 
 Plant Admins register verified units against an active model and authorized plant. Check capitalization and leading zeros before confirming. Customer reference, dealer code and purchase information are optional. IT has global read-only access.

@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Registration history
+
+Registered units link to the authorized unit detail with model code, plant code and UTC date. Newer and Older move through history. A registration label distinguishes initial associations from verified ownership.
+
 ## Product Units
 
 Show serials with preserved internal spaces. The model status filter includes retired references. Registration explains permanent fields and requires confirmation. Detail screens keep identity fixed and separate IT oversight from plant editing.

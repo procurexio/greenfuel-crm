@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 12C
+
+Added scoped, paginated registration links to customer and dealer details, registration history on units and the Phase 13 design handoff. No operational workflows or new database structures.
+
 ## Phase 12B.2
 
 Added verified physical units, case-sensitive global uniqueness, registration scope, optional purchase information and audit history. Identity and initial associations are locked.

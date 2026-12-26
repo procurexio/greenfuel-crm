@@ -1,5 +1,11 @@
 # Project progress
 
+## Phase 12C on main from 9c38576
+
+Approved initial associations and read-only registration history delivered without schema changes. Linked units respect contact and registration scope. No transfer, current ownership verification, warranty or replacement decisions. Phase 13 design only in PHASE_13_HANDOFF.md.
+
+npm run verify passed including formatting, lint, types, Prisma generation and checks, 73 unit tests, production build and two public Edge tests. Authenticated tests were gated in that run. Operator confirmed Admin, Browser and mock Outbox passed separately. Reviewed linked-unit previews at 320 and 1280 pixels and checked Git exclusions and whitespace. Dependencies unchanged since the offline inspection. Existing Vite configuration warning remains. No fresh bootstrap rerun on retained fixtures. Next review complaint intake and unresolved gates before authorizing implementation.
+
 ## Phase 12B.2 on main from 0ddd745
 
 Implemented verified unit identity, fixed registration associations, scoped registration and purchase metadata editing. IT reads globally. Operator verified 0006 and grants separately on test and development. Local verify passed including static and Prisma checks, 73 unit tests, production build and two public Edge checks. Operator confirmed Admin, Browser and mock Outbox regression passed separately, including concurrent duplicates and privacy. Reviewed 320px and 1280px previews. Private artifacts excluded. No new dependencies. Next review ownership and warranty scope before the Phase 13 design handoff.

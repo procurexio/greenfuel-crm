@@ -95,6 +95,33 @@ export function readContacts(
               plant: { select: { name: true } },
             },
           });
+    const registrations = record
+      ? await tx.productUnit.findMany({
+          where: {
+            ...("links" in record
+              ? { customerId: record.id }
+              : { dealerId: record.id }),
+            ...(!scope.global && {
+              plantId: {
+                in:
+                  "links" in record
+                    ? record.links.map((l) => l.plantId)
+                    : [record.plantId],
+              },
+            }),
+          },
+          select: {
+            id: true,
+            serialCanonical: true,
+            createdAt: true,
+            model: { select: { code: true } },
+            plant: { select: { code: true } },
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          skip: (page - 1) * size,
+          take: size + 1,
+        })
+      : [];
     const events = record
       ? await tx.auditEvent.findMany({
           ...history,
@@ -113,6 +140,8 @@ export function readContacts(
     };
     return {
       type,
+      registrations: registrations.slice(0, size),
+      moreUnits: registrations.length > size,
       globalAccess: manage,
       manage:
         manage || !record || !("links" in record) || record._count.links === 1,

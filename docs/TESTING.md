@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Phase 12C
+
+Use the retained Admin suite to check customer sharing, dealer rerouting, global visibility, linked-unit navigation and real audit activity at mobile and desktop widths. No additional grants or migrations.
+
 ## Verified units
 
 After separate stage approvals use scripts/migrate-units.ps1. Admin tests cover concurrent duplicates, preserved case, reference validation, historical selection, hidden dealer details after routing changes, immutable columns, rollback and responsive registration. Use synthetic references only.
