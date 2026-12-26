@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Phase 12A.1 verification
+
+Run npm run verify and isolated Admin, Browser and mock Outbox suites. Delegation tests exercise direct action denials, mixed roles, scoped lifecycle, shared corrections, membership removal, duplicate protections, session invalidation and audited routing. Compare the IT and Plant Admin private previews. Preserve the retained fixture and never rerun empty-installation bootstrap on it.
+
 ## Contact administration
 
 Use scripts/migrate-contacts.ps1 only for separately approved local stages after 0003. Verify mode is read-only. Run the Admin suite with the retained fixture for scoped reads, authorized links, rerouting, duplicate handling, denied writes, rollback and responsive UI. Run Browser and mock Outbox regressions separately.

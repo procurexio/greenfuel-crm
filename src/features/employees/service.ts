@@ -1,27 +1,32 @@
 import "server-only";
 import {
-  administrator,
+  directoryActor,
   provisionEmployee,
-  deactivateEmployee,
 } from "@/features/auth/server/service";
 import {
+  disableAccount,
   transaction,
   audit,
   activePlant,
 } from "@/features/auth/server/repository";
-import { mayManage } from "@/features/auth/server/policy";
+import {
+  mayManage,
+  allowGrant,
+  operationalRoles,
+  requireAccess,
+} from "@/features/auth/server/policy";
 import { RuleError } from "@/features/admin/schemas";
 import { employeeRecords, target, revokeAll } from "./repository";
 import { command } from "./schemas";
 
 export function employees(token: string, input: unknown) {
   return transaction(async (tx) => {
-    await administrator(token, tx);
-    return employeeRecords(tx, input);
+    const { scope } = await directoryActor(token, "staff.manage", tx);
+    return employeeRecords(tx, input, scope);
   });
 }
 export async function changeEmployee(token: string, input: unknown) {
-  await administrator(token);
+  await directoryActor(token, "staff.manage");
   const data = command.parse(input);
   if (data.kind === "create") {
     if (data.password !== data.repeat)
@@ -39,12 +44,9 @@ export async function changeEmployee(token: string, input: unknown) {
     ).id;
   }
   const { id } = data;
-  if (data.kind === "deactivate") {
-    await deactivateEmployee(token, id);
-    return id;
-  }
+
   return transaction(async (tx) => {
-    const actor = await administrator(token, tx);
+    const { actor, scope } = await directoryActor(token, "staff.manage", tx);
     const user = await target(tx, id);
     const global = user.memberships.some((m) => m.role === "APPLICATION_ADMIN");
     const selfProfile =
@@ -52,9 +54,34 @@ export async function changeEmployee(token: string, input: unknown) {
       global &&
       data.kind === "edit" &&
       data.loginKey === user.loginKey;
-    if (!selfProfile && !mayManage(actor, id, global))
-      throw new RuleError("This administrator account is protected.");
     let plantId: string | undefined;
+    if (scope.global) {
+      requireAccess(selfProfile || mayManage(actor, id, global));
+    } else {
+      const grants = user.memberships;
+      requireAccess(
+        actor.id !== id &&
+          grants.every((g) => operationalRoles.includes(g.role)) &&
+          grants.some((g) => g.plantId && scope.ids.includes(g.plantId)),
+      );
+      if (data.kind === "grant")
+        requireAccess(allowGrant(scope, data.role, data.plantId));
+      else if (data.kind === "end")
+        requireAccess(
+          grants.some(
+            (g) =>
+              g.id === data.membershipId &&
+              g.plantId &&
+              scope.ids.includes(g.plantId),
+          ),
+        );
+      else {
+        requireAccess(new Set(grants.map((g) => g.plantId)).size === 1);
+        plantId = grants[0].plantId!;
+        if (data.kind === "edit")
+          requireAccess(data.loginKey === user.loginKey);
+      }
+    }
     let action = "employee." + data.kind;
     let revoke = true;
     switch (data.kind) {
@@ -70,10 +97,15 @@ export async function changeEmployee(token: string, input: unknown) {
           select: { id: true },
         });
         if (email !== user.email)
-          await audit(tx, "employee.email.changed", actor.id, id);
+          await audit(tx, "employee.email.changed", actor.id, id, plantId);
         revoke = user.loginKey !== data.loginKey;
         break;
       }
+      case "deactivate":
+        await disableAccount(tx, id);
+        revoke = false;
+        action = "employee.deactivated";
+        break;
       case "activate":
         if (user.active || !user.memberships.some((m) => m.plant?.active))
           throw new RuleError(
@@ -118,6 +150,17 @@ export async function changeEmployee(token: string, input: unknown) {
     }
     if (revoke) await revokeAll(tx, id);
     await audit(tx, action, actor.id, id, plantId);
+    if (
+      data.kind === "end" &&
+      !scope.global &&
+      !user.memberships.some(
+        (g) =>
+          g.id !== data.membershipId &&
+          g.plantId &&
+          scope.ids.includes(g.plantId),
+      )
+    )
+      return "";
     return id;
   });
 }

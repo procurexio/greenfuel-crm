@@ -3,7 +3,14 @@ import { loginSchema, employeeSchema } from "../schemas";
 import { z } from "zod";
 import { digestToken, issueSession } from "./session";
 import { hashPassword, verifyPassword } from "./password";
-import { permits, mayManage } from "./policy";
+import {
+  permits,
+  mayManage,
+  directoryScope,
+  requireAccess,
+  allowGrant,
+  type DirectoryPermission,
+} from "./policy";
 import * as repo from "./repository";
 import { reserveAttempt } from "./throttle";
 
@@ -58,13 +65,26 @@ export async function administrator(token: string, tx?: repo.Transaction) {
   return actor;
 }
 
+export async function directoryActor(
+  token: string,
+  permission: DirectoryPermission,
+  tx?: repo.Transaction,
+) {
+  const digest = digestToken(token);
+  const actor = digest ? await repo.sessionOwner(digest, tx) : null;
+  const scope = directoryScope(actor, permission);
+  requireAccess(actor && scope);
+  return { actor, scope };
+}
 // Internal commands only. Never accept the actor or their grants from a caller.
 export async function provisionEmployee(token: string, input: unknown) {
-  await administrator(token);
+  const initial = await directoryActor(token, "staff.manage");
   const { plantId, role, password, ...details } = employeeSchema.parse(input);
+  requireAccess(allowGrant(initial.scope, role, plantId));
   const passwordHash = await hashPassword(password);
   return repo.transaction(async (tx) => {
-    const actor = await administrator(token, tx);
+    const { actor, scope } = await directoryActor(token, "staff.manage", tx);
+    requireAccess(allowGrant(scope, role, plantId));
     if (!(await repo.activePlant(tx, plantId)))
       throw new Error("Plant unavailable");
     const employee = await repo.newEmployee(tx, {

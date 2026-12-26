@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 12A.1 — confirmed organizational hierarchy
+
+Aman confirmed IT governance by APPLICATION_ADMIN and operational responsibility by PLANT_ADMIN. This supersedes the exclusive employee administration defaults of Phase 11 and read-only contact rights of Phase 12A below. Earlier records remain historical. Plant Admins can change profiles and status only for staff or customers at exactly one authorized plant, even if they administer every linked plant. Shared changes are limited to local operational grants or customer links with at least one remaining. IT controls identity corrections, cross-plant matching and dealer transfers. No exceptional access path or new role is approved.
+
 ## Phase 12A customer and dealer scope
 
 Confirmed for individuals and companies. Contacts may share phone numbers or email addresses. Global Application Administrators manage shared customers and explicit plant links. Plant Admins have read-only access through their active links. Global administrators manage dealers and explicitly route each to one active plant. Only that plant's Plant Admins have scoped read access. Dealer login, QR credentials and public intake remain outside this decision.

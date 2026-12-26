@@ -8,7 +8,7 @@ export default async function Employees({
 }: {
   searchParams: Promise<Params>;
 }) {
-  const token = await adminToken();
+  const token = await adminToken("staff.manage");
   const data = await employees(token, await searchParams);
   return (
     <Workspace page="Employees">

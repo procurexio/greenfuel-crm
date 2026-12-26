@@ -9,6 +9,10 @@ const rights = {
     "reports.global",
   ],
   PLANT_ADMIN: [
+    "staff.manage",
+    "customers.manage",
+    "dealers.manage",
+    "audit.plant",
     "complaints.create",
     "complaints.assign",
     "rtp.decide",
@@ -67,11 +71,38 @@ export function hasAccountAccess(actor: Identity | null) {
     ),
   );
 }
-export function contactScope(actor: Identity | null) {
+export type DirectoryPermission =
+  "staff.manage" | "customers.manage" | "dealers.manage";
+export type DirectoryScope = { global: boolean; ids: string[] };
+export const operationalRoles: Grant["role"][] = [
+  "FIELD_ENGINEER",
+  "PLANT_TEAM",
+  "BRC",
+];
+export function directoryScope(
+  actor: Identity | null,
+  permission: DirectoryPermission,
+): DirectoryScope | null {
   if (!actor || !hasAccountAccess(actor)) return null;
   if (permits(actor, "access.manage")) return { global: true, ids: [] };
   const ids = actor.grants.flatMap((g) =>
-    g.role === "PLANT_ADMIN" && g.plantId ? [g.plantId] : [],
+    g.plantId && permits(actor, permission, { plantId: g.plantId })
+      ? [g.plantId]
+      : [],
   );
-  return ids.length ? { global: false, ids } : null;
+  return ids.length ? { global: false, ids: [...new Set(ids)] } : null;
+}
+export function requireAccess(ok: unknown): asserts ok {
+  if (!ok) throw Error("Access denied");
+}
+export function allowGrant(
+  scope: DirectoryScope,
+  role: Grant["role"],
+  plantId: string,
+) {
+  return (
+    role !== "APPLICATION_ADMIN" &&
+    (scope.global ||
+      (operationalRoles.includes(role) && scope.ids.includes(plantId)))
+  );
 }

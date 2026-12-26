@@ -13,6 +13,8 @@ import { Access, RoleFields, type Records } from "./access";
 const path = "/administration/employees";
 export function EmployeeView({
   employee: e,
+  shared,
+  globalAccess,
   plants,
   filters,
   rows,
@@ -32,11 +34,13 @@ export function EmployeeView({
               Role
               <select name="role" defaultValue={filters.role}>
                 <option value="">All roles</option>
-                {Object.entries(roles).map(([key, title]) => (
-                  <option key={key} value={key}>
-                    {title}
-                  </option>
-                ))}
+                {Object.entries(roles)
+                  .filter(([role]) => globalAccess || !role.endsWith("_ADMIN"))
+                  .map(([key, title]) => (
+                    <option key={key} value={key}>
+                      {title}
+                    </option>
+                  ))}
               </select>
             </label>
             <label>
@@ -93,75 +97,85 @@ export function EmployeeView({
             </h2>
             {e && <Status active={e.active} />}
           </div>
-          <AdminForm
-            key={e?.id ?? "create"}
-            label={e ? "Save profile" : "Create employee"}
-            action={saveEmployee}
-          >
-            <input type="hidden" name="kind" value={e ? "edit" : "create"} />
-            {e && <input type="hidden" name="id" value={e.id} />}
-            <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-              <label>
-                Display name
-                <input
-                  name="displayName"
-                  defaultValue={e?.displayName}
-                  maxLength={150}
-                  required
-                />
-              </label>
-              <label>
-                Login ID
-                <input
-                  name="loginKey"
-                  readOnly={global}
-                  autoCapitalize="none"
-                  maxLength={128}
-                  required
-                  defaultValue={e?.loginKey}
-                />
-              </label>
-              <label className="sm:col-span-2">
-                Email address
-                <input
-                  type="email"
-                  name="email"
-                  maxLength={254}
-                  defaultValue={e?.email ?? ""}
-                />
-              </label>
-            </div>
-            {!e && (
-              <>
-                <RoleFields plants={plants} />
-                <p className="text-sm text-muted-foreground">
-                  Provide an email for assignment notifications. Set a unique
-                  password of at least 15 characters and share it privately. No
-                  email will be sent.
-                </p>
-                <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-                  {["password", "repeat"].map((name, i) => (
-                    <label key={name}>
-                      {i ? "Confirm password" : "Initial password"}
-                      <input
-                        type="password"
-                        name={name}
-                        minLength={15}
-                        maxLength={256}
-                        required
-                        autoComplete="new-password"
-                      />
-                    </label>
-                  ))}
-                </div>
-              </>
-            )}
-          </AdminForm>
+          {shared && e ? (
+            <p>
+              {e.loginKey} · {e.email ?? "No email"}
+              <br />
+              Shared account. Contact IT for profile and account changes.
+            </p>
+          ) : (
+            <AdminForm
+              key={e?.id ?? "create"}
+              label={e ? "Save profile" : "Create employee"}
+              action={saveEmployee}
+            >
+              <input type="hidden" name="kind" value={e ? "edit" : "create"} />
+              {e && <input type="hidden" name="id" value={e.id} />}
+              <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+                <label>
+                  Display name
+                  <input
+                    name="displayName"
+                    defaultValue={e?.displayName}
+                    maxLength={150}
+                    required
+                  />
+                </label>
+                <label>
+                  Login ID
+                  <input
+                    name="loginKey"
+                    readOnly={global || (!globalAccess && !!e)}
+                    autoCapitalize="none"
+                    maxLength={128}
+                    required
+                    defaultValue={e?.loginKey}
+                  />
+                </label>
+                <label className="sm:col-span-2">
+                  Email address
+                  <input
+                    type="email"
+                    name="email"
+                    maxLength={254}
+                    defaultValue={e?.email ?? ""}
+                  />
+                </label>
+              </div>
+              {!e && (
+                <>
+                  <RoleFields globalAccess={globalAccess} plants={plants} />
+                  <p className="text-sm text-muted-foreground">
+                    Provide an email for assignment notifications. Set a unique
+                    password of at least 15 characters and share it privately.
+                    No email will be sent.
+                  </p>
+                  <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+                    {["password", "repeat"].map((name, i) => (
+                      <label key={name}>
+                        {i ? "Confirm password" : "Initial password"}
+                        <input
+                          type="password"
+                          name={name}
+                          minLength={15}
+                          maxLength={256}
+                          required
+                          autoComplete="new-password"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+            </AdminForm>
+          )}
         </Card>
       )}
       {e && (
         <>
           <Access
+            globalAccess={globalAccess}
+            shared={shared}
             key={e.memberships.map((m) => m.id).join()}
             employee={e}
             plants={plants}

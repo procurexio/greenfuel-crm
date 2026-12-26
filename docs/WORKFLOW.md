@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Operational ownership
+
+Plant Admins own local onboarding and service administration. Route shared corrections and out-of-scope customer matches to IT for verification and an audited edit or association. Existing complaint ownership must survive dealer rerouting. Future complaint registration, assignments, RTP decisions, SLA monitoring and policy-dependent closure belong to the Plant Admin. Engineers perform assigned visits, Plant Team handles receipt and BRC handles repair. No operational workflow launched here.
+
 Proposed transition specification; confirmed owners: Plant Admin approves RTP, BRC dispatches and maintains formal spare parts. All transitions must run through a server service with validation, role/scope checks and audit events. Do not expose unrestricted status dropdowns.
 
 ## Main lifecycle

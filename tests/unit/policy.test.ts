@@ -99,6 +99,7 @@ it("limits navigation to live employee pages", () => {
               "/account",
               "/administration/customers",
               "/administration/dealers",
+              "/administration/employees",
             ]
           : ["/", "/account"],
     );

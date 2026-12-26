@@ -1,6 +1,10 @@
 # GreenFuel CRM
 
-The Customers and Dealers directories require migration 0004 and its runtime grants. Select linked plants when a customer should be visible to Plant Admins. A dealer must have one routing plant. Only the global administrator can make changes.
+## Who manages what
+
+The Application Administrator is IT. Use Employees to onboard a Plant Admin and assign active plants. Plant Admins use Employees, Customers and Dealers for daily operations. For cross-plant matches or shared corrections, provide a reference through the existing authorized IT channel. See [current permissions](docs/PERMISSIONS.md).
+
+The Customers and Dealers directories require migration 0004 and its runtime grants. Select linked plants when a customer should be visible to Plant Admins. A dealer must have one routing plant. Plant Admins manage operational staff and contacts at their authorized plants. IT manages Plant Admin accounts, shared corrections and dealer transfers.
 
 Global administrators can maintain [Zones](http://127.0.0.1:3000/administration/zones) and [States](http://127.0.0.1:3000/administration/states) after the geographic audit migration and runtime grants. Verify codes before saving. They remain fixed.
 

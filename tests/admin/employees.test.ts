@@ -24,8 +24,10 @@ it("administers employees with real sessions, protected grants, history and resp
       role: "FIELD_ENGINEER",
       plantId,
     };
-    await expect(changeEmployee(worker, data)).rejects.toThrow("Access denied");
-    await expect(employees(worker, {})).rejects.toThrow("Access denied");
+    await expect(
+      changeEmployee(worker, { ...data, role: "PLANT_ADMIN" }),
+    ).rejects.toThrow("Access denied");
+    await expect(employees("", {})).rejects.toThrow("Access denied");
     await expect(
       changeEmployee(token, { ...data, role: "APPLICATION_ADMIN" }),
     ).rejects.toThrow();

@@ -1,5 +1,9 @@
 # Email notifications
 
+## Phase 12A.1 recipient boundary
+
+Only assignment mail to the assigned engineer is confirmed. Check current assignment, active membership, plant and email before delivery. Proposed RTP and operational escalation recipients are scoped Plant Admins. IT security or infrastructure alerts require approval. No routine IT copies or new triggers.
+
 ## Phase 11B update
 
 The employee editor now validates and saves contact addresses. Address edits produce an employee.email.changed audit marker without recording either address. An engineer without a usable email has a warning and cannot receive assignment mail. An email field does not subscribe other roles. Sending onboarding and profile-change mail remains disabled. Confirm recipient rules before enabling assignment processing. Earlier planning notes below describe Phase 10B.

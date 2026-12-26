@@ -1,8 +1,12 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 12A.1 — controlling organizational requirement
+
+IT governs the application, organizational reference data and Plant Admin access. Plant Admins manage operational staff, dealer profiles and linked customers under the current [permissions matrix](PERMISSIONS.md). This takes precedence over older exclusive global administration or read-only plant defaults. Existing global reporting and oversight requirements remain. No operational bypass, impersonation or employee registration.
+
 ## Phase 12A
 
-Customers include individuals and companies. Shared contacts are legitimate. Global administrators maintain customer records, plant links and dealers. Plant Admins read customers linked to their active plants and dealers routed there. One dealer routes to exactly one explicitly selected active plant.
+Customers include individuals and companies. Shared contacts are legitimate. Global administrators maintain customer records, plant links and dealers. Phase 12A.1 supersedes the original read-only policy. One dealer routes to exactly one explicitly selected active plant.
 
 ## Geographic master administration
 
@@ -10,7 +14,7 @@ Maintain independent states and zones with unique stable codes, editable names, 
 
 ## Phase 11 scope
 
-Application Administrator manages plant master data, individual accounts, plant memberships, contact email, status and session revocation. Keep historical references. Delegation, reset, mandatory email rules and complaint offboarding remain open.
+Application Administrator manages plant master data, individual accounts, plant memberships, contact email, status and session revocation. Keep historical references. Phase 12A.1 defines delegation. Reset, mandatory email rules and complaint offboarding remain open.
 
 ## Phase 10B clarification
 

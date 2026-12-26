@@ -116,12 +116,28 @@ export async function browserCheck(
         await identity(worker);
         await page.goto(origin + path);
         if (
-          ["/administration/customers", "/administration/dealers"].includes(
-            path,
-          )
+          [
+            "/administration/customers",
+            "/administration/dealers",
+            "/administration/employees",
+          ].includes(path)
         ) {
           await page.waitForURL(origin + path);
-          expect(await page.getByText(/^\+ Add /).count()).toBe(0);
+          await page.getByText("Plant administration · Operations").waitFor();
+          const name = path.split("/").pop();
+          await capture(page, "plant-admin-" + name);
+          await page.getByText(/^\+ Add /).click();
+          await page.getByRole("heading", { name: /Add / }).waitFor();
+          if (name === "employees")
+            expect(
+              await page
+                .locator(
+                  "option[value=PLANT_ADMIN],option[value=APPLICATION_ADMIN]",
+                )
+                .count(),
+            ).toBe(0);
+          await capture(page, "plant-admin-new-" + name);
+          await page.goto(origin + path);
         } else {
           await page.waitForURL(origin + "/");
           expect(await page.locator("nav a[href='" + path + "']").count()).toBe(

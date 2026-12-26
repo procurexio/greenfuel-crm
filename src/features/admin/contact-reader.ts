@@ -1,7 +1,6 @@
 import "server-only";
-import { transaction, sessionOwner } from "@/features/auth/server/repository";
-import { digestToken } from "@/features/auth/server/session";
-import { contactScope } from "@/features/auth/server/policy";
+import { transaction } from "@/features/auth/server/repository";
+import { directoryActor } from "@/features/auth/server/service";
 import { history } from "./history";
 import { size } from "./schemas";
 import { contactFilter } from "./contacts";
@@ -23,13 +22,15 @@ export function readContacts(
   input: unknown,
 ) {
   return transaction(async (tx) => {
-    const digest = digestToken(token);
-    const scope = contactScope(digest ? await sessionOwner(digest, tx) : null);
-    if (!scope) throw Error("Access denied");
+    const { scope } = await directoryActor(
+      token,
+      type === "customers" ? "customers.manage" : "dealers.manage",
+      tx,
+    );
     const filters = contactFilter.parse(input);
     const { id, page, q, status, sort } = filters;
     const manage = scope.global;
-    if (filters.new && !manage) throw Error("Access denied");
+
     const search = {
       contains: q.replace(/[\\%_]/g, "\\$&"),
       mode: "insensitive" as const,
@@ -64,13 +65,7 @@ export function readContacts(
       : type === "customers"
         ? await tx.customer.count({ where: customerWhere })
         : await tx.dealer.count({ where: dealerWhere });
-    const events =
-      manage && id
-        ? await tx.auditEvent.findMany({
-            ...history,
-            where: type === "customers" ? { customerId: id } : { dealerId: id },
-          })
-        : [];
+
     const record = !id
       ? null
       : type === "customers"
@@ -80,6 +75,7 @@ export function readContacts(
               ...details,
 
               kind: true,
+              _count: { select: { links: { where: { active: true } } } },
               links: {
                 where: {
                   active: true,
@@ -99,6 +95,17 @@ export function readContacts(
               plant: { select: { name: true } },
             },
           });
+    const events = record
+      ? await tx.auditEvent.findMany({
+          ...history,
+          where: {
+            ...(type === "customers"
+              ? { customerId: record.id }
+              : { dealerId: record.id }),
+            ...(!manage && { plantId: { in: scope.ids } }),
+          },
+        })
+      : [];
     const options = {
       where: { active: true },
       select: { id: true, name: true, code: true },
@@ -106,14 +113,21 @@ export function readContacts(
     };
     return {
       type,
-      manage,
+      globalAccess: manage,
+      manage:
+        manage || !record || !("links" in record) || record._count.links === 1,
       filters,
       rows,
       count,
       record,
       events,
-      plants: manage && form ? await tx.plant.findMany(options) : [],
-      states: manage && form ? await tx.state.findMany(options) : [],
+      plants: form
+        ? await tx.plant.findMany({
+            ...options,
+            where: { active: true, ...(!manage && { id: { in: scope.ids } }) },
+          })
+        : [],
+      states: form ? await tx.state.findMany(options) : [],
     };
   });
 }

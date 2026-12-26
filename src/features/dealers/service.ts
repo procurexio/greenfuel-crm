@@ -1,13 +1,28 @@
 import "server-only";
-import { administrator } from "@/features/auth/server/service";
+import { requireAccess } from "@/features/auth/server/policy";
+import { directoryActor } from "@/features/auth/server/service";
 import { transaction } from "@/features/auth/server/repository";
 import { RuleError } from "../admin/schemas";
 import { checkReferences } from "../admin/contact-checks";
 import { dealerCommand } from "./schemas";
 export function changeDealer(token: string, input: unknown) {
   return transaction(async (tx) => {
-    const actor = await administrator(token, tx);
+    const { actor, scope } = await directoryActor(token, "dealers.manage", tx);
     const command = dealerCommand.parse(input);
+    if (!scope.global) {
+      if (command.action === "save")
+        requireAccess(scope.ids.includes(command.plantId));
+      if (command.id) {
+        const route = await tx.dealer.findFirst({
+          where: { id: command.id, plantId: { in: scope.ids } },
+          select: { plantId: true },
+        });
+        requireAccess(
+          route &&
+            (command.action !== "save" || command.plantId === route.plantId),
+        );
+      }
+    }
     const select = { id: true, plantId: true } as const;
     let record;
     let event: string = command.action;

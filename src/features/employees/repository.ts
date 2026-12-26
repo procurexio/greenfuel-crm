@@ -1,6 +1,10 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Transaction } from "@/features/auth/server/repository";
+import {
+  operationalRoles,
+  type DirectoryScope,
+} from "@/features/auth/server/policy";
 import { size } from "@/features/admin/schemas";
 import { history } from "@/features/admin/history";
 import { employeeFilters } from "./schemas";
@@ -17,37 +21,68 @@ const membership = {
   plantId: true,
   plant: { select: { code: true, name: true, active: true } },
 } as const;
-export async function employeeRecords(tx: Transaction, input: unknown) {
+export async function employeeRecords(
+  tx: Transaction,
+  input: unknown,
+  scope: DirectoryScope,
+) {
   const filters = employeeFilters.parse(input);
   const { id, page, status, q, role, sort } = filters;
+  const visible = {
+    endedAt: null,
+    ...(!scope.global && {
+      plantId: { in: scope.ids },
+      role: { in: operationalRoles },
+    }),
+  };
+  const allowed: Prisma.AppUserWhereInput = scope.global
+    ? {}
+    : {
+        memberships: {
+          some: visible,
+          none: { endedAt: null, role: { notIn: operationalRoles } },
+        },
+      };
   const where: Prisma.AppUserWhereInput = {
     active: status === "all" ? undefined : status === "active",
-    memberships: role ? { some: { role, endedAt: null } } : undefined,
+    AND: [
+      allowed,
+      ...(role
+        ? [{ memberships: { some: { AND: [visible, { role }] } } }]
+        : []),
+    ],
     OR: ["loginKey", "displayName", "email"].map((k) => ({
       [k]: { contains: q, mode: "insensitive" },
     })),
   };
   const detail = Boolean(id || filters.new);
   const employee = id
-    ? await tx.appUser.findUnique({
-        where: { id },
+    ? await tx.appUser.findFirst({
+        where: { ...allowed, id },
         select: {
           ...profile,
+          _count: { select: { memberships: { where: { endedAt: null } } } },
           memberships: {
-            where: { endedAt: null },
+            where: visible,
             select: membership,
             orderBy: { grantedAt: "asc" },
           },
           affected: {
             ...history,
-            where: { action: { startsWith: "employee." } },
+            where: {
+              action: { startsWith: "employee." },
+              ...(!scope.global && { plantId: { in: scope.ids } }),
+            },
           },
         },
       })
     : null;
   const plants = detail
     ? await tx.plant.findMany({
-        where: { active: true },
+        where: {
+          active: true,
+          ...(!scope.global && { id: { in: scope.ids } }),
+        },
         select: { id: true, code: true, name: true },
         orderBy: { code: "asc" },
       })
@@ -58,7 +93,7 @@ export async function employeeRecords(tx: Transaction, input: unknown) {
         where,
         select: {
           ...profile,
-          memberships: { select: { role: true }, where: { endedAt: null } },
+          memberships: { select: { role: true }, where: visible },
         },
         orderBy: [
           sort === "recent"
@@ -72,6 +107,12 @@ export async function employeeRecords(tx: Transaction, input: unknown) {
         take: size,
       });
   return {
+    globalAccess: scope.global,
+    shared:
+      !!employee &&
+      !scope.global &&
+      (employee._count.memberships !== employee.memberships.length ||
+        new Set(employee.memberships.map((m) => m.plantId)).size !== 1),
     filters,
     employee,
     plants,

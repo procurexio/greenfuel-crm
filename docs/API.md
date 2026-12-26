@@ -1,8 +1,12 @@
 # API design — proposed contracts
 
+## Phase 12A.1 delegated actions
+
+saveEmployee, saveCustomer and saveDealer check live actor permissions. Employee IDs, plant IDs, role values and form parameters are untrusted. The customer links action updates only authorized associations while preserving others. After loss of visibility the action returns to the directory. Plant and geography actions remain global. No public API added.
+
 ## Contact directories
 
-Protected /administration/customers and /administration/dealers use q for name or code, status, sort (name or code), page, id and new=1. Scope applies before counting, listing and looking up details. Unknown and inaccessible records share the same missing-record response. Only authenticated global administrators can call saveCustomer or saveDealer successfully. No public endpoints or exports.
+Protected /administration/customers and /administration/dealers use q for name or code, status, sort (name or code), page, id and new=1. Scope applies before counting, listing and looking up details. Unknown and inaccessible records share the same missing-record response. Phase 12A.1 delegates bounded writes through saveCustomer and saveDealer. No public endpoints or exports.
 
 ## Geographic administration
 

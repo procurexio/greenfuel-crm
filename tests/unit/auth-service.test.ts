@@ -66,16 +66,22 @@ it("denies an account disabled between password verification and session creatio
   );
   expect(repo.audit).toHaveBeenCalledWith({}, "session.denied", undefined, id);
 });
-it("refuses account creation by a Plant Admin", async () => {
+it("refuses privilege escalation by a Plant Admin", async () => {
   vi.mocked(repo.sessionOwner).mockResolvedValueOnce({
     id,
     displayName: "Test",
     active: true,
     grants: [{ role: "PLANT_ADMIN", plantId: "one" }],
   });
-  await expect(provisionEmployee(session.token, {})).rejects.toThrow(
-    "Access denied",
-  );
+  await expect(
+    provisionEmployee(session.token, {
+      role: "PLANT_ADMIN",
+      plantId: crypto.randomUUID(),
+      loginKey: "test.admin",
+      displayName: "Synthetic",
+      password: crypto.randomUUID(),
+    }),
+  ).rejects.toThrow("Access denied");
   expect(repo.newEmployee).not.toHaveBeenCalled();
 });
 it("refuses deactivation of the administrator from the service", async () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 12A.1
+
+Delegated operational staff, linked customer and routed dealer administration to Plant Admins. Restricted shared profile changes, role grants, scoped activity and routing. Preserved global plant and geographic governance and the existing database schema.
+
 ## Phase 12A
 
 Added customer and dealer directories, read-only plant visibility, explicit routing, shared contact warnings, status checks, transactional audit history and restricted migration tooling. Active customer links and dealer routes protect plant deactivation. Active profiles protect state deactivation.

@@ -1,5 +1,11 @@
 # Project progress
 
+## Phase 12A.1 on main from a6a71c5
+
+Implemented delegated staff, customer and dealer administration with one-plant profile controls, scoped audit views and IT-only cross-plant dealer routing. No database, grant, role identifier or production changes. Reviewed IT and Plant Admin previews at 320 and 1280 pixels.
+
+npm run verify passed with 61 unit tests, lint, formatting, strict types, Prisma validation, generation and format, production build and two public browser cases. Offline npm dependency inspection and Git whitespace checks passed. An initial 28P01 stopped at fixture login. The operator confirmed Admin, Browser and mock Outbox passed on rerun, including all six administration scenarios. Authenticated cases used the separate Browser run. The existing empty-installation suite was excluded to preserve retained fixtures. No live mail. Next review product policy before authorizing 12B.
+
 ## Phase 12A on main from 036410a
 
 Confirmed global management and scoped read-only access. Operator separately approved and verified migration 0004 and restricted grants on test and development. The Admin, Browser and mock Outbox runs passed on retained synthetic fixtures. Reviewed desktop and mobile contacts at 1280 and 320 pixels. npm run verify passed including 59 unit tests, Prisma checks, lint, formatting, types, production build and two public browser tests. Authenticated cases ran separately. Git exclusions and whitespace checked. No new dependencies or production changes. Next confirm serial identity, product permissions and ownership scope.

@@ -1,8 +1,23 @@
 # Role-based access control (RBAC)
 
+## Phase 12A.1 — current authority
+
+This matrix supersedes conflicting historical defaults below. An active account and current grants are required. Each plant is authorized independently. Roles held at other plants confer no additional administrative scope.
+
+| Resource | Application Administrator (IT) | Plant Admin |
+|---|---|---|
+| Plants, states, zones | Global governance | Active form choices only, plants restricted to authorized IDs |
+| Plant Admins | Create, maintain, assign or end grants, govern sessions and lifecycle | No administrator access, including mixed-role accounts |
+| Operational staff | Oversight and governed account administration | Onboard FIELD_ENGINEER, PLANT_TEAM and BRC. Manage local grants only. Edit display name/email, change status or revoke sessions only for single-plant staff. No login ID changes. |
+| Customers | Central identity, matching and corrections | Create with authorized links, edit or change status for a single linked plant. Shared profiles are read-only with separate local link management. |
+| Dealers | Global oversight, audited transfers | Create, edit contacts and status for the designated plant. No transfers. |
+| Audit | Global oversight | Recent activity for a visible subject and authorized plant only |
+
+Keep one active plant role when ending staff access. Grant changes revoke sessions. Shared customer link changes retain outside links and cannot clear all links. Refer external matches to IT without browsing other plants. Non-admin employees have no directory rights. No new permissions for external dealers. IT visibility never grants workflow execution. No emergency override exists. Any future exception requires explicit authorization, a reason and an audit.
+
 ## Customer and dealer scope
 
-Global administration governs contact writes, plant association and status changes. PLANT_ADMIN visibility is the union of active plant memberships matched against active customer links or the dealer routing plant. Scoped views exclude unrelated links and audit events. Other roles have no contact directory access. A dealer code grants no access.
+Both administrators have the specific rights listed above. PLANT_ADMIN visibility is the union of active plant memberships matched against active customer links or the dealer routing plant. Scoped views exclude unrelated links and audit events. Other roles have no contact directory access. A dealer code grants no access.
 
 ## Geographic directories
 
@@ -10,15 +25,15 @@ Only a current global APPLICATION_ADMIN with access.manage can list, open, creat
 
 ## Employee administration
 
-Conservative default restricts list, search, detail, profile and role changes to Application Administrator. Never trust posted actor or scope. Ordinary onboarding and grants accept only the four plant roles with an active plant. Self or global access changes are refused. Login edits, grant changes and disablement revoke existing sessions. A separate action signs an employee out on all devices. Global self-service is limited to contact and display name.
+Directory queries and changes follow the Phase 12A.1 scope above. Never trust posted actor or scope. Ordinary onboarding and grants accept only the four plant roles with an active plant. Self or global access changes are refused. Login edits, grant changes and disablement revoke existing sessions. A separate action signs an employee out on all devices. Global self-service is limited to contact and display name.
 
 ## Phase 11A
 
-Only access.manage can administer plants. Plant Admin has no delegated master rights. A direct request from an unauthorized employee returns to Home. Service calls independently deny unauthorized actors. New or edited plants never change employee roles.
+Only access.manage can administer plants. Plant Admins receive active reference options in operational forms. A direct request from an unauthorized employee returns to Home. Service calls independently deny unauthorized actors. New or edited plants never change employee roles.
 
 ## Phase 10B notification access
 
-Only trusted server workflows may enqueue. No direct client delivery or address update endpoint exists. Provisioning requires access.manage. At enqueue and delivery require the active Field Engineer grant for the active assignment plant and a usable matching email. Final assignment ownership must be checked by the future assignment module before enabling real processing. The other four roles have email storage but no implicit subscription.
+Only trusted server workflows may enqueue. No direct client delivery or address update endpoint exists. Provisioning requires global management or an authorized operational grant. At enqueue and delivery require the active Field Engineer grant for the active assignment plant and a usable matching email. Final assignment ownership must be checked by the future assignment module before enabling real processing. The other four roles have email storage but no implicit subscription.
 
 ## Phase 10A navigation
 
@@ -35,12 +50,12 @@ The server policy in src/features/auth/server/policy.ts is the executable allowl
 | Grant | Current policy keys |
 |---|---|
 | APPLICATION_ADMIN, no plant | access.manage, settings.manage, audit.read, reports.global |
-| PLANT_ADMIN, matching plant | complaints.create, complaints.assign, rtp.decide, reports.plant |
+| PLANT_ADMIN, matching plant | staff.manage, customers.manage, dealers.manage, audit.plant, complaints.create, complaints.assign, rtp.decide, reports.plant |
 | FIELD_ENGINEER, matching plant and current assigned engineer ID | visits.record, rtp.request |
 | PLANT_TEAM, matching plant | pickup.record, receipt.record, handover.record |
 | BRC, matching plant | repair.record, spares.record, qc.record, dispatch.record |
 
-Operational keys are policy tests only. Future commands must resolve plant, current assignment and workflow eligibility from the database before a write. Current internal provisioning requires a live Application Administrator session, a new unique employee, one active plant and one non-global role. Administrators cannot deactivate themselves or a global account through these commands. Global succession requires a separate controlled procedure. Plant Admin delegation, zone filtering, shared master changes, historic cross-plant access and closure permissions remain unresolved and unavailable.
+Future complaint, repair and dispatch keys are policy tests only. Future commands must resolve plant, current assignment and workflow eligibility from the database before a write. Provisioning requires a live authorized session, a new unique employee, one active plant and a permitted plant role. Administrators cannot deactivate themselves or a global account through these commands. Global succession requires a separate controlled procedure. Zone filtering, historic cross-plant service access and closure permissions remain unresolved and unavailable.
 
 Design baseline. Confirmed operational owners are fixed; proposed permissions implement least privilege. Authorization evaluates permission AND resource scope AND valid workflow transition. Deny by default; enforce in server services and endpoints, not only the UI.
 

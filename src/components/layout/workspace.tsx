@@ -26,6 +26,8 @@ export async function Workspace({
   const user = await viewer();
   const items = navigation(user ?? null);
   if (!user || !items.some((i) => i.title === page)) redirect("/login");
+  const oversight = user.grants.some((g) => g.role === "APPLICATION_ADMIN");
+  const plantAdmin = user.grants.some((g) => g.role === "PLANT_ADMIN");
   return (
     <div className="min-h-dvh md:flex [overflow-wrap:anywhere]">
       <Navigation key={page} current={page} items={items} />
@@ -48,6 +50,24 @@ export async function Workspace({
           </div>
         </header>
         <main className="admin mx-auto grid max-w-5xl gap-6 p-4 sm:p-8 lg:p-12">
+          {["Employees", "Customers", "Dealers"].includes(page) && (
+            <div className="border-l-4 border-primary pl-4">
+              <p className="text-sm font-semibold text-primary">
+                {oversight
+                  ? "IT administration · Global oversight"
+                  : "Plant administration · Operations"}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {page === "Employees"
+                  ? oversight
+                    ? "Manage Plant Administrators and review employee access."
+                    : "Manage Field Engineer, Plant Team and BRC access for your plants."
+                  : oversight
+                    ? "Review records across plants and resolve shared data changes."
+                    : "Only records associated with your authorized plants are shown."}
+              </p>
+            </div>
+          )}
           {retry && (
             <p
               role="alert"
@@ -62,7 +82,11 @@ export async function Workspace({
                 <section className="relative overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:p-10">
                   <div className="relative z-10 sm:w-3/5">
                     <p className="text-sm font-semibold text-[#bef08d]">
-                      Customer Service Management
+                      {oversight
+                        ? "Global overview"
+                        : plantAdmin
+                          ? "Plant overview"
+                          : "Customer Service Management"}
                     </p>
                     <h2 className="mt-3 text-3xl font-semibold tracking-tight lg:text-4xl">
                       Welcome, {user.displayName}

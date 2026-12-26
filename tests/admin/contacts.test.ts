@@ -64,7 +64,7 @@ it("limits shared contacts and dealer routing to authorized plants", async () =>
     await changeDealer(token, { ...dealer, id: did, plantId: plant });
     const scoped = await readContacts(worker, "customers", { id: cid });
     expect(scoped.record).toMatchObject({ links: [{ plantId: plant }] });
-    expect(scoped.events).toEqual([]);
+    expect(scoped.events.map((e) => e.action)).toEqual(["customer.link"]);
     expect(
       (await readContacts(worker, "dealers", { id: did })).record?.id,
     ).toBe(did);

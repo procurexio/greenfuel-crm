@@ -5,7 +5,7 @@ import { Workspace } from "@/components/layout/workspace";
 import { Card } from "@/components/ui/card";
 import { cookieName } from "@/features/auth/server/config";
 import { viewer } from "@/features/auth/server/viewer";
-import { contactScope } from "@/features/auth/server/policy";
+import { directoryScope } from "@/features/auth/server/policy";
 import { saveCustomer, saveDealer } from "@/app/administration/contact-actions";
 import type { Params } from "../schemas";
 import { readContacts, type DirectoryType } from "../contact-reader";
@@ -20,8 +20,11 @@ export async function ContactPage({
 }) {
   const actor = await viewer();
   if (!actor) redirect("/login");
-  const scope = contactScope(actor);
-  if (!scope || (!scope.global && params.new)) redirect("/");
+  const scope = directoryScope(
+    actor,
+    type === "customers" ? "customers.manage" : "dealers.manage",
+  );
+  if (!scope) redirect("/");
   const data = await readContacts(
     (await cookies()).get(cookieName)!.value,
     type,
@@ -38,7 +41,7 @@ export async function ContactPage({
     <Workspace page={customer ? "Customers" : "Dealers"}>
       {!r && !filters.new ? (
         <Directory
-          canCreate={manage}
+          canCreate
           title={title}
           path={path}
           filters={filters}
@@ -84,27 +87,52 @@ export async function ContactPage({
             </div>
             {r && <p className="text-sm text-muted-foreground">{r.code}</p>}
             {!manage && r ? (
-              <dl className="grid gap-4 sm:grid-cols-2">
-                {Object.entries({
-                  ...("kind" in r
-                    ? {
-                        Type: r.kind,
-                        Plants: r.links.map((l) => l.plant.name).join(", "),
-                      }
-                    : { Contact: r.contact, Plant: r.plant.name }),
-                  Phone: r.phone,
-                  Email: r.email,
-                  Address: r.address,
-                  City: r.city,
-                  State: r.state?.name,
-                  "Postal code": r.postalCode,
-                }).map(([key, value]) => (
-                  <div key={key}>
-                    <dt className="text-sm text-muted-foreground">{key}</dt>
-                    <dd>{value || "—"}</dd>
-                  </div>
-                ))}
-              </dl>
+              <>
+                <p>
+                  Shared customer. Contact IT for identity corrections or a
+                  match outside your plants.
+                </p>
+                <AdminForm
+                  action={saveCustomer}
+                  label="Update plant links"
+                  confirm="Change access for the selected plants?"
+                >
+                  <input type="hidden" name="action" value="links" />
+                  <input type="hidden" name="id" value={r.id} />
+                  {plants.map((p) => (
+                    <label key={p.id} className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        name="plants"
+                        value={p.id}
+                        defaultChecked={linked.includes(p.id)}
+                      />
+                      {p.code} · {p.name}
+                    </label>
+                  ))}
+                </AdminForm>
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  {Object.entries({
+                    ...("kind" in r
+                      ? {
+                          Type: r.kind,
+                          Plants: r.links.map((l) => l.plant.name).join(", "),
+                        }
+                      : { Contact: r.contact, Plant: r.plant.name }),
+                    Phone: r.phone,
+                    Email: r.email,
+                    Address: r.address,
+                    City: r.city,
+                    State: r.state?.name,
+                    "Postal code": r.postalCode,
+                  }).map(([key, value]) => (
+                    <div key={key}>
+                      <dt className="text-sm text-muted-foreground">{key}</dt>
+                      <dd>{value || "—"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
             ) : (
               <>
                 <AdminForm
@@ -166,11 +194,18 @@ export async function ContactPage({
                             defaultValue={r && "plantId" in r ? r.plantId : ""}
                           >
                             <option value="">Choose plant</option>
-                            {plants.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.code} · {p.name}
-                              </option>
-                            ))}
+                            {plants
+                              .filter(
+                                (p) =>
+                                  data.globalAccess ||
+                                  !r ||
+                                  ("plantId" in r && r.plantId === p.id),
+                              )
+                              .map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.code} · {p.name}
+                                </option>
+                              ))}
                           </select>
                         </label>
                       </>
@@ -222,6 +257,12 @@ export async function ContactPage({
                     <>
                       <fieldset className="grid max-h-56 gap-2 overflow-auto rounded-lg border p-3">
                         <legend>Linked plants</legend>
+                        {!data.globalAccess && (
+                          <p>
+                            Keep the current plant selected. Ask IT to match an
+                            existing customer outside your plants.
+                          </p>
+                        )}
                         {plants.map((p) => (
                           <label key={p.id} className="flex items-center gap-2">
                             <input
@@ -263,7 +304,7 @@ export async function ContactPage({
               </>
             )}
           </Card>
-          {manage && r && <History events={data.events} />}
+          {r && <History events={data.events} />}
         </>
       )}
     </Workspace>

@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Phase 12A.1 administration
+
+Global and plant overviews identify responsibility. Employees, Customers and Dealers show the active administration context. Shared profiles explain when IT must intervene. Navigation includes only implemented routes. Preserve delayed sidebar feedback.
+
 ## Contacts
 
 Contact lists show name, reference and status. Detail pages present read-only information for scoped users and editable fields for global administrators. A shared phone or email requires explicit acknowledgement when a match is detected.

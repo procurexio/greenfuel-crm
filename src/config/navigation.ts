@@ -3,7 +3,7 @@ import type { Identity, Grant } from "@/features/auth/identity";
 import {
   hasAccountAccess,
   permits,
-  contactScope,
+  directoryScope,
 } from "@/features/auth/server/policy";
 export const roles: Record<Grant["role"], string> = {
   APPLICATION_ADMIN: "Application Administrator",
@@ -18,7 +18,7 @@ const pages = [
 ] as const;
 export function navigation(user: Identity | null) {
   if (!hasAccountAccess(user)) return [];
-  const visible = contactScope(user)
+  const visible = directoryScope(user, "customers.manage")
     ? [
         ...pages,
         { title: "Customers", href: "/administration/customers" },
@@ -33,5 +33,7 @@ export function navigation(user: Identity | null) {
         { title: "Plants", href: "/administration/plants" },
         { title: "Employees", href: "/administration/employees" },
       ]
-    : visible;
+    : directoryScope(user, "staff.manage")
+      ? [...visible, { title: "Employees", href: "/administration/employees" }]
+      : visible;
 }

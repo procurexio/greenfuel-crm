@@ -5,7 +5,13 @@ import { saveEmployee } from "@/app/administration/employees/actions";
 import type { employees } from "./service";
 export type Records = Awaited<ReturnType<typeof employees>>;
 type Employee = NonNullable<Records["employee"]>;
-export function RoleFields({ plants }: { plants: Records["plants"] }) {
+export function RoleFields({
+  plants,
+  globalAccess,
+}: {
+  globalAccess: boolean;
+  plants: Records["plants"];
+}) {
   return (
     <div className="grid min-w-0 gap-4 sm:grid-cols-2">
       <label>
@@ -15,7 +21,11 @@ export function RoleFields({ plants }: { plants: Records["plants"] }) {
             Select role
           </option>
           {Object.entries(roles)
-            .filter(([key]) => key !== "APPLICATION_ADMIN")
+            .filter(
+              ([key]) =>
+                key !== "APPLICATION_ADMIN" &&
+                (globalAccess || key !== "PLANT_ADMIN"),
+            )
             .map(([key, title]) => (
               <option key={key} value={key}>
                 {title}
@@ -64,9 +74,13 @@ function Control({
 }
 export function Access({
   employee: e,
+  globalAccess,
+  shared,
   plants,
 }: {
   employee: Employee;
+  shared: boolean;
+  globalAccess: boolean;
   plants: Records["plants"];
 }) {
   const global = e.memberships.some((m) => m.role === "APPLICATION_ADMIN");
@@ -91,7 +105,7 @@ export function Access({
                 {m.plant ? m.plant.code + " · " + m.plant.name : "Global"}
               </p>
             </div>
-            {!global && e.memberships.length > 1 && (
+            {!global && e._count.memberships > 1 && (
               <Control
                 id={e.id}
                 membershipId={m.id}
@@ -116,11 +130,11 @@ export function Access({
           >
             <input type="hidden" name="kind" value="grant" />
             <input type="hidden" name="id" value={e.id} />
-            <RoleFields plants={plants} />
+            <RoleFields globalAccess={globalAccess} plants={plants} />
           </AdminForm>
         )}
       </Card>
-      {!global && (
+      {!global && !shared && (
         <Card className="px-5">
           <h2 className="text-lg font-semibold">Account access</h2>
           <div className="flex flex-wrap gap-4">
