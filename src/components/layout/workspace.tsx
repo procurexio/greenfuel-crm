@@ -20,7 +20,7 @@ export async function Workspace({
   if (!user || !items.some((i) => i.title === page)) redirect("/login");
   return (
     <div className="min-h-dvh md:flex [overflow-wrap:anywhere]">
-      <Navigation current={page} items={items} />
+      <Navigation key={page} current={page} items={items} />
       <div className="min-w-0 flex-1">
         <header className="flex h-18 items-center justify-between gap-3 border-b bg-white px-4 sm:px-8">
           <h1 className="text-xl font-semibold">{page}</h1>

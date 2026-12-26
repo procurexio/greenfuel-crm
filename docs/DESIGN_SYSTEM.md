@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Sidebar transitions
+
+Keep the current workspace visible until the destination is ready. Announce pending navigation inside the clicked link, delaying the visual indicator by 200ms to avoid flashing on quick transitions. Respect reduced motion. Mobile navigation closes when the new page opens.
+
 ## Employee screens
 
 Directory status, role and sorting filters wrap on small screens. Profile, current memberships, access controls and the latest 25 administrative events use separate sections. Email warnings appear for engineers without an address. Never display a verifier or session identifier.

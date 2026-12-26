@@ -63,8 +63,32 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
         await page.keyboard.press("Escape");
         await expect(menu).toBeFocused();
         await menu.click();
-        await page.getByRole("navigation").getByText("Account").click();
+      }
+      if (w !== 768) {
+        const response = Promise.withResolvers<void>();
+        await page.route(
+          /\/account(\?|$)/,
+          async (route) => {
+            await response.promise;
+            await route.continue();
+          },
+          { times: 1 },
+        );
+        try {
+          await page.getByRole("navigation").getByText("Account").click();
+          await expect(
+            page.getByRole("navigation").getByRole("status"),
+          ).toBeVisible();
+          await expect(page.getByText("Your access")).toBeVisible();
+          await expect(page.getByText(/Loading GreenFuel CRM/i)).toHaveCount(0);
+        } finally {
+          response.resolve();
+        }
         await expect(page).toHaveURL(/\/account$/);
+        await expect(
+          page.getByRole("heading", { name: "Account" }),
+        ).toBeVisible();
+        if (w === 320) await expect(page.getByRole("navigation")).toBeHidden();
         await page.goto("/");
       } else await expect(page.getByRole("navigation")).toBeVisible();
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Sidebar loading fix
+
+Removed the app-wide loading text that replaced the workspace on each sidebar click. Added delayed link feedback and desktop and mobile regression coverage.
+
 ## Phase 11B
 
 Added the employee directory, onboarding, profile and email editing, audited multi-plant role administration, account status and session revocation with restricted local grants.

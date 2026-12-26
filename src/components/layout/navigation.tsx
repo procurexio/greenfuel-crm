@@ -1,6 +1,20 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useState } from "react";
+
+function NavigationHint() {
+  const { pending } = useLinkStatus();
+  if (!pending) return null;
+  return (
+    <span
+      role="status"
+      className="ml-auto size-4 rounded-full border-2 border-current border-r-transparent transition-opacity delay-200 duration-150 motion-safe:animate-spin starting:opacity-0"
+    >
+      <span className="sr-only">Opening page</span>
+    </span>
+  );
+}
+
 export function Navigation({
   items,
   current,
@@ -48,7 +62,9 @@ export function Navigation({
           <Link
             key={href}
             href={href}
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              if (title === current) setOpen(false);
+            }}
             aria-current={title === current ? "page" : undefined}
             className="flex items-center gap-3 rounded-lg px-4 py-3 font-medium hover:bg-white/10 aria-[current=page]:bg-[#d9f5bc] aria-[current=page]:text-brand"
           >
@@ -76,6 +92,7 @@ export function Navigation({
               )}
             </svg>
             {title}
+            <NavigationHint />
           </Link>
         ))}
       </nav>

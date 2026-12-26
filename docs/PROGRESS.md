@@ -1,5 +1,9 @@
 # Project progress
 
+## Sidebar navigation on main from 5bb45b0
+
+Removed the root loading fallback and kept feedback inside the pending link. Lint, formatting, types, Prisma checks and 55 unit tests passed for the sidebar work. The built app passed two public Edge cases. The operator confirmed the full Browser suite passed, including delayed Account navigation on desktop and mobile.
+
 ## Phase 11B on main from f553a0b
 
 Phase 11A push verified. Added employee administration, multiple scoped grants, controlled session revocation, contact management, audit history, operator grants and tests. Existing models suffice. The operator applied test grants, ran both retained PostgreSQL and Edge administration scenarios successfully and then separately approved and verified development grants. Reviewed employee directory, onboarding and detail at desktop and 320px. An additional login-ID check under the existing account lock prevents a renamed login finishing with stale credentials.
