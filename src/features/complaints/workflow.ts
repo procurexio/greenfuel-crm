@@ -1,3 +1,4 @@
+import { transitions, type Action } from "../repairs/schemas";
 import "server-only";
 import type { Transaction } from "../auth/server/repository";
 import { RuleError } from "../admin/schemas";
@@ -88,4 +89,15 @@ export function transitionReturn(
     handover: "HANDED_OVER",
   }[kind];
   return transition(tx, row, actorId, status);
+}
+export function transitionRepair(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  kind: Action,
+  started: boolean,
+) {
+  const next = transitions(row.status, started)[kind];
+  if (!next) throw new RuleError("Refresh to review the latest repair stage.");
+  return transition(tx, row, actorId, next);
 }

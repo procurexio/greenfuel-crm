@@ -1,5 +1,11 @@
 # Complaint workflow
 
+## Phase 18
+
+BRC starts diagnosis after verified gate receipt, GRN and handover. Record findings, start a repair cycle, then log work and actual consumption. Waiting requests record estimates and delay reasons. Resume before continuing. Waiting leaves complaint age running.
+
+Completion confirms whether this cycle has part entries and moves to QC pending. Failure needs a reason and a new repair cycle. Starting work after a pass also requires fresh completion and QC. Readiness is a separate signed action after the latest pass. Administrative review blocks progression pending policy. Neither path dispatches or closes the complaint.
+
 ## Phase 17
 
 An approved RTP starts one return. Schedule pickup or customer drop-off. Rescheduling preserves the mode and previous attempts. Pickup needs a date and a successful collection before gate entry. A failed attempt leaves pickup pending. Drop-off may omit the expected date. The confirmed gate entry records actual arrival for either mode.

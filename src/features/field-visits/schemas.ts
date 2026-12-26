@@ -1,3 +1,4 @@
+import { repairStages } from "../repairs/schemas";
 import { stages } from "../plant-receipts/schemas";
 import { z } from "zod";
 import { serial } from "../product-units/schemas";
@@ -18,6 +19,7 @@ export const assignedStates = [
   "PICKED_UP",
   "RECEIVED",
   "HANDED_OVER",
+  ...Object.keys(repairStages),
 ] as const;
 export const labels: Record<string, string> = {
   RTP_PENDING: "RTP Approval Pending",

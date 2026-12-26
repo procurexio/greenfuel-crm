@@ -58,29 +58,31 @@ model State {
 }
 
 model AppUser {
-  recordedReturns ReturnEvent[]          @relation("Recorder")
-  receivedReturns ReturnEvent[]          @relation("Recipient")
-  submittedRtp    RtpRequest[]           @relation("Requester")
-  decidedRtp      RtpRequest[]           @relation("Reviewer")
-  assignedJobs    Assignment[]           @relation("Engineer")
-  assignedByMe    Assignment[]           @relation("Dispatcher")
-  transitions     ComplaintStatusEvent[]
-  complaints      Complaint[]
-  email           String?                @db.VarChar(254)
-  deliveries      EmailDelivery[]
-  id              String                 @id @default(uuid()) @db.Uuid
-  loginKey        String                 @unique @map("login_key")
-  displayName     String                 @map("display_name")
-  active          Boolean                @default(false)
-  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  passwordHash    String                 @map("password_hash")
-  sessions        AuthSession[]
-  memberships     Membership[]           @relation("member")
-  granted         Membership[]           @relation("grantor")
-  ended           Membership[]           @relation("ender")
-  settings        Setting[]
-  events          AuditEvent[]           @relation("actor")
-  affected        AuditEvent[]           @relation("subject")
+  repairEntries    RepairEvent[]          @relation("RepairRecorder")
+  performedRepairs RepairEvent[]          @relation("Performer")
+  recordedReturns  ReturnEvent[]          @relation("Recorder")
+  receivedReturns  ReturnEvent[]          @relation("Recipient")
+  submittedRtp     RtpRequest[]           @relation("Requester")
+  decidedRtp       RtpRequest[]           @relation("Reviewer")
+  assignedJobs     Assignment[]           @relation("Engineer")
+  assignedByMe     Assignment[]           @relation("Dispatcher")
+  transitions      ComplaintStatusEvent[]
+  complaints       Complaint[]
+  email            String?                @db.VarChar(254)
+  deliveries       EmailDelivery[]
+  id               String                 @id @default(uuid()) @db.Uuid
+  loginKey         String                 @unique @map("login_key")
+  displayName      String                 @map("display_name")
+  active           Boolean                @default(false)
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  passwordHash     String                 @map("password_hash")
+  sessions         AuthSession[]
+  memberships      Membership[]           @relation("member")
+  granted          Membership[]           @relation("grantor")
+  ended            Membership[]           @relation("ender")
+  settings         Setting[]
+  events           AuditEvent[]           @relation("actor")
+  affected         AuditEvent[]           @relation("subject")
 
   @@map("app_user")
 }
@@ -428,18 +430,19 @@ model RtpRequest {
 }
 
 model ReturnEvent {
-  id           String     @id @default(uuid()) @db.Uuid
-  requestId    String     @map("request_id") @db.Uuid
-  request      RtpRequest @relation(fields: [requestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  actorId      String     @map("actor_id") @db.Uuid
-  actor        AppUser    @relation("Recorder", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  employeeId   String?    @map("employee_id") @db.Uuid
-  employee     AppUser?   @relation("Recipient", fields: [employeeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  repairs      RepairEvent[]
+  id           String        @id @default(uuid()) @db.Uuid
+  requestId    String        @map("request_id") @db.Uuid
+  request      RtpRequest    @relation(fields: [requestId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId      String        @map("actor_id") @db.Uuid
+  actor        AppUser       @relation("Recorder", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  employeeId   String?       @map("employee_id") @db.Uuid
+  employee     AppUser?      @relation("Recipient", fields: [employeeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   version      Int
   kind         String
   mode         String
-  recordedAt   DateTime   @default(now()) @map("recorded_at") @db.Timestamptz(3)
-  occurredAt   DateTime?  @map("occurred_at") @db.Timestamptz(3)
+  recordedAt   DateTime      @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  occurredAt   DateTime?     @map("occurred_at") @db.Timestamptz(3)
   reference    String?
   serial       String?
   verification String?
@@ -448,4 +451,28 @@ model ReturnEvent {
   @@unique([requestId, version])
   @@unique([kind, reference])
   @@map("return_event")
+}
+
+model RepairEvent {
+  id           String       @id @default(uuid()) @db.Uuid
+  jobId        String       @map("job_id") @db.Uuid
+  job          ReturnEvent  @relation(fields: [jobId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  version      Int
+  actorId      String       @map("actor_id") @db.Uuid
+  actor        AppUser      @relation("RepairRecorder", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  performerId  String       @map("performer_id") @db.Uuid
+  performer    AppUser      @relation("Performer", fields: [performerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  kind         String
+  actual       DateTime     @db.Date
+  recordedAt   DateTime     @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  details      Json
+  quantity     Decimal?     @db.Decimal(18, 4)
+  completionId String?      @unique @map("completion_id") @db.Uuid
+  completion   RepairEvent? @relation("Cycle", fields: [completionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  qc           RepairEvent? @relation("Cycle")
+
+  @@unique([jobId, version])
+  @@index([actorId])
+  @@index([performerId])
+  @@map("repair_event")
 }

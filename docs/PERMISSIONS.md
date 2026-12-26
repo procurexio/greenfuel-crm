@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 18
+
+Only active plant-scoped BRC users write repairs, consumption and QC through /incoming. The performer must be an active BRC member of that plant. The recorder may be the performer. IT and Plant Admins monitor globally and by authorized plant respectively in /returns. Plant Team sees status only for repairs. Engineers retain assigned status and previous service summaries for the same unit, plant and customer.
+
 ## Phase 17
 
 Plant Team members record movements at their active plants. Plant Admins monitor scoped returns and IT has global read access. BRC sees handed-over records at authorized plants through /incoming. Engineers can follow assigned case status. No return action grants serial correction authority.

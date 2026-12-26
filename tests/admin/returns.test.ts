@@ -1,3 +1,4 @@
+import { recordRepair } from "@/features/repairs/service";
 import { it, expect, vi } from "vitest";
 import { adminFixture } from "./fixture";
 import { database } from "@/lib/server/database";
@@ -217,6 +218,16 @@ for (const mode of ["pickup", "dropoff"])
           (await returns(brc.token, { id: requestId }, true)).rows,
         ).toHaveLength(0);
         await expect(save({ ...hand, employeeId: team.id })).rejects.toThrow();
+        const repair = (kind: string, fields: object = {}, token = brc.token) =>
+          recordRepair(token, {
+            requestId,
+            version,
+            kind,
+            actual: date,
+            performerId: brc.id,
+            ...fields,
+          });
+        await expect(repair("inspect")).rejects.toThrow();
         if (mode === "pickup") {
           const attempts = await Promise.allSettled([save(hand), save(hand)]);
           expect(attempts.filter((r) => r.status === "fulfilled")).toHaveLength(
@@ -239,6 +250,147 @@ for (const mode of ["pickup", "dropoff"])
             where: { complaintId: id, action: { startsWith: "return." } },
           }),
         ).toBe(mode === "pickup" ? 7 : 3);
+        if (mode === "pickup") {
+          version++;
+          const outsider = await engineer(other, "BRC");
+          const job = row.movements.find((e) => e.kind === "handover")!;
+          const part = { part: "Seal", quantity: "1.5", reason: "Damaged" };
+          for (const token of [
+            admin,
+            local,
+            team.token,
+            a.token,
+            outsider.token,
+          ])
+            await expect(repair("inspect", {}, token)).rejects.toThrow();
+          await expect(
+            repair("inspect", { performerId: outsider.id }),
+          ).rejects.toThrow();
+          const step = async (kind: string, fields: object = {}) => {
+            await repair(kind, fields);
+            version++;
+          };
+          await expect(
+            repair("inspect", { actual: "2000-01-01" }),
+          ).rejects.toThrow();
+          await expect(
+            repair("inspect", { actual: "2999-01-01" }),
+          ).rejects.toThrow();
+          // PostgreSQL jsonb rejects a zero byte after the complaint update.
+          await expect(
+            repair("inspect", { remarks: "invalid\u0000json" }),
+          ).rejects.toThrow();
+          expect(
+            (await db.complaint.findUniqueOrThrow({ where: { id } })).version,
+          ).toBe(version);
+          await step("inspect");
+          await step("diagnose", {
+            condition: "Used",
+            fault: "Loose",
+            cause: "Wear",
+            findings: "Leak",
+            recommendation: "Seal",
+          });
+          await step("start");
+          await step("wait", part);
+          await expect(repair("part", part)).rejects.toThrow();
+          await step("resume");
+          for (const token of [
+            admin,
+            local,
+            team.token,
+            a.token,
+            outsider.token,
+          ])
+            await expect(repair("part", part, token)).rejects.toThrow();
+          await expect(
+            repair("part", { ...part, quantity: "0" }),
+          ).rejects.toThrow();
+          await step("part", part);
+          const done = {
+            work: "Sealed",
+            result: "Done",
+            remarks: "Test",
+            usage: "recorded",
+          };
+          await step("work", { work: "Cleaned" });
+          await expect(
+            repair("complete", { ...done, usage: "none" }),
+          ).rejects.toThrow();
+          const results = await Promise.allSettled([
+            repair("complete", done),
+            repair("complete", done),
+          ]);
+          expect(results.filter((x) => x.status === "fulfilled")).toHaveLength(
+            1,
+          );
+          version++;
+          const qc = {
+            observations: "Test",
+            checks: "Seal",
+            result: "Checked",
+          };
+          await expect(repair("fail", qc)).rejects.toThrow();
+          await step("fail", { ...qc, reason: "Leak" });
+          await expect(repair("pass", qc)).rejects.toThrow();
+          for (let i = 0; i < 2; i++) {
+            await step("start");
+            await step("complete", { ...done, usage: "none" });
+            await expect(
+              repair("ready", { remarks: "Test" }),
+            ).rejects.toThrow();
+            await step("pass", qc);
+          }
+          await step("ready", { remarks: "Test" });
+          await expect(repair("start")).rejects.toThrow();
+          const history = await db.repairEvent.findMany({
+            where: { jobId: job.id },
+            orderBy: { version: "asc" },
+          });
+          expect(history.map((e) => e.kind)).toEqual([
+            "inspect",
+            "diagnose",
+            "start",
+            "wait",
+            "resume",
+            "part",
+            "work",
+            "complete",
+            "fail",
+            "start",
+            "complete",
+            "pass",
+            "start",
+            "complete",
+            "pass",
+            "ready",
+          ]);
+          expect(
+            history.filter((e) => e.completionId).map((e) => e.completionId),
+          ).toEqual(
+            history.filter((e) => e.kind === "complete").map((e) => e.id),
+          );
+          expect(
+            await db.auditEvent.count({
+              where: { complaintId: id, action: { startsWith: "repair." } },
+            }),
+          ).toBe(history.length);
+          expect(
+            (await returns(local, { id: requestId })).rows[0].complaint.status,
+          ).toBe("READY_DISPATCH");
+          expect(
+            (await returns(brc.token, { id: requestId }, true)).history,
+          ).toHaveLength(history.length);
+          expect(
+            (await returns(admin, { id: requestId })).history,
+          ).toHaveLength(history.length);
+          expect(
+            (await returns(team.token, { id: requestId })).history,
+          ).toHaveLength(0);
+          expect(
+            (await returns(outsider.token, { id: requestId }, true)).rows,
+          ).toHaveLength(0);
+        }
       } finally {
         for (const t of tokens) await logout(t);
       }

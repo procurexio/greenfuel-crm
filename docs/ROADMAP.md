@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 18 proposal
+## Phase 19 proposal
 
-Review BRC diagnosis, repair management, spare parts and quality control. Start with verified handovers only. Confirm repair authority, repeat jobs and QC rules before implementation.
+Confirm Delivery Challan references, BRC dispatch and courier management. Require readiness and latest-cycle QC. Prevent duplicate dispatch. No shipment or delivery records exist in Phase 18.
 
 ## After Phase 12B.2
 

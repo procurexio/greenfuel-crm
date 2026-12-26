@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 18
+
+0012_repairs extends complaint status checks. The unique BRC handover reference identifies one job. repair_event stores ordered entries keyed by handover ID and sequence, separate recorder and performer, actual date, recording timestamp and validated details. Positive decimal quantities distinguish wait requests from consumption by event kind. QC event UUIDs reference a unique preceding completion. A trigger enforces handover and same-job completion links. Runtime has SELECT and INSERT only. Versioned complaint updates, status history, repair events and audits commit together.
+
 ## Phase 17
 
 Migration 0011_returns adds ReturnEvent with an RTP foreign key, actor, optional employee, version, event details and separate actual and recording times. A partial unique index limits each request to one completed pickup, gate receipt, GRN and handover per kind. External GRN references are globally unique across plants. Runtime access is SELECT and INSERT only. Status, version, history and audit writes share the event transaction. Actual times use the local server timezone with the PostgreSQL clock as the upper bound.

@@ -1,3 +1,6 @@
+import { RepairPanel } from "../repairs/panel";
+import { incomingStages } from "../repairs/schemas";
+import { VisitHistory } from "../field-visits/history";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -22,11 +25,19 @@ export async function Operations({
   const user = await viewer();
   if (!user) redirect("/login");
   if (!navigation(user).some((i) => i.title === title)) redirect("/");
-  const { f, rows, more, manage, previous, team, brc } = await returns(
-    (await cookies()).get(cookieName)!.value,
-    input,
-    incoming,
-  );
+  const {
+    f,
+    rows,
+    more,
+    manage,
+    repair,
+    monitor,
+    history,
+    visits,
+    previous,
+    team,
+    brc,
+  } = await returns((await cookies()).get(cookieName)!.value, input, incoming);
   if (f.id && !rows.length) notFound();
   const path = incoming ? "/incoming" : "/returns";
   const link = (page: number) =>
@@ -42,7 +53,7 @@ export async function Operations({
       ) : (
         <Card className="px-5">
           <h2 className="text-lg font-semibold">
-            {incoming ? "Handed over to BRC" : "Approved RTP requests"}
+            {incoming ? "BRC / Repair Centre" : "Approved RTP requests"}
           </h2>
           <form className="grid gap-3 sm:grid-cols-3 sm:items-end">
             <label>
@@ -53,19 +64,21 @@ export async function Operations({
                 placeholder="Reference, customer or serial"
               />
             </label>
-            {!incoming && (
+            {
               <label>
                 Queue
                 <select name="stage" defaultValue={f.stage}>
-                  <option value="">All returns</option>
-                  {Object.entries(choices).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
+                  <option value="">All stages</option>
+                  {Object.entries(incoming ? incomingStages : choices).map(
+                    ([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ),
+                  )}
                 </select>
               </label>
-            )}
+            }
             <button className="secondary">Apply filters</button>
           </form>
         </Card>
@@ -126,6 +139,17 @@ export async function Operations({
                 required before handover.
               </strong>
             )}
+            {incoming && (
+              <p>
+                Handover ·{" "}
+                {events.find((e) => e.kind === "handover")?.reference} ·
+                Condition ·{" "}
+                {
+                  (gate?.details as Record<string, string> | undefined)
+                    ?.condition
+                }
+              </p>
+            )}
             {gate && (
               <p>
                 {gate.reference} · GRN {grn?.reference || "pending"}
@@ -133,12 +157,41 @@ export async function Operations({
             )}
             {!f.id ? (
               <Link className="secondary" href={path + "?id=" + r.id}>
-                View return
+                View details
               </Link>
             ) : (
               <>
+                <p>
+                  Original issue ·{" "}
+                  {(c.original as Record<string, string>).issue || d.issue} ·{" "}
+                  {(c.original as Record<string, string>).description ||
+                    d.description}
+                </p>
+                <p>
+                  Approved by {r.reviewer?.displayName} · {r.decisionNotes}
+                </p>
                 <p>RTP reason · {r.reason}</p>
                 <p>Field findings · {r.visit.findings || "None recorded"}</p>
+                {monitor && events.some((e) => e.kind === "handover") && (
+                  <>
+                    <VisitHistory
+                      events={visits}
+                      registered={c.unit?.serialCanonical ?? null}
+                      reported={c.reportedSerial}
+                    />
+                    <RepairPanel
+                      history={history}
+                      staff={brc}
+                      allowed={repair}
+                      id={r.id}
+                      version={c.version}
+                      status={c.status}
+                      reference={
+                        events.find((e) => e.kind === "handover")!.reference!
+                      }
+                    />
+                  </>
+                )}
                 {manage &&
                   options(c.status, !!gate, !!grn, verified).flatMap((kind) =>
                     (mode ? [mode] : ["pickup", "dropoff"]).map((m) => (

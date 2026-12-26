@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 18
+
+Use one job per handover with multiple repair cycles. Completion and pending QC share one stage. The handover reference, event sequence and QC UUID identify the job, activity and inspection. Optional part codes and historical descriptions avoid a mandatory stock master. No mandatory independent QC performer. Administrative review disposition and new notifications remain open.
+
 ## Phase 17
 
 Use globally unique external GRN numbers. Keep one collection mode per approved request and preserve each attempt. Serial adjudication, evidence uploads, SAP integration, separate BRC acknowledgement and additional notifications remain open.

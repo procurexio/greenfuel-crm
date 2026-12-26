@@ -1,3 +1,4 @@
+import { names, type Action } from "../repairs/schemas";
 import type { Timeline, productHistory } from "./repository";
 import { labels, pending } from "./schemas";
 export function day(date: Date) {
@@ -102,6 +103,8 @@ export function PreviousService({
               {[
                 v.actualDate && day(v.actualDate),
                 v.outcome && labels[v.outcome],
+                v.observedSerial,
+                v.verification,
                 v.problem,
                 v.findings,
                 v.repair,
@@ -111,6 +114,18 @@ export function PreviousService({
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+          ))}
+          {c.returns.map((r, index) => (
+            <div key={index} className="grid gap-1">
+              <strong>
+                RTP · {r.status} · {r.references.join(" · ")}
+              </strong>
+              {r.repairs.map((e, i) => (
+                <p key={i}>
+                  {day(e.date)} · {names[e.kind as Action]} · {e.summary}
+                </p>
+              ))}
+            </div>
           ))}
         </section>
       ))}

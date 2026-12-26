@@ -1,3 +1,5 @@
+import { incomingStages } from "../repairs/schemas";
+import { visitHistory } from "../field-visits/repository";
 import "server-only";
 import { z } from "zod";
 import {
@@ -52,14 +54,16 @@ export function returns(token: string, input: unknown, incoming = false) {
         q: z.string().trim().max(128).default(""),
         stage: z
           .string()
-          .refine((v) => !v || Object.hasOwn(choices, v))
+          .refine(
+            (v) => !v || Object.hasOwn(incoming ? incomingStages : choices, v),
+          )
           .default(""),
         id: z.uuid().optional(),
         page: z.coerce.number().int().min(1).max(100000).default(1),
       })
       .parse(input);
     const match = { contains: f.q, mode: "insensitive" as const };
-    const state = incoming ? "HANDED_OVER" : f.stage;
+    const state = f.stage;
     const rows = await tx.rtpRequest.findMany({
       where: {
         id: f.id,
@@ -68,7 +72,7 @@ export function returns(token: string, input: unknown, incoming = false) {
           ...(!global && { plantId: { in: ids } }),
           status: Object.hasOwn(stages, state)
             ? state
-            : { in: Object.keys(stages) },
+            : { in: Object.keys(incoming ? incomingStages : stages) },
         },
         ...(incoming && { movements: { some: { kind: "handover" } } }),
         ...(state === "failed" && { movements: { some: { kind: "failed" } } }),
@@ -101,6 +105,7 @@ export function returns(token: string, input: unknown, incoming = false) {
       },
       include: {
         visit: true,
+        reviewer: name,
         complaint: {
           include: {
             plant: { select: { name: true } },
@@ -128,12 +133,31 @@ export function returns(token: string, input: unknown, incoming = false) {
       !incoming &&
       !global &&
       permits(actor, "receipt.record", { plantId: c.plantId });
+    const repair =
+      !!c &&
+      incoming &&
+      !global &&
+      permits(actor, "repair.record", { plantId: c.plantId });
+    const monitor =
+      !!c &&
+      (global ||
+        repair ||
+        permits(actor, "reports.plant", { plantId: c.plantId }));
+    const job = rows[0]?.movements.find((m) => m.kind === "handover");
+    const history =
+      monitor && job
+        ? await tx.repairEvent.findMany({
+            where: { jobId: job.id },
+            include: { actor: name, performer: name },
+            orderBy: { version: "desc" },
+          })
+        : [];
     const staff = async (brc: boolean) =>
-      manage && c
+      (manage || (repair && brc)) && c
         ? tx.appUser.findMany({
             where: {
               ...employeeWhere(c.plantId, brc),
-              ...(brc && { id: { not: actor.id } }),
+              ...(brc && !repair && { id: { not: actor.id } }),
             },
             select: { id: true, displayName: true },
             orderBy: { displayName: "asc" },
@@ -141,6 +165,10 @@ export function returns(token: string, input: unknown, incoming = false) {
         : [];
     return {
       incoming,
+      repair,
+      monitor,
+      history,
+      visits: monitor && c ? await visitHistory(tx, c.id) : [],
       f,
       rows: rows.slice(0, size),
       more: rows.length > size,

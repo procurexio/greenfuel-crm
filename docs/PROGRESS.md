@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 18
+
+On main from e32c810. Phase 18 through dispatch readiness implemented. Operator confirmed migration 0012_repairs and restricted grants on test and development. Focused Returns passed after aligning repair dates with handover local-day conversion, including rollback, role scope, concurrent completion, parts and repeated QC. Prisma validation and generation, typecheck, targeted lint, Prettier and 13 unit tests passed. Browser, full regression and build omitted per brief. Vite and pg warnings remain. Next review Phase 19.
+
 ## Phase 17
 
 On main from 60d42da. Implemented returns through BRC handover. Operator confirmed 0011_returns and restricted grants on greenfuel_test and greenfuel_dev. Both synthetic Returns cases passed after aligning validation and fixture timestamps with the database clock. Prisma validation, type checking, targeted ESLint and 11 policy and visit tests passed. Browser, full regression and production build omitted per scope. Track the Vite configuration and pg concurrent query warnings. Next review Phase 18 diagnosis, repairs, parts and QC.

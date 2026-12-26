@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 18
+
+Extended BRC Incoming with diagnosis, repair cycles, parts waits and usage, QC, review holds and dispatch readiness. Added scoped repair monitoring and service history.
+
 ## Phase 17
 
 Added Plant Operations and BRC incoming queues, pickup and drop-off history, gate checks, external GRNs and controlled handover.

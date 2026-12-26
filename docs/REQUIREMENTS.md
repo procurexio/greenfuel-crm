@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 18
+
+FR-20 and FR-21 include immutable diagnosis, repair activities, parts waits, actual usage, repeat completions, linked QC attempts and explicit readiness. FR-27 includes scoped return and repair history. Warranty, replacement, scrap, charges, procurement, dispatch and new email triggers remain outside this implementation.
+
 ## Phase 15
 
 The assigned Field Engineer schedules visits, records attempts and reports inspection, observed serial, findings, repairs and outcomes. Rescheduling needs a reason. Customer unavailability requires attempt remarks. Record parts only in visit remarks. Site resolution preserves repair and resolution details. A referral records the reason for plant repair.

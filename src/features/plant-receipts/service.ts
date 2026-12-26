@@ -173,7 +173,7 @@ export function recordReturn(token: string, input: unknown) {
     return requestId;
   });
 }
-function localDay(date: Date) {
+export function localDay(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
     .toISOString()
     .slice(0, 10);

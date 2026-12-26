@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 18
+
+/incoming supports stage, search and page filters. Its server action validates the RTP request, complaint version, performer and action-specific fields. /returns provides authorized oversight. No dispatch operation is exposed.
+
 ## Phase 17
 
 Authenticated /returns reads and its server action use approved RTP identifiers. Writes recheck plant scope, role, complaint version and permitted next action. /incoming is read-only for scoped BRC handovers.

@@ -1,3 +1,4 @@
+import { repairStages } from "../repairs/schemas";
 import { z } from "zod";
 import { serial } from "../product-units/schemas";
 export const stages = {
@@ -7,6 +8,7 @@ export const stages = {
   PICKED_UP: "Picked up",
   RECEIVED: "Received at plant",
   HANDED_OVER: "Handed to BRC",
+  ...repairStages,
 };
 export const actions = {
   plan: "Schedule",

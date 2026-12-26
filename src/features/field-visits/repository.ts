@@ -55,6 +55,28 @@ export async function productHistory(
     orderBy: { registeredAt: "desc" },
     select: {
       reference: true,
+      requests: {
+        orderBy: { requestedAt: "asc" },
+        select: {
+          status: true,
+          movements: {
+            orderBy: { version: "asc" },
+            select: {
+              reference: true,
+              kind: true,
+              repairs: {
+                orderBy: { version: "asc" },
+                select: {
+                  actual: true,
+                  kind: true,
+                  quantity: true,
+                  details: true,
+                },
+              },
+            },
+          },
+        },
+      },
       details: true,
       assignments: {
         select: {
@@ -63,6 +85,8 @@ export async function productHistory(
             select: {
               version: true,
               actualDate: true,
+              observedSerial: true,
+              verification: true,
               problem: true,
               findings: true,
               repair: true,
@@ -77,6 +101,36 @@ export async function productHistory(
   });
   return cases.map((c) => ({
     reference: c.reference,
+    returns: c.requests.map((r) => ({
+      status: r.status,
+      references: r.movements.flatMap((m) =>
+        m.reference ? [m.reference] : [],
+      ),
+      repairs: r.movements.flatMap((m) =>
+        m.repairs.map((e) => {
+          const d = e.details as Record<string, string>;
+          return {
+            date: e.actual,
+            kind: e.kind,
+            summary: [
+              d.fault,
+              d.findings,
+              d.work,
+              d.components,
+              d.changes,
+              d.part,
+              e.quantity?.toString(),
+              d.unit,
+              d.removed,
+              d.result,
+              d.reason,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          };
+        }),
+      ),
+    })),
     issue: (c.details as Record<string, string>).issue,
     visits: c.assignments
       .flatMap((a) => a.visits)
