@@ -115,10 +115,19 @@ export async function browserCheck(
         await page.waitForURL(origin + "/login");
         await identity(worker);
         await page.goto(origin + path);
-        await page.waitForURL(origin + "/");
-        expect(await page.locator("nav a[href='" + path + "']").count()).toBe(
-          0,
-        );
+        if (
+          ["/administration/customers", "/administration/dealers"].includes(
+            path,
+          )
+        ) {
+          await page.waitForURL(origin + path);
+          expect(await page.getByText(/^\+ Add /).count()).toBe(0);
+        } else {
+          await page.waitForURL(origin + "/");
+          expect(await page.locator("nav a[href='" + path + "']").count()).toBe(
+            0,
+          );
+        }
         await identity(token);
         await page.goto(origin + path);
         await run(page, width);

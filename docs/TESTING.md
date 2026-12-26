@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Contact administration
+
+Use scripts/migrate-contacts.ps1 only for separately approved local stages after 0003. Verify mode is read-only. Run the Admin suite with the retained fixture for scoped reads, authorized links, rerouting, duplicate handling, denied writes, rollback and responsive UI. Run Browser and mock Outbox regressions separately.
+
 ## Geographic directories
 
 After separate approval per stage use scripts/migrate-geography.ps1 -Stage test -Operation Migrate first. Stop on error and inspect history before any retry. Verify mode checks without granting. Build before running test-access.ps1 -Suite Admin against the retained test fixture. Inspect private zone and state previews at 320 and 1280 pixels. Run Browser and Outbox separately. Development requires independent approval after test acceptance.

@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 12A on main from 036410a
+
+Confirmed global management and scoped read-only access. Operator separately approved and verified migration 0004 and restricted grants on test and development. The Admin, Browser and mock Outbox runs passed on retained synthetic fixtures. Reviewed desktop and mobile contacts at 1280 and 320 pixels. npm run verify passed including 59 unit tests, Prisma checks, lint, formatting, types, production build and two public browser tests. Authenticated cases ran separately. Git exclusions and whitespace checked. No new dependencies or production changes. Next confirm serial identity, product permissions and ownership scope.
+
 ## Phase 12A.0 on main from f462b53
 
 The sidebar fix is pushed. Independent global geographic administration and test migration 0003 were approved. Operator confirmed the test migration and restricted grants. npm run verify passed with 57 unit tests, production build and two public Edge checks, with the two authenticated cases gated. Offline dependency inspection passed. Retained test fixture results show all three administration files passed. Reviewed 320px and 1280px geographic previews. Operator confirmed Admin, Browser and mock Outbox passed and separately approved and verified the development migration and grants. Next confirm customer visibility and dealer routing. No operational data or geographic routing added.

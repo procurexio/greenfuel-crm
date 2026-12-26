@@ -26,7 +26,7 @@ export function changePlant(token: string, input: unknown) {
       id = data.id;
       if (data.kind === "deactivate" && (await hasDependencies(tx, id)))
         throw new RuleError(
-          "End open memberships and resolve pending deliveries before deactivation.",
+          "End open memberships and resolve customer links, active dealers and pending deliveries before deactivation.",
         );
       await tx.plant.update({
         where: {

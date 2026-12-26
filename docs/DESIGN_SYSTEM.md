@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Contacts
+
+Contact lists show name, reference and status. Detail pages present read-only information for scoped users and editable fields for global administrators. A shared phone or email requires explicit acknowledgement when a match is detected.
+
 ## Reference directories
 
 Plants, states and zones share responsive directory rows, form actions, inline status confirmation and recent activity. Geographic codes remain visible and disabled after creation.

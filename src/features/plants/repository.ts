@@ -48,6 +48,8 @@ export function hasDependencies(tx: Transaction, id: string) {
     where: {
       id,
       OR: [
+        { customers: { some: { active: true } } },
+        { dealers: { some: { active: true } } },
         { memberships: { some: { endedAt: null } } },
         { deliveries: { some: { status: { in: ["PENDING", "PROCESSING"] } } } },
       ],

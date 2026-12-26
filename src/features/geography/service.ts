@@ -1,4 +1,5 @@
 import "server-only";
+import { RuleError } from "../admin/schemas";
 import { administrator } from "@/features/auth/server/service";
 import { transaction } from "@/features/auth/server/repository";
 import { records } from "./repository";
@@ -28,6 +29,21 @@ export function changePlace(token: string, type: Geography, input: unknown) {
       ).id;
     } else {
       id = command.id;
+      if (
+        type === "state" &&
+        command.kind === "deactivate" &&
+        (await tx.state.findFirst({
+          where: {
+            id,
+            OR: [
+              { customers: { some: { active: true } } },
+              { dealers: { some: { active: true } } },
+            ],
+          },
+          select,
+        }))
+      )
+        throw new RuleError("Reassign active customers and dealers first.");
       const args = {
         where: {
           id,

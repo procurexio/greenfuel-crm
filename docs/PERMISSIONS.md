@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Customer and dealer scope
+
+Global administration governs contact writes, plant association and status changes. PLANT_ADMIN visibility is the union of active plant memberships matched against active customer links or the dealer routing plant. Scoped views exclude unrelated links and audit events. Other roles have no contact directory access. A dealer code grants no access.
+
 ## Geographic directories
 
 Only a current global APPLICATION_ADMIN with access.manage can list, open, create, rename or change the status of states and zones. Plant membership grants no directory administration. Geographic records confer no employee access.

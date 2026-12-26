@@ -20,6 +20,7 @@ export function Directory({
   count,
   children,
   controls,
+  canCreate = true,
 }: {
   path: string;
   title: string;
@@ -33,6 +34,7 @@ export function Directory({
   count: number;
   children: ReactNode;
   controls?: ReactNode;
+  canCreate?: boolean;
 }) {
   const { page, q, status } = filters;
   const pages = Math.max(1, Math.ceil(count / size));
@@ -53,9 +55,11 @@ export function Directory({
           <p className="text-sm text-muted-foreground">Administration</p>
           <h2 className="text-2xl font-semibold">{title} directory</h2>
         </div>
-        <Link className="primary" href={path + "?new=1"}>
-          + Add {title}
-        </Link>
+        {canCreate && (
+          <Link className="primary" href={path + "?new=1"}>
+            + Add {title}
+          </Link>
+        )}
       </div>
       <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
         <form className="flex flex-wrap items-end gap-3 p-5" action={path}>
@@ -94,7 +98,8 @@ export function Directory({
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
           <span>
-            {count} records · Page {page} of {pages}
+            {count} {count === 1 ? "record" : "records"} · Page {page} of{" "}
+            {pages}
           </span>
           <div className="flex gap-2">
             {page > 1 && (

@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 12A
+
+Customers include individuals and companies. Shared contacts are legitimate. Global administrators maintain customer records, plant links and dealers. Plant Admins read customers linked to their active plants and dealers routed there. One dealer routes to exactly one explicitly selected active plant.
+
 ## Geographic master administration
 
 Maintain independent states and zones with unique stable codes, editable names, status and administrative history. No real entries or assumed coverage. Preserve historical references when later adding dependent records.

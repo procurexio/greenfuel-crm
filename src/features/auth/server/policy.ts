@@ -67,3 +67,11 @@ export function hasAccountAccess(actor: Identity | null) {
     ),
   );
 }
+export function contactScope(actor: Identity | null) {
+  if (!actor || !hasAccountAccess(actor)) return null;
+  if (permits(actor, "access.manage")) return { global: true, ids: [] };
+  const ids = actor.grants.flatMap((g) =>
+    g.role === "PLANT_ADMIN" && g.plantId ? [g.plantId] : [],
+  );
+  return ids.length ? { global: false, ids } : null;
+}

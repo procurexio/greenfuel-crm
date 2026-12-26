@@ -57,7 +57,10 @@
   .admin label {
     @apply grid min-w-0 gap-1.5 text-sm font-medium;
   }
-  .admin input:not([type="hidden"]),
+  .admin input[type="checkbox"] {
+    @apply size-5 shrink-0 accent-primary;
+  }
+  .admin input:not([type="hidden"]):not([type="checkbox"]),
   .admin select {
     @apply min-h-11 w-full min-w-0 rounded-lg border border-[#a9bcb1] bg-white px-3 text-base font-normal;
   }

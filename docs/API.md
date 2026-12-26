@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Contact directories
+
+Protected /administration/customers and /administration/dealers use q for name or code, status, sort (name or code), page, id and new=1. Scope applies before counting, listing and looking up details. Unknown and inaccessible records share the same missing-record response. Only authenticated global administrators can call saveCustomer or saveDealer successfully. No public endpoints or exports.
+
 ## Geographic administration
 
 Protected /administration/zones and /administration/states accept q, status, page and either id or new=1. The savePlace server action checks the directory and session before calling the authorized transactional service. Create takes code and name. Edit takes id and name. Activate and deactivate take id. There is no public lookup or delete operation.

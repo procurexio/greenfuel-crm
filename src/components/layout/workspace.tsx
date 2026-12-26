@@ -11,7 +11,15 @@ export async function Workspace({
   retry,
   children,
 }: {
-  page: "Home" | "Account" | "Plants" | "Employees" | "Zones" | "States";
+  page:
+    | "Home"
+    | "Account"
+    | "Plants"
+    | "Employees"
+    | "Zones"
+    | "States"
+    | "Customers"
+    | "Dealers";
   children?: React.ReactNode;
   retry?: boolean;
 }) {

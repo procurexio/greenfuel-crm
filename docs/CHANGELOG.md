@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 12A
+
+Added customer and dealer directories, read-only plant visibility, explicit routing, shared contact warnings, status checks, transactional audit history and restricted migration tooling. Active customer links and dealer routes protect plant deactivation. Active profiles protect state deactivation.
+
 ## Phase 12A.0
 
 Added independent zone and state administration with immutable codes, status confirmation, database search and pagination, transactional activity history and restricted grants. Shared plant presentation now also supports geographic records.

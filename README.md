@@ -1,5 +1,7 @@
 # GreenFuel CRM
 
+The Customers and Dealers directories require migration 0004 and its runtime grants. Select linked plants when a customer should be visible to Plant Admins. A dealer must have one routing plant. Only the global administrator can make changes.
+
 Global administrators can maintain [Zones](http://127.0.0.1:3000/administration/zones) and [States](http://127.0.0.1:3000/administration/states) after the geographic audit migration and runtime grants. Verify codes before saving. They remain fixed.
 
 Phase 11B adds the Application Administrator's [employee directory](http://127.0.0.1:3000/administration/employees). Create an active plant before onboarding. Use individual credentials and never share development secrets.

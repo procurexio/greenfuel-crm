@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## 0004_contacts
+
+Customer references use a generated C- prefix and 16 uppercase hexadecimal digits. Dealer codes are entered by an administrator and normalized to uppercase. Customer and dealer each use a UUID, unique stable code, name, optional contact and address fields, state reference, active flag and timestamps. Customer kind distinguishes individuals and companies. Nonunique phone and email indexes support duplicate warnings. CustomerPlant retains a row per pair and toggles visibility with activity, with link changes recorded against both customer and plant. Each dealer references one plant. Name and scope indexes support ordering and filtering. AuditEvent gains optional indexed customer and dealer references. Restricted foreign keys preserve history. No deletes or edits to codes, keys or creation times. Runtime needs reads and inserts plus updates only to profile, routing, status and modification time. CustomerPlant updates only active.
+
 ## Phase 12A.0 geographic audit
 
 Keep plant, zone and state independent. No operational foreign keys currently reference geographic records. Reuse UUIDs and unique code indexes for stable ordering. Normalize new codes to uppercase and restrict changes to name and active status. Future operational references must restrict deletion and coordinate deactivation with dependent writes before rollout. Historical audit references alone do not block status changes.

@@ -86,12 +86,21 @@ it("limits navigation to live employee pages", () => {
         ? [
             "/",
             "/account",
+            "/administration/customers",
+            "/administration/dealers",
             "/administration/zones",
             "/administration/states",
             "/administration/plants",
             "/administration/employees",
           ]
-        : ["/", "/account"],
+        : u.grants[0].role === "PLANT_ADMIN"
+          ? [
+              "/",
+              "/account",
+              "/administration/customers",
+              "/administration/dealers",
+            ]
+          : ["/", "/account"],
     );
   for (const u of [
     null,

@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 12A customer and dealer scope
+
+Confirmed for individuals and companies. Contacts may share phone numbers or email addresses. Global Application Administrators manage shared customers and explicit plant links. Plant Admins have read-only access through their active links. Global administrators manage dealers and explicitly route each to one active plant. Only that plant's Plant Admins have scoped read access. Dealer login, QR credentials and public intake remain outside this decision.
+
 ## Phase 12A.0 scope
 
 Confirmed independent state and zone directories managed only by global Application Administrators. No zone grants or regional routing. O-02 still needs mapping and historical visibility decisions. O-04 does not authorize SAP invoice generation, integrations or warranty rules. O-05 dealer routing and issuance remain open. O-06 requires explicit canonicalization, unverified intake, correction and replacement decisions.

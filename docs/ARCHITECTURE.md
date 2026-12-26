@@ -1,5 +1,9 @@
 # System architecture
 
+## Contact administration
+
+Customer and dealer commands and validation live in separate feature modules. Both use the shared directory reader, session scope, reference guards and profile controls. Serializable transactions include link changes, routing updates and their audits. No complaint or ownership operations occur here.
+
 ## Geographic directory boundary
 
 The two directory routes use geography validation, queries and transactional commands. ReferenceView shares presentation with plant administration. Existing plant permissions and dependency checks remain in the plant service.

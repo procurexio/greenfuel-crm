@@ -1,5 +1,9 @@
 # Development roadmap
 
+## After contact administration
+
+Confirm canonical serial rules, verified registry write permissions and history visibility before product and unit work. Confirm ownership transfers separately. Preserve the unresolved warranty rules.
+
 ## Phase 12 sequence
 
 Verify independent geographic administration before customer and dealer work. Resolve ownership and routing before scoped writes. Follow with model and serial registration, then ownership history. Complaint operations and warranty decisions remain outside this increment.
