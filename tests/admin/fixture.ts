@@ -115,7 +115,16 @@ export async function browserCheck(
         await page.waitForURL(origin + "/login");
         await identity(worker);
         await page.goto(origin + path);
-        if (
+        if (path === "/administration/models") {
+          await page.getByText("Reference catalog").waitFor();
+          expect(await page.getByText("+ Add Product Model").count()).toBe(0);
+          await capture(page, "catalog-reference");
+          await page.locator("main li a").first().click();
+          await page.getByText("← All product models").waitFor();
+          expect(await page.locator("main form").count()).toBe(0);
+          await page.goto(origin + path + "?new=1");
+          await page.waitForURL(origin + "/");
+        } else if (
           [
             "/administration/customers",
             "/administration/dealers",

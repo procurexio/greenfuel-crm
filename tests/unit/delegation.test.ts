@@ -2,6 +2,7 @@ import { it, expect, vi } from "vitest";
 import { directoryScope, allowGrant } from "@/features/auth/server/policy";
 import { saveEmployee } from "@/app/administration/employees/actions";
 import { saveDealer, saveCustomer } from "@/app/administration/contact-actions";
+import { saveModel } from "@/app/administration/models/actions";
 import { savePlant } from "@/app/administration/plants/actions";
 import { viewer } from "@/features/auth/server/viewer";
 vi.mock("server-only", () => ({}));
@@ -45,5 +46,6 @@ it("rejects direct delegated actions without administrative authority", async ()
   for (const save of [saveEmployee, saveCustomer, saveDealer])
     await expect(save(new FormData())).rejects.toThrow("Redirect /");
   vi.mocked(viewer).mockResolvedValue(lead);
+  await expect(saveModel(new FormData())).rejects.toThrow("Redirect /");
   await expect(savePlant(new FormData())).rejects.toThrow("Redirect /");
 });

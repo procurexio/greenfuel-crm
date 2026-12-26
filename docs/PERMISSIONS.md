@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 12B.1
+
+APPLICATION_ADMIN has models.read and models.manage globally, including model history. An active PLANT_ADMIN membership grants models.read across the catalog only. No mutation or audit visibility follows from operational administration. All other roles lack direct catalog access.
+
 ## Phase 12A.1 — current authority
 
 This matrix supersedes conflicting historical defaults below. An active account and current grants are required. Each plant is authorized independently. Roles held at other plants confer no additional administrative scope.

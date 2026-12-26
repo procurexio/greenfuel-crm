@@ -119,25 +119,42 @@ model Setting {
   @@map("setting")
 }
 
-model AuditEvent {
-  customerId String?   @map("customer_id") @db.Uuid
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  dealerId   String?   @map("dealer_id") @db.Uuid
-  dealer     Dealer?   @relation(fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  stateId    String?   @map("state_id") @db.Uuid
-  state      State?    @relation(fields: [stateId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  zoneId     String?   @map("zone_id") @db.Uuid
-  zone       Zone?     @relation(fields: [zoneId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  id         String    @id @default(uuid()) @db.Uuid
-  actorId    String?   @map("actor_id") @db.Uuid
-  actor      AppUser?  @relation("actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  subjectId  String?   @map("subject_id") @db.Uuid
-  subject    AppUser?  @relation("subject", fields: [subjectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  plantId    String?   @map("plant_id") @db.Uuid
-  plant      Plant?    @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  action     String
-  occurredAt DateTime  @default(now()) @map("occurred_at") @db.Timestamptz(3)
+model ProductModel {
+  id          String       @id @default(uuid()) @db.Uuid
+  code        String       @unique
+  name        String
+  description String?
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  events      AuditEvent[]
 
+  @@index([name, id])
+  @@map("product_model")
+}
+
+model AuditEvent {
+  productModelId String?       @map("product_model_id") @db.Uuid
+  productModel   ProductModel? @relation(fields: [productModelId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  customerId     String?       @map("customer_id") @db.Uuid
+  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  dealerId       String?       @map("dealer_id") @db.Uuid
+  dealer         Dealer?       @relation(fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  stateId        String?       @map("state_id") @db.Uuid
+  state          State?        @relation(fields: [stateId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  zoneId         String?       @map("zone_id") @db.Uuid
+  zone           Zone?         @relation(fields: [zoneId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  id             String        @id @default(uuid()) @db.Uuid
+  actorId        String?       @map("actor_id") @db.Uuid
+  actor          AppUser?      @relation("actor", fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  subjectId      String?       @map("subject_id") @db.Uuid
+  subject        AppUser?      @relation("subject", fields: [subjectId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  plantId        String?       @map("plant_id") @db.Uuid
+  plant          Plant?        @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  action         String
+  occurredAt     DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([productModelId, occurredAt])
   @@index([customerId, occurredAt])
   @@index([dealerId, occurredAt])
   @@index([zoneId, occurredAt])

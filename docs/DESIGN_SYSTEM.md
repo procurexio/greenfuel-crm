@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Product catalog
+
+Master Data uses the existing directory with responsive model rows. The Plant Admin reference catalog omits create, edit, lifecycle controls and audit history. A missing-model message explains the IT handoff.
+
 ## Phase 12A.1 administration
 
 Global and plant overviews identify responsibility. Employees, Customers and Dealers show the active administration context. Shared profiles explain when IT must intervene. Navigation includes only implemented routes. Preserve delayed sidebar feedback.

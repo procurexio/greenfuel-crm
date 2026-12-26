@@ -14,6 +14,7 @@ export async function Workspace({
   page:
     | "Home"
     | "Account"
+    | "Product Models"
     | "Plants"
     | "Employees"
     | "Zones"

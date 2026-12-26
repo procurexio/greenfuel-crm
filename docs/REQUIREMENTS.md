@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 12B.1
+
+IT alone creates and maintains product models across the organization. Plant Admins receive read-only reference access including inactive history. No categories, specifications, serialized products or warranty decisions are implied.
+
 ## Phase 12A.1 — controlling organizational requirement
 
 IT governs the application, organizational reference data and Plant Admin access. Plant Admins manage operational staff, dealer profiles and linked customers under the current [permissions matrix](PERMISSIONS.md). This takes precedence over older exclusive global administration or read-only plant defaults. Existing global reporting and oversight requirements remain. No operational bypass, impersonation or employee registration.

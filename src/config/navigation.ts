@@ -18,9 +18,13 @@ const pages = [
 ] as const;
 export function navigation(user: Identity | null) {
   if (!hasAccountAccess(user)) return [];
+  const catalog = directoryScope(user, "models.read")
+    ? [{ title: "Product Models", href: "/administration/models" }]
+    : [];
   const visible = directoryScope(user, "customers.manage")
     ? [
         ...pages,
+        ...catalog,
         { title: "Customers", href: "/administration/customers" },
         { title: "Dealers", href: "/administration/dealers" },
       ]

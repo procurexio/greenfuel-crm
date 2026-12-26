@@ -1,5 +1,9 @@
 # GreenFuel CRM
 
+## Product Models
+
+Open [Product Models](http://127.0.0.1:3000/administration/models) after migration 0005. IT maintains one catalog across all plants. Plant Admins can search and view details. Send missing model codes and names to IT through the existing internal channel.
+
 ## Who manages what
 
 The Application Administrator is IT. Use Employees to onboard a Plant Admin and assign active plants. Plant Admins use Employees, Customers and Dealers for daily operations. For cross-plant matches or shared corrections, provide a reference through the existing authorized IT channel. See [current permissions](docs/PERMISSIONS.md).

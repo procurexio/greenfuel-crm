@@ -78,7 +78,9 @@ export function Navigation({
               strokeWidth="1.8"
               strokeLinejoin="round"
             >
-              {title === "Customers" ? (
+              {title === "Product Models" ? (
+                <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5" />
+              ) : title === "Customers" ? (
                 <path d="M3 20v-3q0-5 6-5t6 5v3H3ZM9 10a4 4 0 1 0 0-8 4 4 0 1 0 0 8ZM16 7h6m-6 4h6m-4 4h4" />
               ) : title === "Dealers" ? (
                 <path d="M3 10l2-7h14l2 7H3Zm2 0v11h14V10M9 21v-7h6v7" />

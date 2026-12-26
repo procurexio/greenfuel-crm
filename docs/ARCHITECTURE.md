@@ -1,5 +1,9 @@
 # System architecture
 
+## Product catalog
+
+The products feature separates Zod commands, repository projections, transactional service authorization and presentation. The catalog has no plant owner. Future product-units commands must recheck model eligibility and independent unit registration permissions.
+
 ## Phase 12A.1 delegation
 
 The policy map resolves staff.manage, customers.manage and dealers.manage against current plant grants. Page and action checks precede service checks. Each command reloads identity and tests the target, role and allowed fields inside a serializable transaction. Shared account checks use all current memberships. Only authorized memberships and scoped activity are presented. Scope applies before list counts, pagination, detail lookup and contact duplicate warnings.

@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 12B.1 on main from d1b1745
+
+Central catalog, immutable codes, IT-only changes and audit history, read-only plant references and missing-model handoff implemented. Operator separately approved and verified 0005 on test and development. No real models seeded. Local verify passed including 65 unit tests, static checks, Prisma, production build and two public browser cases. Fixed a test selector matching the sort option before the form arrived. Rechecked lint and types and confirmed the operator rerun passed seven Admin tests, four authenticated/public Edge tests and one mock Outbox test. Reviewed 320px and 1280px previews. Offline dependencies and Git exclusions checked. Existing Vite module warning remains. Fresh bootstrap tests excluded on retained fixtures. Next resolve unit scope and serial rules.
+
 ## Phase 12A.1 on main from a6a71c5
 
 Implemented delegated staff, customer and dealer administration with one-plant profile controls, scoped audit views and IT-only cross-plant dealer routing. No database, grant, role identifier or production changes. Reviewed IT and Plant Admin previews at 320 and 1280 pixels.

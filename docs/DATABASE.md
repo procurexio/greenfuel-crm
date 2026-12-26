@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## 0005_catalog
+
+Organization-wide product_model extends the design UUID, unique code, name and active flag with optional description and created_at / updated_at (timestamptz milliseconds). Stable normalized codes and nonblank names are checked in PostgreSQL. Name and UUID order supports pagination. Nullable audit_event.product_model_id references the catalog with restrictive deletion and a subject/time index. No plant ownership, seed data or lookup category. App privileges are SELECT, INSERT and UPDATE of name, description, active and updated_at. No code edits, deletes or truncation. Future new units must check active status transactionally while existing references survive retirement.
+
 ## Phase 12A.1 compatibility
 
 No migration, role key, grant or data conversion required. Existing active Membership and CustomerPlant rows, Dealer.plantId and AuditEvent.plantId establish boundaries. Scoped activity excludes events without a matching plant. Existing global administrator triggers remain in force. Access changes and audits commit together. No bulk reassignment.

@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Missing product model
+
+The Plant Admin checks the catalog including inactive results. Send the missing code, model name and supporting reference to IT through the existing authorized channel. IT verifies uniqueness and either corrects descriptive fields, restores availability or creates a model. Never substitute an unrelated model. No request queue or automatic alerts.
+
 ## Operational ownership
 
 Plant Admins own local onboarding and service administration. Route shared corrections and out-of-scope customer matches to IT for verification and an audited edit or association. Existing complaint ownership must survive dealer rerouting. Future complaint registration, assignments, RTP decisions, SLA monitoring and policy-dependent closure belong to the Plant Admin. Engineers perform assigned visits, Plant Team handles receipt and BRC handles repair. No operational workflow launched here.

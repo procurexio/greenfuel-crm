@@ -20,6 +20,7 @@ export function Directory({
   count,
   children,
   controls,
+  section = "Administration",
   canCreate = true,
 }: {
   path: string;
@@ -34,6 +35,7 @@ export function Directory({
   count: number;
   children: ReactNode;
   controls?: ReactNode;
+  section?: string;
   canCreate?: boolean;
 }) {
   const { page, q, status } = filters;
@@ -52,7 +54,7 @@ export function Directory({
     <section className="grid min-w-0 gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-sm text-muted-foreground">Administration</p>
+          <p className="text-sm text-muted-foreground">{section}</p>
           <h2 className="text-2xl font-semibold">{title} directory</h2>
         </div>
         {canCreate && (

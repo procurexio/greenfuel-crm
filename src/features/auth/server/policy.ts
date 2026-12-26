@@ -3,12 +3,15 @@ import type { Identity, Grant } from "../identity";
 
 const rights = {
   APPLICATION_ADMIN: [
+    "models.read",
+    "models.manage",
     "access.manage",
     "audit.read",
     "settings.manage",
     "reports.global",
   ],
   PLANT_ADMIN: [
+    "models.read",
     "staff.manage",
     "customers.manage",
     "dealers.manage",
@@ -72,7 +75,7 @@ export function hasAccountAccess(actor: Identity | null) {
   );
 }
 export type DirectoryPermission =
-  "staff.manage" | "customers.manage" | "dealers.manage";
+  "models.read" | "staff.manage" | "customers.manage" | "dealers.manage";
 export type DirectoryScope = { global: boolean; ids: string[] };
 export const operationalRoles: Grant["role"][] = [
   "FIELD_ENGINEER",

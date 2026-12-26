@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Product Models
+
+Protected /administration/models accepts q, status, sort (code or name), page, id and IT-only new=1. saveModel accepts create, edit, activate and deactivate. Immutable code edits are rejected. There is no public endpoint.
+
 ## Phase 12A.1 delegated actions
 
 saveEmployee, saveCustomer and saveDealer check live actor permissions. Employee IDs, plant IDs, role values and form parameters are untrusted. The customer links action updates only authorized associations while preserving others. After loss of visibility the action returns to the directory. Plant and geography actions remain global. No public API added.

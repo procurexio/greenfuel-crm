@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Catalog checks
+
+Use scripts/migrate-catalog.ps1 with separately authorized test and development stages. Run the Admin suite against retained test fixtures after building. Exercise both catalog views, forged create routes, action denials, inactive history, restricted updates, rollback, code uniqueness and pagination.
+
 ## Phase 12A.1 verification
 
 Run npm run verify and isolated Admin, Browser and mock Outbox suites. Delegation tests exercise direct action denials, mixed roles, scoped lifecycle, shared corrections, membership removal, duplicate protections, session invalidation and audited routing. Compare the IT and Plant Admin private previews. Preserve the retained fixture and never rerun empty-installation bootstrap on it.

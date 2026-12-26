@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 12B.1 — confirmed catalog authority
+
+Decision 1 supersedes open model creation authority in 12A.1. Only the Application Administrator (IT) administers the central catalog and reviews model audits. Plant Admins may search, inspect and later select active models. Inactive references remain available for history. No direct catalog access for other roles. Serialized registry, ownership and warranty decisions remain separate.
+
 ## Phase 12A.1 — confirmed organizational hierarchy
 
 Aman confirmed IT governance by APPLICATION_ADMIN and operational responsibility by PLANT_ADMIN. This supersedes the exclusive employee administration defaults of Phase 11 and read-only contact rights of Phase 12A below. Earlier records remain historical. Plant Admins can change profiles and status only for staff or customers at exactly one authorized plant, even if they administer every linked plant. Shared changes are limited to local operational grants or customer links with at least one remaining. IT controls identity corrections, cross-plant matching and dealer transfers. No exceptional access path or new role is approved.

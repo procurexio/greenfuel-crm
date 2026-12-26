@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 12B.1
+
+Added the central product catalog, IT-only model management, read-only plant reference views, model audit history, incremental SQL and synthetic tests.
+
 ## Phase 12A.1
 
 Delegated operational staff, linked customer and routed dealer administration to Plant Admins. Restricted shared profile changes, role grants, scoped activity and routing. Preserved global plant and geographic governance and the existing database schema.
