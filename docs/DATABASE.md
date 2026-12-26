@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 15
+
+0009_field_visits extends complaint and status-event checks. field_visit is an append-only schedule, reschedule and report log linked to the acting assignment. Complaint version orders events across assignments. Each write checks version and active assignment and commits visit, workflow status and audit together. Calendar dates and optional local HH:mm preserve the entered plan. Recording instants use timestamptz. Runtime privileges are SELECT and INSERT only.
+
 ## Phase 14
 
 0008_assignments adds restrictive references to complaint and employee IDs, one open row per complaint via a partial unique index, history and engineer queue indexes, and ASSIGNED in both status checks. Serializable writes check complaint version and plant access. A transfer records the previous end and new start at the transaction timestamp. Runtime can read and insert assignments and update only their end time. Additional column grants cover complaint status and delivery address recovery.

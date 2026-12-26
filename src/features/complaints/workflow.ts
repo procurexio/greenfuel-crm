@@ -1,15 +1,18 @@
 import "server-only";
 import type { Transaction } from "../auth/server/repository";
 import { RuleError } from "../admin/schemas";
-export async function transitionToAssigned(
+import {
+  assignedStates,
+  canSchedule,
+  type VisitCommand,
+} from "../field-visits/schemas";
+type Current = { id: string; version: number; status: string };
+async function transition(
   tx: Transaction,
-  row: { id: string; version: number; status: string },
+  row: Current,
   actorId: string,
-  transfer: boolean,
+  status: string,
 ) {
-  if (row.status !== (transfer ? "ASSIGNED" : "NEW"))
-    throw new RuleError("Refresh to review the current complaint status.");
-  const status = "ASSIGNED";
   await tx.complaint.update({
     where: { id: row.id, version: row.version, status: row.status },
     data: { status, version: { increment: 1 } },
@@ -18,4 +21,37 @@ export async function transitionToAssigned(
   await tx.complaintStatusEvent.create({
     data: { complaintId: row.id, actorId, status },
   });
+}
+export function transitionToAssigned(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  transfer: boolean,
+) {
+  if (
+    transfer
+      ? !assignedStates.some((s) => s === row.status)
+      : row.status !== "NEW"
+  )
+    throw new RuleError("Refresh to review the current complaint status.");
+  return transition(tx, row, actorId, transfer ? row.status : "ASSIGNED");
+}
+export function transitionVisit(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  command: VisitCommand,
+) {
+  if (
+    command.kind === "schedule"
+      ? !canSchedule(row.status)
+      : row.status !== "VISIT_SCHEDULED"
+  )
+    throw new RuleError("Refresh to review the current visit.");
+  return transition(
+    tx,
+    row,
+    actorId,
+    command.kind === "report" ? command.outcome : "VISIT_SCHEDULED",
+  );
 }

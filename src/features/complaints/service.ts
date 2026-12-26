@@ -1,3 +1,4 @@
+import { assignedStates } from "../field-visits/schemas";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -21,7 +22,7 @@ export function saveComplaint(token: string, input: Record<string, unknown>) {
           version,
           status:
             action === "identify"
-              ? { in: ["NEW", "ASSIGNED"] }
+              ? { in: ["NEW", ...assignedStates] }
               : initialStatus(),
           ...(!scope.global && { plantId: { in: scope.ids } }),
         },

@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 15
+
+Only the current engineer with an active account and plant membership can write visits. History survives reassignment. Earlier service details require the same linked unit, customer and plant, with no registry browsing. Plant Admins review visit evidence and same-plant serial matches. IT has global read visibility. Neither can change serials from this workflow.
+
 ## Phase 14
 
 A Plant Admin assigns or transfers only within an authorized active plant. IT sees assignment history globally and cannot assign. My Complaints requires a live Field Engineer grant in the complaint plant and a current assignment to the session user on each server read. No directory access follows. Deactivation and removal of the relevant engineer membership require prior transfers.

@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 15
+
+My Complaints detail accepts schedule, reschedule and report through submitVisit. The server resolves the current session, complaint ID, assignment ID and version. No client status or employee identity is accepted. Admin complaint filters include visit states and pending serial evidence.
+
 ## Phase 14
 
 The complaint save action accepts versioned assignment and notification recovery commands. /my-complaints supports search, status and page, with ?id=<complaint UUID> for current-assignment details. Out-of-scope records are unavailable.

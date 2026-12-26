@@ -1,9 +1,18 @@
+import { assignedStates, labels, canSchedule } from "../field-visits/schemas";
+import { Schedule, Report } from "../field-visits/forms";
+import {
+  VisitHistory,
+  PreviousService,
+  planned,
+  day,
+} from "../field-visits/history";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Age } from "../complaints/age";
 import type { queue } from "./queue";
 export function QueueView({
+  visits,
   rows,
   id,
   q,
@@ -12,6 +21,11 @@ export function QueueView({
   more,
 }: Awaited<ReturnType<typeof queue>>) {
   if (id && !rows.length) notFound();
+  const latest = visits?.history[0];
+  const context =
+    visits && id
+      ? { id, version: visits.version, assignmentId: visits.assignmentId }
+      : null;
   const path = "/my-complaints";
   const link = (page: number) =>
     path + "?" + new URLSearchParams({ q, status, page: String(page) });
@@ -35,7 +49,11 @@ export function QueueView({
             Status
             <select defaultValue={status} name="status">
               <option value="">All current</option>
-              <option value="ASSIGNED">Assigned</option>
+              {assignedStates.map((s) => (
+                <option key={s} value={s}>
+                  {labels[s]}
+                </option>
+              ))}
             </select>
           </label>
           <button className="secondary">Apply filters</button>
@@ -49,8 +67,7 @@ export function QueueView({
             <Age at={r.registeredAt} />
           </div>
           <p className="text-sm text-muted-foreground">
-            {r.status === "ASSIGNED" ? "Assigned" : r.status} ·{" "}
-            {r.assignedAt.toISOString()}
+            {labels[r.status]} · {r.assignedAt.toISOString()}
           </p>
           <strong>{r.customer}</strong>
           <p>{r.location}</p>
@@ -68,6 +85,47 @@ export function QueueView({
                 {r.detail.identification}
               </p>
               <p className="whitespace-pre-wrap">{r.detail.description}</p>
+              {context && visits && (
+                <div className="grid min-w-0 gap-4" key={context.version}>
+                  {canSchedule(r.status) && (
+                    <Schedule
+                      reschedule={false}
+                      context={context}
+                      date={latest?.followUp ? day(latest.followUp) : undefined}
+                    />
+                  )}
+                  {r.status === "VISIT_SCHEDULED" && latest && (
+                    <>
+                      <p className="font-semibold">
+                        Scheduled · {planned(latest)}
+                      </p>
+                      <Report
+                        context={context}
+                        scheduled={planned(latest)}
+                        issue={r.issue}
+                      />
+                      <Schedule
+                        reschedule
+                        context={context}
+                        date={day(latest.plannedDate)}
+                        time={latest.plannedTime}
+                      />
+                    </>
+                  )}
+                  {r.status === "RESOLVED_SITE" && (
+                    <p>Site resolution recorded. Final closure pending.</p>
+                  )}
+                  {r.status === "RTP_RECOMMENDED" && (
+                    <p>Plant repair recommended. Approval pending.</p>
+                  )}
+                  <VisitHistory
+                    events={visits.history}
+                    registered={visits.registered}
+                    reported={r.serial}
+                  />
+                  <PreviousService cases={visits.previous} />
+                </div>
+              )}
             </>
           ) : (
             <Link className="primary mt-2" href={path + "?id=" + r.id}>

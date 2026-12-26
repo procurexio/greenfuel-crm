@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 15
+
+Preserve reported, registered and observed serials separately. Case-sensitive discrepancies, unavailable inspection serials and observations without verified links appear in Pending verification. A later match cannot clear earlier evidence automatically. Review is read-only until correction authority and adjudication rules are approved. One upcoming appointment at a time and explicit scheduling of follow-ups are implementation defaults.
+
 ## Phase 13
 
 Keep unlisted models on the complaint until IT associates an approved catalog entry. That decision alone cannot verify a unit. Unknown serials remain nullable. No changes to registry uniqueness or ownership.

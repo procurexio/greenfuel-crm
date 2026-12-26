@@ -1,3 +1,5 @@
+import { assignedStates, labels } from "../field-visits/schemas";
+import { VisitHistory } from "../field-visits/history";
 import { AssignmentPanel } from "../assignments/panel";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
@@ -36,6 +38,7 @@ export function ComplaintView({
   plants,
   rows,
   more,
+  visits,
   panel,
 }: Listing) {
   if (f.id && !r) notFound();
@@ -59,8 +62,8 @@ export function ComplaintView({
         <Card className="min-w-0 px-5 wrap-anywhere">
           <h2 className="text-xl font-semibold">{r.reference}</h2>
           <p>
-            {r.status === "NEW" ? "New Complaint" : "Assigned"} ·{" "}
-            <Age at={r.registeredAt} /> · {r.identification}
+            {labels[r.status]} · <Age at={r.registeredAt} /> ·{" "}
+            {r.identification}
           </p>
           {panel && (
             <AssignmentPanel
@@ -88,6 +91,13 @@ export function ComplaintView({
               ...current,
             }}
           />
+          <VisitHistory
+            events={visits}
+            registered={
+              r.unit?.plantId === r.plantId ? r.unit.serialCanonical : null
+            }
+            reported={r.reportedSerial}
+          />
           <details>
             <summary className="cursor-pointer font-semibold">
               Original intake
@@ -99,8 +109,7 @@ export function ComplaintView({
           <h3 className="font-semibold">Status history</h3>
           {r.history.map((h) => (
             <p key={h.id}>
-              {h.status === "NEW" ? "New Complaint" : h.status} ·{" "}
-              {h.occurredAt.toISOString()}
+              {labels[h.status]} · {h.occurredAt.toISOString()}
             </p>
           ))}
           {global && r.identification === "Pending model" && (
@@ -197,11 +206,15 @@ export function ComplaintView({
           </select>
         </label>
         <label>
-          Assignment
+          Complaint status
           <select name="status" defaultValue={f.status}>
             <option value="">All complaints</option>
             <option value="NEW">Unassigned</option>
-            <option value="ASSIGNED">Assigned</option>
+            {assignedStates.map((s) => (
+              <option key={s} value={s}>
+                {labels[s]}
+              </option>
+            ))}
           </select>
         </label>
         <button className="secondary">Apply filters</button>
@@ -230,7 +243,7 @@ export function ComplaintView({
             </div>
             <div>
               {row.complaintDate.toISOString().slice(0, 10)} · {row.source}
-              <p>{row.status === "NEW" ? "New Complaint" : row.status}</p>
+              <p>{labels[row.status]}</p>
               <Age at={row.registeredAt} />
             </div>
           </Link>

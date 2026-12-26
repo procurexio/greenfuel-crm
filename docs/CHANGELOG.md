@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 15
+
+Added repeated visit scheduling, mobile reports, serial observation review, previous product service, status filters and transfer-safe history. Added migration 0009 and docs/HANDOFF.md.
+
 ## Phase 14
 
 Added assignment and reasoned transfers, employee offboarding checks, scoped My Complaints, history, delivery warnings and recovery. Reused the existing SMTP worker and outbox.

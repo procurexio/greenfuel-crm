@@ -1,4 +1,6 @@
 import "server-only";
+import { adminVisits } from "../field-visits/repository";
+import { pending } from "../field-visits/schemas";
 import { assignmentPanel } from "../assignments/repository";
 import { transaction } from "../auth/server/repository";
 import { directoryActor } from "../auth/server/service";
@@ -77,6 +79,7 @@ export function complaints(token: string, input: unknown) {
           include: {
             plant,
             model: { select: { name: true, code: true } },
+            unit: { select: { serialCanonical: true, plantId: true } },
             previous: { select: { reference: true } },
             history: { orderBy: { occurredAt: "asc" } },
           },
@@ -119,7 +122,26 @@ export function complaints(token: string, input: unknown) {
               ...(f.plantId && { plantId: f.plantId }),
               status: f.status || undefined,
               source: f.source || undefined,
-              identification: f.identification || undefined,
+              ...(f.identification === "Pending verification"
+                ? {
+                    AND: [
+                      {
+                        OR: [
+                          { identification: f.identification },
+                          {
+                            assignments: {
+                              some: {
+                                visits: {
+                                  some: { verification: { in: pending } },
+                                },
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    ],
+                  }
+                : { identification: f.identification || undefined }),
               ...(f.q && {
                 OR: [
                   { reference: match },
@@ -157,6 +179,7 @@ export function complaints(token: string, input: unknown) {
       models,
       form,
       record,
+      visits: record ? await adminVisits(tx, record) : [],
       panel: record ? await assignmentPanel(tx, record, global) : null,
       rows: rows.slice(0, size),
       more: rows.length > size,

@@ -352,18 +352,48 @@ model ComplaintStatusEvent {
 }
 
 model Assignment {
-  id          String    @id @default(uuid()) @db.Uuid
-  complaintId String    @map("complaint_id") @db.Uuid
-  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  engineerId  String    @map("engineer_id") @db.Uuid
-  engineer    AppUser   @relation("Engineer", fields: [engineerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  assignedBy  String    @map("assigned_by") @db.Uuid
-  dispatcher  AppUser   @relation("Dispatcher", fields: [assignedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  assignedAt  DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
-  endedAt     DateTime? @map("ended_at") @db.Timestamptz(3)
+  visits      FieldVisit[]
+  id          String       @id @default(uuid()) @db.Uuid
+  complaintId String       @map("complaint_id") @db.Uuid
+  complaint   Complaint    @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  engineerId  String       @map("engineer_id") @db.Uuid
+  engineer    AppUser      @relation("Engineer", fields: [engineerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  assignedBy  String       @map("assigned_by") @db.Uuid
+  dispatcher  AppUser      @relation("Dispatcher", fields: [assignedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  assignedAt  DateTime     @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  endedAt     DateTime?    @map("ended_at") @db.Timestamptz(3)
   reason      String?
 
   @@index([complaintId, assignedAt])
   @@index([engineerId, endedAt, assignedAt])
   @@map("assignment")
+}
+
+model FieldVisit {
+  id             String     @id @default(uuid()) @db.Uuid
+  assignmentId   String     @map("assignment_id") @db.Uuid
+  assignment     Assignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  version        Int
+  kind           String
+  recordedAt     DateTime   @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  plannedDate    DateTime   @map("planned_date") @db.Date
+  plannedTime    String?    @map("planned_time")
+  reason         String?
+  actualDate     DateTime?  @map("actual_date") @db.Date
+  available      Boolean?
+  inspected      Boolean?
+  observedSerial String?    @map("observed_serial")
+  verification   String?
+  condition      String?
+  problem        String?
+  findings       String?
+  repair         String?
+  resolution     String?
+  outcome        String?
+  followUp       DateTime?  @map("follow_up") @db.Date
+  remarks        String?
+
+  @@unique([assignmentId, version])
+  @@index([verification])
+  @@map("field_visit")
 }

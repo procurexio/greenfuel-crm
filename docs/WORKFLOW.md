@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Phase 15
+
+ASSIGNED, CUSTOMER_UNAVAILABLE and FOLLOW_UP allow scheduling. VISIT_SCHEDULED permits a reasoned reschedule or one report. Each report consumes the pending appointment. Further Visit Required suggests the recorded follow-up date for the next schedule. Customer Not Available leaves the complaint open. RESOLVED_SITE awaits closure policy. RTP_RECOMMENDED awaits Phase 16. Reassignments preserve visit status, pending appointment and registration-based age.
+
 ## Phase 14
 
 Filter Unassigned, open the complaint and confirm an eligible engineer. Workload counts current assignments at this plant. NEW becomes ASSIGNED. Reassignment requires another engineer and a reason. It ends the previous row, records another ASSIGNED event and preserves the reference and registration clock. Use the outstanding complaint links on Employees to transfer work individually before offboarding. No automatic transfers or visits.

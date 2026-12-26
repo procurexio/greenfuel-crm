@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 15
+
+The assigned Field Engineer schedules visits, records attempts and reports inspection, observed serial, findings, repairs and outcomes. Rescheduling needs a reason. Customer unavailability requires attempt remarks. Record parts only in visit remarks. Site resolution preserves repair and resolution details. A referral records the reason for plant repair.
+
 ## Phase 13
 
 Plant Admins capture manual call, WhatsApp, email and dealer reports. Search linked customers or add one inline with shared-contact confirmation. Select a scoped serial, register a verified unit inline with an active model, or preserve a pending report without creating a unit. Unlisted models go to IT. Never fabricate serials.

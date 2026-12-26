@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 15 proposal
+## Phase 16 proposal
 
-Review visit scheduling, mobile reporting and exceptions for current Field Engineer assignments. Warranty, replacement and transfers of ownership remain deferred.
+Review RTP Request and Plant Administrator Approval. See HANDOFF.md for Phase 15 boundaries.
 
 ## After Phase 12B.2
 

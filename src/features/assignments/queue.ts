@@ -1,4 +1,6 @@
 import "server-only";
+import { visitHistory, productHistory } from "../field-visits/repository";
+import { assignedStates } from "../field-visits/schemas";
 import { z } from "zod";
 import { transaction, sessionOwner } from "../auth/server/repository";
 import { digestToken } from "../auth/server/session";
@@ -15,7 +17,7 @@ export function queue(token: string, input: unknown) {
         id: z.uuid().optional(),
         q: z.string().trim().max(128).default(""),
         page: z.coerce.number().int().positive().max(100000).default(1),
-        status: z.enum(["", "ASSIGNED"]).default(""),
+        status: z.enum(["", ...assignedStates]).default(""),
       })
       .parse(input);
     const match = { contains: q, mode: "insensitive" as const };
@@ -39,10 +41,16 @@ export function queue(token: string, input: unknown) {
         },
       },
       select: {
+        id: true,
         assignedAt: true,
         complaint: {
           select: {
             id: true,
+            version: true,
+            plantId: true,
+            customerId: true,
+            unitId: true,
+            unit: { select: { serialCanonical: true, plantId: true } },
             registeredAt: true,
             customerName: true,
             reference: true,
@@ -60,7 +68,21 @@ export function queue(token: string, input: unknown) {
       skip: id ? 0 : (page - 1) * size,
       take: id ? 1 : size + 1,
     });
+    const current = id ? rows[0] : undefined;
+    const c = current?.complaint;
+    const visits =
+      current && c
+        ? {
+            assignmentId: current.id,
+            version: c.version,
+            registered:
+              c.unit?.plantId === c.plantId ? c.unit.serialCanonical : null,
+            history: await visitHistory(tx, c.id),
+            previous: await productHistory(tx, c),
+          }
+        : null;
     return {
+      visits,
       id,
       q,
       status,

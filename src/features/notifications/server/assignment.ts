@@ -7,7 +7,7 @@ export async function assignmentMessage(db: PrismaClient, job: Job) {
       id: job.eventId,
       engineerId: job.recipientId,
       endedAt: null,
-      complaint: { plantId: job.plantId, status: "ASSIGNED" },
+      complaint: { plantId: job.plantId, status: { not: "NEW" } },
     },
     select: {
       assignedAt: true,

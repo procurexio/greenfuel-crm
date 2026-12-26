@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 15
+
+On main from 788f775. Field visits implemented. Operator confirmed 0009_field_visits and grants on greenfuel_test and greenfuel_dev and the focused synthetic Visits scenario. Prisma format, validation and generation, TypeScript, targeted lint and formatting, 13 unit tests and one static 320px Edge layout check passed. No full browser session, regression suite or production build. See HANDOFF.md. Next review Phase 16 RTP Request and Plant Administrator Approval.
+
 ## Phase 14
 
 On main from be1a2c1. Implemented assignments, transfers, offboarding safeguards, engineer queue and transactional notifications. Operator confirmed 0008 and grants on test and development, and the focused test database assignment scenario with mock mail. Prisma formatting, generation and validation, TypeScript, targeted ESLint, 16 unit tests and a 320px Edge check of static queue markup passed. No live mail, authenticated browser run, full regression or production build. Next review Phase 15 Field Engineer Visit Management.
