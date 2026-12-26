@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 12B.2 — approved physical unit rules
+
+Plant Admins register verified units for an authorized plant using an active catalog model. IT reads globally. No other standalone visibility. Preserve the submitted serial, trim only outer ASCII spaces for a globally unique case-sensitive key of 1–128 printable ASCII characters. Preserve zeros, punctuation and internal spaces. Unknown or unverified intake remains separate. Optional linked customer and routed dealer are fixed at registration. Corrections and transfers require a future decision. Only invoice reference, purchase date and remarks are editable.
+
 ## Phase 12B.1 — confirmed catalog authority
 
 Decision 1 supersedes open model creation authority in 12A.1. Only the Application Administrator (IT) administers the central catalog and reviews model audits. Plant Admins may search, inspect and later select active models. Inactive references remain available for history. No direct catalog access for other roles. Serialized registry, ownership and warranty decisions remain separate.

@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## 0006_units
+
+ProductUnit uses a UUID and immutable original and canonical serial strings. PostgreSQL C collation, a trim and printable-ASCII check and a unique index enforce case-sensitive identity under concurrency. Restricted references link the active model, registering plant and optional customer and dealer. Indexes cover scope with serial, references and unit audit time. Access to linked personal data is rechecked on read. Runtime SELECT, INSERT and UPDATE(invoice_ref, purchase_date, remarks, updated_at) only. No hard deletion, identity overwrite or customer reassignment. No relationship requiring future complaints to have a verified unit.
+
 ## 0005_catalog
 
 Organization-wide product_model extends the design UUID, unique code, name and active flag with optional description and created_at / updated_at (timestamptz milliseconds). Stable normalized codes and nonblank names are checked in PostgreSQL. Name and UUID order supports pagination. Nullable audit_event.product_model_id references the catalog with restrictive deletion and a subject/time index. No plant ownership, seed data or lookup category. App privileges are SELECT, INSERT and UPDATE of name, description, active and updated_at. No code edits, deletes or truncation. Future new units must check active status transactionally while existing references survive retirement.

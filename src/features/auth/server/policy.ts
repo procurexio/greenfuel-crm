@@ -5,6 +5,7 @@ const rights = {
   APPLICATION_ADMIN: [
     "models.read",
     "models.manage",
+    "units.read",
     "access.manage",
     "audit.read",
     "settings.manage",
@@ -12,6 +13,8 @@ const rights = {
   ],
   PLANT_ADMIN: [
     "models.read",
+    "units.read",
+    "units.manage",
     "staff.manage",
     "customers.manage",
     "dealers.manage",
@@ -75,7 +78,12 @@ export function hasAccountAccess(actor: Identity | null) {
   );
 }
 export type DirectoryPermission =
-  "models.read" | "staff.manage" | "customers.manage" | "dealers.manage";
+  | "units.read"
+  | "units.manage"
+  | "models.read"
+  | "staff.manage"
+  | "customers.manage"
+  | "dealers.manage";
 export type DirectoryScope = { global: boolean; ids: string[] };
 export const operationalRoles: Grant["role"][] = [
   "FIELD_ENGINEER",
@@ -87,7 +95,8 @@ export function directoryScope(
   permission: DirectoryPermission,
 ): DirectoryScope | null {
   if (!actor || !hasAccountAccess(actor)) return null;
-  if (permits(actor, "access.manage")) return { global: true, ids: [] };
+  if (permits(actor, "access.manage"))
+    return permission === "units.manage" ? null : { global: true, ids: [] };
   const ids = actor.grants.flatMap((g) =>
     g.plantId && permits(actor, permission, { plantId: g.plantId })
       ? [g.plantId]

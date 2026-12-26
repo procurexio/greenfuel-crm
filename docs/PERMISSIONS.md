@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 12B.2
+
+units.read is global for IT and scoped to the registering plant for Plant Admins. units.manage is Plant Admin only. Creation checks active plant and model, optional active customer link and dealer route. Even IT cannot change identity or ownership here. Edits by the registering plant are limited to invoice, purchase date and remarks. Out-of-scope duplicates disclose no plant or contact details.
+
 ## Phase 12B.1
 
 APPLICATION_ADMIN has models.read and models.manage globally, including model history. An active PLANT_ADMIN membership grants models.read across the catalog only. No mutation or audit visibility follows from operational administration. All other roles lack direct catalog access.

@@ -1,5 +1,9 @@
 # Testing strategy and acceptance
 
+## Verified units
+
+After separate stage approvals use scripts/migrate-units.ps1. Admin tests cover concurrent duplicates, preserved case, reference validation, historical selection, hidden dealer details after routing changes, immutable columns, rollback and responsive registration. Use synthetic references only.
+
 ## Catalog checks
 
 Use scripts/migrate-catalog.ps1 with separately authorized test and development stages. Run the Admin suite against retained test fixtures after building. Exercise both catalog views, forged create routes, action denials, inactive history, restricted updates, rollback, code uniqueness and pagination.

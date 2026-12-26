@@ -1,5 +1,9 @@
 # Development roadmap
 
+## After Phase 12B.2
+
+Review ownership evidence and history boundaries before any reassignment. Serial identity correction, transfers, replacement serial lineage, cross-plant history and warranty decisions remain separate.
+
 ## Next review after Phase 12A.1
 
 Proposed 12B and 12C split gives IT catalog governance, global visibility and controlled identity corrections. Plant Admins register and look up authorized units and manage permitted associations. Field Engineers record observations, Plant Team verifies receipt and BRC sees permitted repair history. Decision 1 confirms IT-only catalog administration. Confirm serial normalization, editable fields, ownership transfers, history scope, warranty and replacement rules first. Future reports and exports require explicit global or scoped authorization.

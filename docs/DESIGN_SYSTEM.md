@@ -1,5 +1,9 @@
 # UI/UX design system — proposal
 
+## Product Units
+
+Show serials with preserved internal spaces. The model status filter includes retired references. Registration explains permanent fields and requires confirmation. Detail screens keep identity fixed and separate IT oversight from plant editing.
+
 ## Product catalog
 
 Master Data uses the existing directory with responsive model rows. The Plant Admin reference catalog omits create, edit, lifecycle controls and audit history. A missing-model message explains the IT handoff.

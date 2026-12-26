@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Unit registry
+
+Protected /administration/units accepts q (case-sensitive serial or model substring), model status, sort (serial or model), page, id or new=1. The strict saveUnit action handles register and edit. Unknown and out-of-scope IDs produce the same missing detail. No public serial service.
+
 ## Product Models
 
 Protected /administration/models accepts q, status, sort (code or name), page, id and IT-only new=1. saveModel accepts create, edit, activate and deactivate. Immutable code edits are rejected. There is no public endpoint.

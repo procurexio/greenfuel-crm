@@ -55,6 +55,7 @@ export async function browserCheck(
   worker: string,
   path: string,
   run: (page: Page, width: number) => Promise<void>,
+  scopedRun?: (page: Page, width: number) => Promise<void>,
 ) {
   const origin = "http://127.0.0.1:3196";
   const server = spawn(
@@ -115,7 +116,8 @@ export async function browserCheck(
         await page.waitForURL(origin + "/login");
         await identity(worker);
         await page.goto(origin + path);
-        if (path === "/administration/models") {
+        if (scopedRun) await scopedRun(page, width);
+        else if (path === "/administration/models") {
           await page.getByText("Reference catalog").waitFor();
           expect(await page.getByText("+ Add Product Model").count()).toBe(0);
           await capture(page, "catalog-reference");

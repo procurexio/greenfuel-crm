@@ -1,5 +1,9 @@
 # GreenFuel CRM
 
+## Product Units
+
+Plant Admins register verified units against an active model and authorized plant. Check capitalization and leading zeros before confirming. Customer reference, dealer code and purchase information are optional. IT has global read-only access.
+
 ## Product Models
 
 Open [Product Models](http://127.0.0.1:3000/administration/models) after migration 0005. IT maintains one catalog across all plants. Plant Admins can search and view details. Send missing model codes and names to IT through the existing internal channel.

@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 12B.2
+
+Each verified physical unit has one globally unique case-sensitive serial. Use a central model and one registering plant. Allow optional linked customer and routed dealer at registration. No unverified unit registration. Do not require verified identity as a prerequisite for future complaint intake.
+
 ## Phase 12B.1
 
 IT alone creates and maintains product models across the organization. Plant Admins receive read-only reference access including inactive history. No categories, specifications, serialized products or warranty decisions are implied.

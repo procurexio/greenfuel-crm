@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 12B.2 on main from 0ddd745
+
+Implemented verified unit identity, fixed registration associations, scoped registration and purchase metadata editing. IT reads globally. Operator verified 0006 and grants separately on test and development. Local verify passed including static and Prisma checks, 73 unit tests, production build and two public Edge checks. Operator confirmed Admin, Browser and mock Outbox regression passed separately, including concurrent duplicates and privacy. Reviewed 320px and 1280px previews. Private artifacts excluded. No new dependencies. Next review ownership and warranty scope before the Phase 13 design handoff.
+
 ## Phase 12B.1 on main from d1b1745
 
 Central catalog, immutable codes, IT-only changes and audit history, read-only plant references and missing-model handoff implemented. Operator separately approved and verified 0005 on test and development. No real models seeded. Local verify passed including 65 unit tests, static checks, Prisma, production build and two public browser cases. Fixed a test selector matching the sort option before the form arrived. Rechecked lint and types and confirmed the operator rerun passed seven Admin tests, four authenticated/public Edge tests and one mock Outbox test. Reviewed 320px and 1280px previews. Offline dependencies and Git exclusions checked. Existing Vite module warning remains. Fresh bootstrap tests excluded on retained fixtures. Next resolve unit scope and serial rules.

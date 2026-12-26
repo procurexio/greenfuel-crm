@@ -27,13 +27,15 @@ export async function submit(
   work: (token: string) => Promise<string>,
 ) {
   const token = await adminToken(
-    path === "/administration/employees"
-      ? "staff.manage"
-      : path === "/administration/customers"
-        ? "customers.manage"
-        : path === "/administration/dealers"
-          ? "dealers.manage"
-          : undefined,
+    path === "/administration/units"
+      ? "units.manage"
+      : path === "/administration/employees"
+        ? "staff.manage"
+        : path === "/administration/customers"
+          ? "customers.manage"
+          : path === "/administration/dealers"
+            ? "dealers.manage"
+            : undefined,
   );
   let id;
   try {
@@ -47,6 +49,11 @@ export async function submit(
           ", ",
         )
       );
+    if (
+      path === "/administration/units" &&
+      (error as { code?: string })?.code === "P2002"
+    )
+      return "This serial is already registered. Contact IT for verification.";
     if ((error as { code?: string })?.code === "P2002")
       return "This code, login or membership is already in use.";
     return "Could not save. Check your access and refresh the page.";

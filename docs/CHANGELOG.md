@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 12B.2
+
+Added verified physical units, case-sensitive global uniqueness, registration scope, optional purchase information and audit history. Identity and initial associations are locked.
+
 ## Phase 12B.1
 
 Added the central product catalog, IT-only model management, read-only plant reference views, model audit history, incremental SQL and synthetic tests.

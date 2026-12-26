@@ -20,6 +20,8 @@ export function Directory({
   count,
   children,
   controls,
+  statusLabel = "Status",
+  searchMax = 100,
   section = "Administration",
   canCreate = true,
 }: {
@@ -35,6 +37,8 @@ export function Directory({
   count: number;
   children: ReactNode;
   controls?: ReactNode;
+  statusLabel?: string;
+  searchMax?: number;
   section?: string;
   canCreate?: boolean;
 }) {
@@ -71,12 +75,12 @@ export function Directory({
               type="search"
               name="q"
               defaultValue={q}
-              maxLength={100}
+              maxLength={searchMax}
               placeholder={"Search " + title.toLowerCase() + "s"}
             />
           </label>
           <label>
-            Status
+            {statusLabel}
             <select name="status" defaultValue={status}>
               <option value="all">All statuses</option>
               <option value="active">Active</option>

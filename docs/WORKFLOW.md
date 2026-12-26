@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Register a verified unit
+
+Check the physical serial and choose the registering plant and active model. Enter optional references, then confirm the irreversible identity choices. A duplicate requires IT review through the existing channel. Do not assign another serial to work around it. No automatic correction or transfer.
+
 ## Missing product model
 
 The Plant Admin checks the catalog including inactive results. Send the missing code, model name and supporting reference to IT through the existing authorized channel. IT verifies uniqueness and either corrects descriptive fields, restores availability or creates a model. Never substitute an unrelated model. No request queue or automatic alerts.

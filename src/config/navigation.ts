@@ -25,6 +25,9 @@ export function navigation(user: Identity | null) {
     ? [
         ...pages,
         ...catalog,
+        ...(directoryScope(user, "units.read")
+          ? [{ title: "Product Units", href: "/administration/units" }]
+          : []),
         { title: "Customers", href: "/administration/customers" },
         { title: "Dealers", href: "/administration/dealers" },
       ]

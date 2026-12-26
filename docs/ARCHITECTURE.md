@@ -1,5 +1,9 @@
 # System architecture
 
+## Unit registry
+
+The product-units module owns verified serial validation and plant-scoped reads. Separate database checks enforce global uniqueness and limit edit columns. Resolve associations in the registration transaction and recheck current visibility before projecting customer or dealer details. Future observations remain separate from verified identity.
+
 ## Product catalog
 
 The products feature separates Zod commands, repository projections, transactional service authorization and presentation. The catalog has no plant owner. Future product-units commands must recheck model eligibility and independent unit registration permissions.
