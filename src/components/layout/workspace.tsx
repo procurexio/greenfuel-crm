@@ -14,6 +14,7 @@ export async function Workspace({
   page:
     | "My Complaints"
     | "Complaints"
+    | "RTP Approvals"
     | "Home"
     | "Account"
     | "Product Units"

@@ -7,6 +7,7 @@ import postcss from "postcss";
 import tailwind from "@tailwindcss/postcss";
 import { QueueView } from "@/features/assignments/queue-view";
 import { Report, Schedule } from "@/features/field-visits/forms";
+vi.mock("@/app/complaints/rtp/actions", () => ({ saveRtp: vi.fn() }));
 vi.mock("@/app/my-complaints/actions", () => ({ submitVisit: vi.fn() }));
 it("fits the assigned complaint card and protected link at phone width", async () => {
   const id = crypto.randomUUID();

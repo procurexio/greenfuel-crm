@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 16
+
+Only the current assigned engineer can submit. Plant Admins in the owning plant review and decide. The requester and current assignee cannot decide. IT has read-only oversight. The server checks live grants, assignment ID, complaint version and request state. Plant Team and BRC have no RTP access yet.
+
 ## Phase 15
 
 Only the current engineer with an active account and plant membership can write visits. History survives reassignment. Earlier service details require the same linked unit, customer and plant, with no registry browsing. Plant Admins review visit evidence and same-plant serial matches. IT has global read visibility. Neither can change serials from this workflow.

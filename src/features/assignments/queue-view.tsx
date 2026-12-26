@@ -1,3 +1,4 @@
+import { EngineerRtp } from "../rtp/history";
 import { assignedStates, labels, canSchedule } from "../field-visits/schemas";
 import { Schedule, Report } from "../field-visits/forms";
 import {
@@ -115,9 +116,12 @@ export function QueueView({
                   {r.status === "RESOLVED_SITE" && (
                     <p>Site resolution recorded. Final closure pending.</p>
                   )}
-                  {r.status === "RTP_RECOMMENDED" && (
-                    <p>Plant repair recommended. Approval pending.</p>
-                  )}
+                  <EngineerRtp
+                    context={context}
+                    requests={visits.requests}
+                    visit={latest}
+                    status={r.status}
+                  />
                   <VisitHistory
                     events={visits.history}
                     registered={visits.registered}

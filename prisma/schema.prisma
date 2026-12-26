@@ -58,6 +58,8 @@ model State {
 }
 
 model AppUser {
+  submittedRtp RtpRequest[]           @relation("Requester")
+  decidedRtp   RtpRequest[]           @relation("Reviewer")
   assignedJobs Assignment[]           @relation("Engineer")
   assignedByMe Assignment[]           @relation("Dispatcher")
   transitions  ComplaintStatusEvent[]
@@ -297,6 +299,7 @@ model CustomerPlant {
 }
 
 model Complaint {
+  requests       RtpRequest[]
   assignments    Assignment[]
   id             String                 @id @default(uuid()) @db.Uuid
   reference      String                 @unique
@@ -370,19 +373,20 @@ model Assignment {
 }
 
 model FieldVisit {
-  id             String     @id @default(uuid()) @db.Uuid
-  assignmentId   String     @map("assignment_id") @db.Uuid
-  assignment     Assignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  request        RtpRequest?
+  id             String      @id @default(uuid()) @db.Uuid
+  assignmentId   String      @map("assignment_id") @db.Uuid
+  assignment     Assignment  @relation(fields: [assignmentId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   version        Int
   kind           String
-  recordedAt     DateTime   @default(now()) @map("recorded_at") @db.Timestamptz(3)
-  plannedDate    DateTime   @map("planned_date") @db.Date
-  plannedTime    String?    @map("planned_time")
+  recordedAt     DateTime    @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  plannedDate    DateTime    @map("planned_date") @db.Date
+  plannedTime    String?     @map("planned_time")
   reason         String?
-  actualDate     DateTime?  @map("actual_date") @db.Date
+  actualDate     DateTime?   @map("actual_date") @db.Date
   available      Boolean?
   inspected      Boolean?
-  observedSerial String?    @map("observed_serial")
+  observedSerial String?     @map("observed_serial")
   verification   String?
   condition      String?
   problem        String?
@@ -390,10 +394,32 @@ model FieldVisit {
   repair         String?
   resolution     String?
   outcome        String?
-  followUp       DateTime?  @map("follow_up") @db.Date
+  followUp       DateTime?   @map("follow_up") @db.Date
   remarks        String?
 
   @@unique([assignmentId, version])
   @@index([verification])
   @@map("field_visit")
+}
+
+model RtpRequest {
+  id            String     @id @default(uuid()) @db.Uuid
+  complaintId   String     @map("complaint_id") @db.Uuid
+  complaint     Complaint  @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  visitId       String     @unique @map("visit_id") @db.Uuid
+  visit         FieldVisit @relation(fields: [visitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  requestedBy   String     @map("requested_by") @db.Uuid
+  requester     AppUser    @relation("Requester", fields: [requestedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  requestedAt   DateTime   @default(now()) @map("requested_at") @db.Timestamptz(3)
+  reason        String
+  remarks       String?
+  status        String     @default("PENDING")
+  decidedBy     String?    @map("decided_by") @db.Uuid
+  reviewer      AppUser?   @relation("Reviewer", fields: [decidedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decidedAt     DateTime?  @map("decided_at") @db.Timestamptz(3)
+  decisionNotes String?    @map("decision_notes")
+
+  @@index([complaintId, requestedAt])
+  @@index([status, requestedAt])
+  @@map("rtp_request")
 }

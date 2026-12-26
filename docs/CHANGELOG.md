@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 16
+
+Added RTP submission, plant review, rejection and subsequent requests, protected history, serial warnings and the approved return reference. New email routes remain disabled.
+
 ## Phase 15
 
 Added repeated visit scheduling, mobile reports, serial observation review, previous product service, status filters and transfer-safe history. Added migration 0009 and docs/HANDOFF.md.

@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 16
+
+0010_rtp adds rtp_request. Its UUID is the stable Phase 17 reference. Foreign keys preserve the complaint, recommending visit, requester and reviewer. A unique visit ID and partial unique pending index prevent duplicate submissions. The decision trigger prevents rewrites. Runtime updates are restricted to decision fields. Versioned workflow changes, request writes and audit events commit together.
+
 ## Phase 15
 
 0009_field_visits extends complaint and status-event checks. field_visit is an append-only schedule, reschedule and report log linked to the acting assignment. Complaint version orders events across assignments. Each write checks version and active assignment and commits visit, workflow status and audit together. Calendar dates and optional local HH:mm preserve the entered plan. Recording instants use timestamptz. Runtime privileges are SELECT and INSERT only.

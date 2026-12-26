@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 16
+
+/complaints/rtp supports scoped status counts, search, paging and request detail by UUID. The saveRtp action handles submit, approve and reject. It derives identity from the session. Decision commands require explicit review confirmation.
+
 ## Phase 15
 
 My Complaints detail accepts schedule, reschedule and report through submitVisit. The server resolves the current session, complaint ID, assignment ID and version. No client status or employee identity is accepted. Admin complaint filters include visit states and pending serial evidence.

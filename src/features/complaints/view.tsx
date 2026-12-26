@@ -1,3 +1,4 @@
+import { History as RtpHistory } from "../rtp/history";
 import { assignedStates, labels } from "../field-visits/schemas";
 import { VisitHistory } from "../field-visits/history";
 import { AssignmentPanel } from "../assignments/panel";
@@ -39,6 +40,7 @@ export function ComplaintView({
   rows,
   more,
   visits,
+  requests,
   panel,
 }: Listing) {
   if (f.id && !r) notFound();
@@ -91,6 +93,7 @@ export function ComplaintView({
               ...current,
             }}
           />
+          <RtpHistory requests={requests} admin />
           <VisitHistory
             events={visits}
             registered={

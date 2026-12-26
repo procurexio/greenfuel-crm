@@ -1,5 +1,9 @@
 # Email notifications
 
+## Phase 16
+
+Proposed routes are disabled in rtpMailPolicy. No RTP rows enter email_delivery. After separate approval, resolve authorized plant reviewers for submission and the current engineer for decisions. Enqueue inside changeRtp using its transaction and request UUID. Extend the existing event allowlist, recipient-specific deduplication, claim and eligibility checks before enabling. Retain bounded retries and the existing Nodemailer worker.
+
 ## Phase 14
 
 Each committed assignment queues one ENGINEER_ASSIGNED event keyed by assignment UUID. Before delivery the existing worker checks the current assignment, plant, active engineer membership and email snapshot. Superseded events are skipped. The authenticated detail link uses APP_URL. Mail includes city/state, serial suffix and a brief issue with common phone and email patterns masked. Keep personal data out of free text. An already submitted SMTP message cannot be recalled.

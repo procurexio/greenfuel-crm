@@ -1,3 +1,4 @@
+import { history } from "../rtp/repository";
 import "server-only";
 import { visitHistory, productHistory } from "../field-visits/repository";
 import { assignedStates } from "../field-visits/schemas";
@@ -77,6 +78,7 @@ export function queue(token: string, input: unknown) {
             version: c.version,
             registered:
               c.unit?.plantId === c.plantId ? c.unit.serialCanonical : null,
+            requests: await history(tx, c.id),
             history: await visitHistory(tx, c.id),
             previous: await productHistory(tx, c),
           }

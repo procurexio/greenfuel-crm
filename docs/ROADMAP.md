@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 16 proposal
+## Phase 17 proposal
 
-Review RTP Request and Plant Administrator Approval. See HANDOFF.md for Phase 15 boundaries.
+Start from the approved RTP UUID. Confirm collection mode, pickup or customer drop-off, plant receipt, identity and condition verification, gate receipt, GRN and BRC handover. Each physical step needs separate evidence.
 
 ## After Phase 12B.2
 

@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Phase 16
+
+RTP_RECOMMENDED → RTP_PENDING on submission. A reviewed decision moves the complaint to RTP_APPROVED or, with a rejection reason, FOLLOW_UP. The latter permits another visit. Transfers retain the current state. No automatic closure, SLA restart, serial correction, collection or receipt.
+
 ## Phase 15
 
 ASSIGNED, CUSTOMER_UNAVAILABLE and FOLLOW_UP allow scheduling. VISIT_SCHEDULED permits a reasoned reschedule or one report. Each report consumes the pending appointment. Further Visit Required suggests the recorded follow-up date for the next schedule. Customer Not Available leaves the complaint open. RESOLVED_SITE awaits closure policy. RTP_RECOMMENDED awaits Phase 16. Reassignments preserve visit status, pending appointment and registration-based age.

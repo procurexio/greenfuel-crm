@@ -55,3 +55,20 @@ export function transitionVisit(
     command.kind === "report" ? command.outcome : "VISIT_SCHEDULED",
   );
 }
+export function transitionRtp(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  action: "submit" | "approve" | "reject",
+) {
+  if (row.status !== (action === "submit" ? "RTP_RECOMMENDED" : "RTP_PENDING"))
+    throw new RuleError("Refresh to review the current RTP state.");
+  return transition(
+    tx,
+    row,
+    actorId,
+    { submit: "RTP_PENDING", approve: "RTP_APPROVED", reject: "FOLLOW_UP" }[
+      action
+    ],
+  );
+}

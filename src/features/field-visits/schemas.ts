@@ -10,8 +10,12 @@ export const assignedStates = [
   "ASSIGNED",
   "VISIT_SCHEDULED",
   ...outcomes,
+  "RTP_PENDING",
+  "RTP_APPROVED",
 ] as const;
 export const labels: Record<string, string> = {
+  RTP_PENDING: "RTP Approval Pending",
+  RTP_APPROVED: "RTP Approved",
   NEW: "New Complaint",
   ASSIGNED: "Assigned",
   VISIT_SCHEDULED: "Visit scheduled",

@@ -29,7 +29,10 @@ export function navigation(user: Identity | null) {
     ? [
         ...pages,
         ...(directoryScope(user, "complaints.read")
-          ? [{ title: "Complaints", href: "/complaints" }]
+          ? [
+              { title: "Complaints", href: "/complaints" },
+              { title: "RTP Approvals", href: "/complaints/rtp" },
+            ]
           : []),
         ...catalog,
         ...(directoryScope(user, "units.read")

@@ -1,5 +1,11 @@
 # Project progress
 
+## Phase 16
+
+On main from c323275. Added engineer RTP submission, scoped review, decisions and request history. Operator confirmed test migration 0010 and focused synthetic Rtp scenario. Development preflight found eight completed migrations and no field_visit despite the earlier Phase 15 report. Operator applied the missing 0009 from the isolated c323275 snapshot, then confirmed 0010 and restricted grants. No reset.
+
+Prisma format, validation and generation, TypeScript, targeted ESLint, formatting and 14 unit tests passed. Browser tests, full regression and production build omitted. No RTP mail enabled. Next review Phase 17 collection, receipt, GRN and BRC handover.
+
 ## Phase 15
 
 On main from 788f775. Field visits implemented. Operator confirmed 0009_field_visits and grants on greenfuel_test and greenfuel_dev and the focused synthetic Visits scenario. Prisma format, validation and generation, TypeScript, targeted lint and formatting, 13 unit tests and one static 320px Edge layout check passed. No full browser session, regression suite or production build. See HANDOFF.md. Next review Phase 16 RTP Request and Plant Administrator Approval.

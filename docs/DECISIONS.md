@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 16
+
+A current engineer submits against the latest RTP recommendation, including after reassignment. Keep the visiting engineer, requester and decision maker distinct in history. Rejection returns to FOLLOW_UP. Resubmission needs a later recommending visit. Approval authorizes return only. Serial discrepancies stay open.
+
 ## Phase 15
 
 Preserve reported, registered and observed serials separately. Case-sensitive discrepancies, unavailable inspection serials and observations without verified links appear in Pending verification. A later match cannot clear earlier evidence automatically. Review is read-only until correction authority and adjudication rules are approved. One upcoming appointment at a time and explicit scheduling of follow-ups are implementation defaults.

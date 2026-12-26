@@ -1,3 +1,4 @@
+import { history as rtpHistory } from "../rtp/repository";
 import "server-only";
 import { adminVisits } from "../field-visits/repository";
 import { pending } from "../field-visits/schemas";
@@ -179,6 +180,7 @@ export function complaints(token: string, input: unknown) {
       models,
       form,
       record,
+      requests: record ? await rtpHistory(tx, record.id) : [],
       visits: record ? await adminVisits(tx, record) : [],
       panel: record ? await assignmentPanel(tx, record, global) : null,
       rows: rows.slice(0, size),

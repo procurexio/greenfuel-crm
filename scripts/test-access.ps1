@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-param([ValidateSet('Database','Browser','Outbox','Admin','Complaints','Assignments','Visits')][string]$Suite='Database')
+param([ValidateSet('Database','Browser','Outbox','Admin','Complaints','Assignments','Visits','Rtp')][string]$Suite='Database')
 $ErrorActionPreference='Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 if($env:DATABASE_URL -or $env:PRODUCTION_DATABASE_URL -or $env:CRM_DATABASE_HOST -or $env:LOCAL_MIGRATION_URL -or $env:NODE_ENV -eq 'production'){throw 'Use a fresh local test process'}
@@ -19,10 +19,10 @@ try {
         $env:LOCAL_MIGRATION_URL=Read-TestUrl migrator
         $env:CONFIRM_DB_TEST='greenfuel_test'
         & npm.cmd run test:db
-    } elseif($Suite -in 'Admin','Complaints','Assignments','Visits'){
+    } elseif($Suite -in 'Admin','Complaints','Assignments','Visits','Rtp'){
         $env:CONFIRM_ADMIN_TEST="greenfuel_test"
         $env:EMAIL_NOTIFICATIONS_ENABLED="false"
-        if($Suite -eq 'Visits'){ & npm.cmd run test:admin -- tests/admin/visits.test.ts } elseif($Suite -eq 'Assignments'){ & npm.cmd run test:admin -- tests/admin/assignments.test.ts } elseif($Suite -eq 'Complaints'){ & npm.cmd run test:admin -- tests/admin/complaints.test.ts } else { & npm.cmd run test:admin }
+        if($Suite -eq 'Rtp'){ & npm.cmd run test:admin -- tests/admin/rtp.test.ts } elseif($Suite -eq 'Visits'){ & npm.cmd run test:admin -- tests/admin/visits.test.ts } elseif($Suite -eq 'Assignments'){ & npm.cmd run test:admin -- tests/admin/assignments.test.ts } elseif($Suite -eq 'Complaints'){ & npm.cmd run test:admin -- tests/admin/complaints.test.ts } else { & npm.cmd run test:admin }
     } elseif($Suite -eq "Outbox"){
         $env:CONFIRM_EMAIL_TEST="greenfuel_test"
         & npm.cmd run test:outbox
