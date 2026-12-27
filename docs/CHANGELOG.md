@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 20
+
+Added manual delivery confirmation, pending and closed review queues, historical SLA snapshots, controlled reopening and repeat registration from verified history.
+
 ## Phase 19
 
 Added external challans, courier preparation, confirmed physical dispatch, scoped shipment history and pending delivery queues.

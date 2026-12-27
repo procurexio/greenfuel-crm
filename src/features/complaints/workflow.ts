@@ -31,7 +31,7 @@ export function transitionToAssigned(
 ) {
   if (
     transfer
-      ? !assignedStates.some((s) => s === row.status)
+      ? row.status === "CLOSED" || !assignedStates.some((s) => s === row.status)
       : row.status !== "NEW"
   )
     throw new RuleError("Refresh to review the current complaint status.");
@@ -115,4 +115,20 @@ export function transitionDispatch(
     data: { version: { increment: 1 } },
     select: { id: true },
   });
+}
+export function transitionLifecycle(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  next: string,
+) {
+  const allowed: Record<string, string[]> = {
+    DISPATCHED: ["DELIVERED"],
+    DELIVERED: ["CLOSED"],
+    RESOLVED_SITE: ["CLOSED"],
+    CLOSED: ["DELIVERED", "RESOLVED_SITE"],
+  };
+  if (!allowed[row.status]?.includes(next))
+    throw new RuleError("Review the latest complaint stage.");
+  return transition(tx, row, actorId, next);
 }

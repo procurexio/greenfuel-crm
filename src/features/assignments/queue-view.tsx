@@ -65,7 +65,10 @@ export function QueueView({
         <Card key={r.id} className="min-w-0 gap-2 px-4 wrap-anywhere">
           <div className="flex flex-wrap justify-between gap-2">
             <h2 className="font-semibold">{r.reference}</h2>
-            <Age at={r.registeredAt} />
+            <Age
+              at={r.registeredAt}
+              closed={r.status === "CLOSED" ? r.closures[0] : undefined}
+            />
           </div>
           <p className="text-sm text-muted-foreground">
             {labels[r.status]} · {r.assignedAt.toISOString()}

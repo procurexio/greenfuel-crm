@@ -55,6 +55,11 @@ export async function productHistory(
     orderBy: { registeredAt: "desc" },
     select: {
       reference: true,
+      previous: { select: { reference: true, unitId: true } },
+      closures: {
+        orderBy: { version: "asc" },
+        select: { recordedAt: true, reopened: true },
+      },
       requests: {
         orderBy: { requestedAt: "asc" },
         select: {
@@ -67,7 +72,12 @@ export async function productHistory(
                 select: {
                   courier: true,
                   tracking: true,
-                  dispatch: { select: { dispatchedAt: true } },
+                  dispatch: {
+                    select: {
+                      dispatchedAt: true,
+                      delivery: { select: { delivered: true } },
+                    },
+                  },
                 },
               },
             },
@@ -114,6 +124,8 @@ export async function productHistory(
   });
   return cases.map((c) => ({
     reference: c.reference,
+    previous: c.previous?.unitId === row.unitId ? c.previous.reference : null,
+    closures: c.closures,
     returns: c.requests.map((r) => ({
       status: r.status,
       challan: r.challan,

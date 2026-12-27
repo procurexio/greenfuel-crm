@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 20
+
+Approved 2026-12-27. Scoped Plant Admins close verified site resolutions or confirmed deliveries. Only they may reopen a premature closure with a reason. Restore the saved review stage. Freeze elapsed days and band at closure. On reopening count all time since registration, including closed time. These decisions supersede the corresponding A-006, O-01 and O-03 questions. Calendar exceptions, cancellation and additional emails remain open.
+
 ## Phase 19
 
 External DC numbers are unique per sending plant after trimming, with exact case. Only verified missing destination fields may be completed. Preserve existing complaint values and use courier only. One serialized return has one DC, one plan and one physical dispatch. AWBs may repeat. Official issuance and printing, alternate destinations, correction authority, cancellation, split shipments, redispatch, carrier exceptions and new email triggers remain open.

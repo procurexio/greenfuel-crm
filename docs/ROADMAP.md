@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 20 proposal
+## Phase 21 proposal
 
-Confirm delivery evidence, closure authority, reopening, repeat complaints and SLA stop rules. Expected delivery does not prove receipt.
+Review dealer code and QR issuance, public intake privacy, routing and abuse prevention. No public portal is enabled.
 
 ## After Phase 12B.2
 

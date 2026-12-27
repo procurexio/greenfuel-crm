@@ -42,7 +42,10 @@ export function Approvals({
               {c.reference}
             </Link>
             <Badge status={r.status} />
-            <Age at={c.registeredAt} />
+            <Age
+              at={c.registeredAt}
+              closed={c.closures[0]?.reopened ? undefined : c.closures[0]}
+            />
           </div>
           <p>
             {c.plant.name} · {c.customerName} · Assigned to{" "}
@@ -159,7 +162,14 @@ export function Approvals({
             <Badge status={r.status} />
             <p>
               {r.requestedAt.toISOString()} ·{" "}
-              <Age at={r.complaint.registeredAt} />
+              <Age
+                at={r.complaint.registeredAt}
+                closed={
+                  r.complaint.closures[0]?.reopened
+                    ? undefined
+                    : r.complaint.closures[0]
+                }
+              />
             </p>
             <Link className="secondary" href={path + "?id=" + r.id}>
               View request

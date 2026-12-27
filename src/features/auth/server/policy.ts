@@ -25,6 +25,8 @@ const rights = {
     "audit.plant",
     "complaints.create",
     "complaints.assign",
+    "complaints.close",
+    "complaints.reopen",
     "rtp.decide",
     "reports.plant",
   ],
@@ -41,6 +43,7 @@ const rights = {
     "spares.record",
     "qc.record",
     "dispatch.record",
+    "delivery.record",
   ],
 } as const satisfies Record<Grant["role"], readonly string[]>;
 export type Permission = (typeof rights)[keyof typeof rights][number];

@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 20
+
+FR-25 clarification. BRC confirms physical delivery. Plant Admin reviews and closes separately. A premature closure can return to the saved site or delivery review. A new fault starts a linked complaint with independent registration and SLA.
+
 ## Phase 19
 
 FR-23 and FR-24 cover external after-sales DC registration, verified complaint destination, manual courier preparation, confirmed dispatch and pending delivery. Dispatch leaves SLA bands and baseline unchanged. No CRM invoice or automatic tracking. Delivery confirmation and closure are deferred.

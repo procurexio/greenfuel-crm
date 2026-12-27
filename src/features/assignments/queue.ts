@@ -29,7 +29,7 @@ export function queue(token: string, input: unknown) {
         complaint: {
           id,
           plantId: { in: plants },
-          status: status || undefined,
+          status: status || (id ? undefined : { not: "CLOSED" }),
           ...(!id &&
             q && {
               OR: [
@@ -52,6 +52,7 @@ export function queue(token: string, input: unknown) {
             customerId: true,
             unitId: true,
             unit: { select: { serialCanonical: true, plantId: true } },
+            closures: { orderBy: { version: "desc" }, take: 1 },
             registeredAt: true,
             customerName: true,
             reference: true,
@@ -99,6 +100,7 @@ export function queue(token: string, input: unknown) {
           id: c.id,
           reference: c.reference,
           registeredAt: c.registeredAt,
+          closures: c.closures.map(({ days, band }) => ({ days, band })),
           customer: c.customerName,
           model: c.model?.name ?? c.reportedModel,
           serial: c.reportedSerial,

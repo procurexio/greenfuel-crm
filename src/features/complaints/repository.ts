@@ -1,3 +1,4 @@
+import { evidence, resolution } from "./resolution";
 import { history as rtpHistory } from "../rtp/repository";
 import "server-only";
 import { adminVisits } from "../field-visits/repository";
@@ -78,6 +79,8 @@ export function complaints(token: string, input: unknown) {
       ? await tx.complaint.findFirst({
           where: { id: f.id, ...allowed },
           include: {
+            ...evidence,
+            repeats: { select: { reference: true, id: true } },
             plant,
             model: { select: { name: true, code: true } },
             unit: { select: { serialCanonical: true, plantId: true } },
@@ -121,7 +124,28 @@ export function complaints(token: string, input: unknown) {
             where: {
               ...allowed,
               ...(f.plantId && { plantId: f.plantId }),
-              status: f.status || undefined,
+              ...(f.status === "PENDING_CLOSURE"
+                ? {
+                    status: { in: ["RESOLVED_SITE", "DELIVERED"] },
+                    identification: "Linked",
+                    unitId: { not: null },
+                    assignments: {
+                      none: {
+                        visits: { some: { verification: { in: pending } } },
+                      },
+                    },
+                    requests: { none: { status: "PENDING" } },
+                  }
+                : f.status === "ACTIVE"
+                  ? { status: { not: "CLOSED" } }
+                  : f.status === "REPEATS"
+                    ? { previousId: { not: null } }
+                    : f.status === "REOPENED"
+                      ? {
+                          status: { not: "CLOSED" },
+                          closures: { some: { reopened: true } },
+                        }
+                      : { status: f.status || undefined }),
               source: f.source || undefined,
               ...(f.identification === "Pending verification"
                 ? {
@@ -142,7 +166,9 @@ export function complaints(token: string, input: unknown) {
                       },
                     ],
                   }
-                : { identification: f.identification || undefined }),
+                : f.identification && f.status !== "PENDING_CLOSURE"
+                  ? { identification: f.identification }
+                  : {}),
               ...(f.q && {
                 OR: [
                   { reference: match },
@@ -159,10 +185,8 @@ export function complaints(token: string, input: unknown) {
               reportedModel: true,
               reportedSerial: true,
               complaintDate: true,
-              assignments: {
-                where: { endedAt: null },
-                select: { engineer: { select: { displayName: true } } },
-              },
+              ...evidence,
+              unitId: true,
               registeredAt: true,
               plant,
               source: true,
@@ -182,8 +206,13 @@ export function complaints(token: string, input: unknown) {
       record,
       requests: record ? await rtpHistory(tx, record.id) : [],
       visits: record ? await adminVisits(tx, record) : [],
-      panel: record ? await assignmentPanel(tx, record, global) : null,
-      rows: rows.slice(0, size),
+      panel:
+        record && record.status !== "CLOSED"
+          ? await assignmentPanel(tx, record, global)
+          : null,
+      rows: rows
+        .slice(0, size)
+        .filter((c) => f.status !== "PENDING_CLOSURE" || resolution(c)),
       more: rows.length > size,
     };
   });

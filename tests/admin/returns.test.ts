@@ -1,3 +1,5 @@
+import { complaints } from "@/features/complaints/repository";
+import { deliver, review } from "@/features/complaints/lifecycle";
 import { recordShipping } from "@/features/dispatch/service";
 import { recordRepair } from "@/features/repairs/service";
 import { it, expect, vi } from "vitest";
@@ -503,6 +505,129 @@ for (const mode of ["pickup", "dropoff"])
               where: { complaintId: id, action: { startsWith: "shipping." } },
             }),
           ).toBe(3);
+          const close = () => ({
+            id,
+            version,
+            action: "close",
+            reason: "Returned",
+            remarks: "Checked",
+          });
+          await expect(review(local, close())).rejects.toThrow();
+          const confirmation = {
+            id: sent.challans[0].plan!.dispatch!.id,
+            version,
+            source: "Courier",
+            delivered: date,
+          };
+          for (const token of [
+            local,
+            admin,
+            a.token,
+            team.token,
+            outsider.token,
+          ])
+            await expect(deliver(token, confirmation)).rejects.toThrow();
+          await expect(
+            deliver(brc.token, { ...confirmation, delivered: "2000-01-01" }),
+          ).rejects.toThrow();
+          const attempt = () => deliver(brc.token, confirmation);
+          const resultsDelivery = await Promise.allSettled([
+            attempt(),
+            attempt(),
+          ]);
+          if (
+            resultsDelivery[0].status === "rejected" &&
+            resultsDelivery[1].status === "rejected"
+          )
+            throw resultsDelivery[0].reason;
+          expect(
+            resultsDelivery.filter((x) => x.status === "fulfilled"),
+          ).toHaveLength(1);
+          version++;
+          await expect(attempt()).rejects.toThrow();
+          for (const token of [
+            admin,
+            a.token,
+            team.token,
+            brc.token,
+            outsider.token,
+          ])
+            await expect(review(token, close())).rejects.toThrow();
+          await review(local, close());
+          version++;
+          await expect(review(local, close())).rejects.toThrow();
+          await expect(
+            manageAssignment(local, {
+              id,
+              version,
+              action: "assign",
+              engineerId: a.id,
+            }),
+          ).rejects.toThrow();
+          const reopen = () => ({ ...close(), action: "reopen" });
+          await expect(
+            review(local, { ...reopen(), reason: " " }),
+          ).rejects.toThrow();
+          await review(local, reopen());
+          version++;
+          expect(
+            (await db.complaint.findUniqueOrThrow({ where: { id } })).status,
+          ).toBe("DELIVERED");
+          await review(local, close());
+          version++;
+          const closed = await db.complaint.findUniqueOrThrow({
+            where: { id },
+            include: { closures: true },
+          });
+          expect(closed.status).toBe("CLOSED");
+          expect(closed.closures).toHaveLength(3);
+          expect(
+            (await complaints(local, { status: "CLOSED", q: key })).rows[0]
+              .closures[0].band,
+          ).toBe("Green");
+          expect(
+            (await returns(brc.token, { id: requestId }, true)).challans[0].plan
+              ?.dispatch?.delivery?.source,
+          ).toBe("Courier");
+          expect((await queue(a.token, { q: key })).rows).toHaveLength(0);
+          const repeatId = await saveComplaint(local, {
+            ...input,
+            requestId: crypto.randomUUID(),
+            mode: "existing",
+            previous: closed.reference,
+            fromHistory: "yes",
+            unitId: closed.unitId,
+            customerId: closed.customerId,
+            complaintDate: date,
+          });
+          const repeatRow = await db.complaint.findUniqueOrThrow({
+            where: { id: repeatId },
+            include: { assignments: true, requests: true, previous: true },
+          });
+          expect(repeatRow).toMatchObject({
+            status: "NEW",
+            assignments: [],
+            requests: [],
+            previous: { id, status: "CLOSED" },
+          });
+          expect(repeatRow.reference).not.toBe(closed.reference);
+          expect(repeatRow.registeredAt.getTime()).toBeGreaterThan(
+            closed.registeredAt.getTime(),
+          );
+          expect(
+            await db.auditEvent.count({
+              where: {
+                complaintId: id,
+                action: {
+                  in: [
+                    "delivery.confirm",
+                    "complaint.close",
+                    "complaint.reopen",
+                  ],
+                },
+              },
+            }),
+          ).toBe(4);
         }
       } finally {
         for (const t of tokens) await logout(t);

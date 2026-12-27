@@ -59,6 +59,8 @@ model State {
 }
 
 model AppUser {
+  confirmedDeliveries Delivery[]
+  closures            ClosureEvent[]
   dispatchEntries     Dispatch[]
   dispatchPlanEntries DispatchPlan[]
   challanEntries      Challan[]
@@ -308,6 +310,7 @@ model CustomerPlant {
 }
 
 model Complaint {
+  closures       ClosureEvent[]
   requests       RtpRequest[]
   assignments    Assignment[]
   id             String                 @id @default(uuid()) @db.Uuid
@@ -343,6 +346,7 @@ model Complaint {
   events         AuditEvent[]
   history        ComplaintStatusEvent[]
 
+  @@index([previousId])
   @@index([plantId, registeredAt])
   @@index([unitId])
   @@index([customerId])
@@ -538,6 +542,7 @@ model DispatchPlan {
 }
 
 model Dispatch {
+  delivery     Delivery?
   id           String       @id @default(uuid()) @db.Uuid
   recordedAt   DateTime     @default(now()) @map("recorded_at") @db.Timestamptz(3)
   remarks      String
@@ -550,4 +555,42 @@ model Dispatch {
   @@index([dispatchedAt])
   @@index([actorId])
   @@map("dispatch")
+}
+
+model Delivery {
+  id             String   @id @default(uuid()) @db.Uuid
+  dispatchId     String   @unique @map("dispatch_id") @db.Uuid
+  dispatch       Dispatch @relation(fields: [dispatchId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId        String   @map("actor_id") @db.Uuid
+  actor          AppUser  @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt     DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  remarks        String
+  delivered      DateTime @db.Date
+  source         String
+  acknowledgment String
+  recipient      String
+
+  @@index([actorId])
+  @@map("delivery")
+}
+
+model ClosureEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  complaintId String    @map("complaint_id") @db.Uuid
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId     String    @map("actor_id") @db.Uuid
+  actor       AppUser   @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  recordedAt  DateTime  @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  remarks     String
+  version     Int
+  stage       String
+  reopened    Boolean
+  reason      String
+  resolved    DateTime  @db.Date
+  days        Int?
+  band        String?
+
+  @@unique([complaintId, version])
+  @@index([actorId])
+  @@map("closure_event")
 }

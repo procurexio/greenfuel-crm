@@ -83,7 +83,11 @@ export function returns(token: string, input: unknown, incoming = false) {
           ...(!global && { plantId: { in: scope } }),
           status: Object.hasOwn(stages, state)
             ? state
-            : { in: Object.keys(incoming ? incomingStages : stages) },
+            : {
+                in: Object.keys(incoming ? incomingStages : stages).filter(
+                  (k) => f.id || k !== "CLOSED",
+                ),
+              },
         },
         ...(f.stage === "pendingDC" && { challan: null }),
         ...(f.stage === "registered" && { challan: { plan: null } }),
@@ -133,6 +137,7 @@ export function returns(token: string, input: unknown, incoming = false) {
         reviewer: name,
         complaint: {
           include: {
+            closures: { orderBy: { version: "desc" }, take: 1 },
             plant: { select: { name: true } },
             model: { select: { name: true } },
             unit: { select: { serialCanonical: true } },
@@ -210,7 +215,15 @@ export function returns(token: string, input: unknown, incoming = false) {
           include: {
             actor: name,
             plan: {
-              include: { actor: name, dispatch: { include: { actor: name } } },
+              include: {
+                actor: name,
+                dispatch: {
+                  include: {
+                    delivery: { include: { actor: name } },
+                    actor: name,
+                  },
+                },
+              },
             },
           },
         })

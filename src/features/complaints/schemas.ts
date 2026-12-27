@@ -68,7 +68,17 @@ export const mutation = z.object({
   action: z.enum(["edit", "identify"]),
 });
 export const filters = z.object({
-  status: z.enum(["", "NEW", ...assignedStates]).default(""),
+  status: z
+    .enum([
+      "",
+      "ACTIVE",
+      "PENDING_CLOSURE",
+      "REOPENED",
+      "REPEATS",
+      "NEW",
+      ...assignedStates,
+    ])
+    .default(""),
   q: text(128),
   page: z.coerce.number().int().min(1).max(100000).default(1),
   plantId: text(36),

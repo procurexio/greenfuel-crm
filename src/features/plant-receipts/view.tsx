@@ -119,7 +119,11 @@ export async function Operations({
               <strong>
                 {c.reference} · {c.plant.name}
               </strong>
-              <Age at={c.registeredAt} />
+              {c.status === "CLOSED" ? (
+                `${c.closures[0]?.days}d · ${c.closures[0]?.band}`
+              ) : (
+                <Age at={c.registeredAt} />
+              )}
             </div>
             <p className="font-semibold text-primary">
               {stages[c.status as keyof typeof stages]}{" "}
@@ -167,7 +171,9 @@ export async function Operations({
               </p>
             )}
             {shippingIds.includes(r.id) &&
-              ["READY_DISPATCH", "DISPATCHED"].includes(c.status) && (
+              ["READY_DISPATCH", "DISPATCHED", "DELIVERED", "CLOSED"].includes(
+                c.status,
+              ) && (
                 <Shipping
                   row={r}
                   now={now}

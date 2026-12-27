@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 20
+
+BRC confirms delivery in its own plants. Plant Admins alone close, reopen and register repeats within scope. IT monitors globally. Closed records block assignment and operational mutations. Retained assignments preserve engineer history without preventing offboarding.
+
 ## Phase 19
 
 BRC uses dispatch.record at active plants. Plant Admins monitor their plants in Plant Operations. IT has global read-only oversight. Plant Team sees progress. Assigned engineers see complaint status and permitted same-plant, same-customer, same-unit service history without destination snapshots.

@@ -1,3 +1,4 @@
+import { review } from "@/features/complaints/lifecycle";
 import { it, expect, vi } from "vitest";
 import { adminFixture } from "./fixture";
 import { database } from "@/lib/server/database";
@@ -192,6 +193,15 @@ it("preserves attempts, serial review, service history and transfer boundaries",
           version: 10,
         }),
       ).rejects.toThrow();
+      await expect(
+        review(local, {
+          id,
+          version: 10,
+          action: "close",
+          reason: "Site",
+          remarks: "Checked",
+        }),
+      ).rejects.toThrow();
       const repeat = await saveComplaint(local, {
         ...input,
         customerId: record!.customerId,
@@ -209,6 +219,35 @@ it("preserves attempts, serial review, service history and transfer boundaries",
         (await queue(b.token, { id: repeat })).visits?.previous[0].visits[0]
           .repair,
       ).toBe("Adjusted");
+      const assignmentId = (await queue(b.token, { id: repeat })).visits!
+        .assignmentId;
+      await saveVisit(b.token, { ...plan, id: repeat, assignmentId });
+      await saveVisit(b.token, {
+        ...report,
+        id: repeat,
+        assignmentId,
+        version: 3,
+        observedSerial: key,
+        outcome: "RESOLVED_SITE",
+        repair: "Adjusted",
+        resolution: "Passed",
+        remarks: "Done",
+      });
+      expect(
+        (
+          await complaints(local, { q: key, status: "PENDING_CLOSURE" })
+        ).rows.map((r) => r.id),
+      ).toEqual([repeat]);
+      await review(local, {
+        id: repeat,
+        version: 4,
+        action: "close",
+        reason: "Site",
+        remarks: "Verified",
+      });
+      expect((await complaints(local, { id: repeat })).record?.status).toBe(
+        "CLOSED",
+      );
     } finally {
       for (const token of tokens) await logout(token);
     }

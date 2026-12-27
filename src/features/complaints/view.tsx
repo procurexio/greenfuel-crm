@@ -1,3 +1,4 @@
+import { resolution } from "./resolution";
 import { History as RtpHistory } from "../rtp/history";
 import { assignedStates, labels } from "../field-visits/schemas";
 import { VisitHistory } from "../field-visits/history";
@@ -64,9 +65,150 @@ export function ComplaintView({
         <Card className="min-w-0 px-5 wrap-anywhere">
           <h2 className="text-xl font-semibold">{r.reference}</h2>
           <p>
-            {labels[r.status]} · <Age at={r.registeredAt} /> ·{" "}
-            {r.identification}
+            {labels[r.status]} ·{" "}
+            <Age
+              at={r.registeredAt}
+              closed={r.status === "CLOSED" ? r.closures[0] : undefined}
+            />{" "}
+            · {r.identification}
           </p>
+          <p>
+            Engineer ·{" "}
+            {r.assignments.find((a) => !a.endedAt)?.engineer.displayName}
+          </p>
+          {r.requests.map((req) => (
+            <Link
+              key={req.id}
+              href={
+                (req.status === "APPROVED"
+                  ? "/returns?id="
+                  : "/complaints/rtp?id=") + req.id
+              }
+              className="text-primary"
+            >
+              {req.status === "APPROVED"
+                ? "Return, repair and shipment history"
+                : "RTP under review"}
+            </Link>
+          ))}
+          {r.requests[0]?.challan?.plan?.dispatch?.delivery && (
+            <p>
+              Delivered ·{" "}
+              {r.requests[0].challan.plan.dispatch.delivery.delivered
+                .toISOString()
+                .slice(0, 10)}
+            </p>
+          )}
+          {resolution(r) && (
+            <p>Resolution date · {resolution(r)?.toISOString().slice(0, 10)}</p>
+          )}
+          {r.closures.map((e) => (
+            <section className="border-l-2 pl-3" key={e.id}>
+              <strong>
+                {e.reopened ? "Reopened" : "Closed"} · {labels[e.stage]} ·{" "}
+                {e.actor.displayName}
+              </strong>
+              <p>
+                {e.recordedAt.toISOString()} · {e.reason} · {e.remarks}
+              </p>
+              {!e.reopened && (
+                <p>
+                  {e.days}d · {e.band}
+                </p>
+              )}
+            </section>
+          ))}
+          {r.repeats.map((child) => (
+            <Link
+              className="text-primary"
+              href={"/complaints?id=" + child.id}
+              key={child.id}
+            >
+              Repeat · {child.reference}
+            </Link>
+          ))}
+          {!global && (r.status === "CLOSED" || resolution(r)) && (
+            <details key={r.version}>
+              <summary className="cursor-pointer font-semibold">
+                {r.status === "CLOSED"
+                  ? "Reopen premature closure"
+                  : "Close complaint"}
+              </summary>
+              <AdminForm
+                action={save}
+                label={r.status === "CLOSED" ? "Reopen" : "Close complaint"}
+                confirm="Confirm this review decision?"
+              >
+                {hidden}
+                <input
+                  type="hidden"
+                  name="action"
+                  value={r.status === "CLOSED" ? "reopen" : "close"}
+                />
+                <label>
+                  Reason or resolution summary
+                  <textarea required name="reason" />
+                </label>
+                <label>
+                  Remarks
+                  <textarea name="remarks" required={r.status !== "CLOSED"} />
+                </label>
+              </AdminForm>
+            </details>
+          )}
+          {!global && r.unit && r.identification === "Linked" && (
+            <details>
+              <summary className="cursor-pointer font-semibold">
+                Register repeat complaint
+              </summary>
+              <AdminForm
+                action={save}
+                label="Register repeat complaint"
+                confirm="Start a separate complaint with a new SLA clock?"
+              >
+                {Object.entries({
+                  action: "create",
+                  requestId: randomUUID(),
+                  previous: r.reference,
+                  fromHistory: "yes",
+                  customerId: r.customerId,
+                  plantId: r.plantId,
+                  mode: "existing",
+                  unitId: r.unitId,
+                  serial: r.unit.serialCanonical,
+                  dealerId: r.dealerId,
+                  stateId: original.stateId,
+                  zoneId: original.zoneId,
+                }).map(([name, value]) => (
+                  <input
+                    key={name}
+                    type="hidden"
+                    name={name}
+                    value={value ?? ""}
+                  />
+                ))}
+                <p>
+                  {r.customerName} · {r.unit.serialCanonical} · {state}
+                </p>
+                <label>
+                  New complaint date
+                  <input type="date" name="complaintDate" required />
+                </label>
+                <label>
+                  Source
+                  <select name="source" defaultValue="" required>
+                    <option value="">Select source</option>
+                    {sources.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+                <Fields
+                  data={{ ...current, issue: "", description: "", remarks: "" }}
+                />
+              </AdminForm>
+            </details>
+          )}
           {panel && (
             <AssignmentPanel
               key={r.version}
@@ -212,6 +354,10 @@ export function ComplaintView({
           Complaint status
           <select name="status" defaultValue={f.status}>
             <option value="">All complaints</option>
+            <option value="ACTIVE">Active complaints</option>
+            <option value="PENDING_CLOSURE">Pending closure</option>
+            <option value="REOPENED">Reopened complaints</option>
+            <option value="REPEATS">Repeat complaints</option>
             <option value="NEW">Unassigned</option>
             {assignedStates.map((s) => (
               <option key={s} value={s}>
@@ -234,7 +380,8 @@ export function ComplaintView({
               <p>{row.customerName}</p>
               <p>{row.plant.name}</p>
               <p className="text-sm font-semibold">
-                {row.assignments[0]?.engineer.displayName ?? "Unassigned"}
+                {row.assignments.find((a) => !a.endedAt)?.engineer
+                  .displayName ?? "Unassigned"}
               </p>
             </div>
             <div>
@@ -247,7 +394,26 @@ export function ComplaintView({
             <div>
               {row.complaintDate.toISOString().slice(0, 10)} · {row.source}
               <p>{labels[row.status]}</p>
-              <Age at={row.registeredAt} />
+              <p>Registered {row.registeredAt.toISOString().slice(0, 10)}</p>
+              {resolution(row) && (
+                <p>Resolved {resolution(row)?.toISOString().slice(0, 10)}</p>
+              )}
+              {row.status === "CLOSED" &&
+                row.closures.slice(0, 1).map((e) => (
+                  <p key={e.id}>
+                    {labels[e.stage]} · {e.resolved.toISOString().slice(0, 10)}{" "}
+                    · Closed {e.recordedAt.toISOString()} ·{" "}
+                    {Math.floor(
+                      (e.recordedAt.getTime() - row.registeredAt.getTime()) /
+                        60000,
+                    )}{" "}
+                    minutes total
+                  </p>
+                ))}
+              <Age
+                at={row.registeredAt}
+                closed={row.status === "CLOSED" ? row.closures[0] : undefined}
+              />
             </div>
           </Link>
         ))}

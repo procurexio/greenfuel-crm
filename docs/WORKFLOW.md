@@ -1,5 +1,11 @@
 # Complaint workflow
 
+## Phase 20
+
+BRC confirms actual delivery from a dispatched record with a source and a date between dispatch and today. Recipient, acknowledgment and remarks are optional. No estimate triggers a transition.
+
+Pending closure requires linked identity without unresolved serial observations. Site review checks the latest successful visit, matched serial, findings and resolution without active RTP. Plant review checks approved RTP, gate verification, GRN, handover, latest completion and QC, dispatch and delivery. A Plant Admin supplies reason and remarks. Reopening requires a reason and restores only the saved review stage. Repeat registration revalidates masters and starts NEW with no copied work.
+
 ## Phase 19
 
 From BRC Incoming, filter Ready for dispatch, Pending Delivery Challan, registered DCs, prepared dispatches or Dispatched / Pending delivery. Verify the complaint destination, record the external DC, then prepare the courier booking. Both steps keep the case ready. Confirm physical release with serial and plant-local time. The service rechecks receipt, handover, identity, the most recent completion, linked QC pass and readiness at each step. Dispatch keeps the complaint open and aging from registration. Expected delivery is informational.

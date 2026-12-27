@@ -98,6 +98,13 @@ export function PreviousService({
           <strong>
             {c.reference} · {c.issue}
           </strong>
+          {c.previous && <p>Repeat of {c.previous}</p>}
+          {c.closures.map((e, i) => (
+            <p key={i}>
+              {e.reopened ? "Reopened" : "Closed"} ·{" "}
+              {e.recordedAt.toISOString()}
+            </p>
+          ))}
           {c.visits.map((v) => (
             <p key={v.version}>
               {[
@@ -128,7 +135,10 @@ export function PreviousService({
                       {" "}
                       · {r.challan.plan.courier} · {r.challan.plan.tracking} ·{" "}
                       {r.challan.plan.dispatch.dispatchedAt.toISOString()} ·
-                      Pending delivery
+                      {r.challan.plan.dispatch.delivery
+                        ? "Delivered " +
+                          day(r.challan.plan.dispatch.delivery.delivered)
+                        : "Pending delivery"}
                     </>
                   )}
                 </p>

@@ -32,6 +32,7 @@ export function approvals(token: string, input: unknown) {
             visit: { include: { assignment: { select: { engineer: name } } } },
             complaint: {
               include: {
+                closures: { orderBy: { version: "desc" }, take: 1 },
                 plant: { select: { name: true } },
                 unit: { select: { plantId: true, serialCanonical: true } },
                 model: { select: { name: true } },
@@ -79,6 +80,7 @@ export function approvals(token: string, input: unknown) {
                 customerName: true,
                 reportedModel: true,
                 reportedSerial: true,
+                closures: { orderBy: { version: "desc" }, take: 1 },
                 registeredAt: true,
                 plant: { select: { name: true } },
                 assignments: {

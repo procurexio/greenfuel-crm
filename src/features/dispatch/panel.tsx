@@ -51,13 +51,15 @@ export function Shipping({
   return (
     <section className="grid min-w-0 gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
       <h3 className="text-base font-semibold">
-        {sent
-          ? "Pending delivery"
-          : plan
-            ? "Prepared for dispatch"
-            : dc
-              ? "Delivery Challan registered"
-              : "Awaiting Delivery Challan"}
+        {sent?.delivery
+          ? "Delivered"
+          : sent
+            ? "Pending delivery"
+            : plan
+              ? "Prepared for dispatch"
+              : dc
+                ? "Delivery Challan registered"
+                : "Awaiting Delivery Challan"}
       </h3>
       {job && eligible ? (
         <p>
@@ -117,14 +119,63 @@ export function Shipping({
           )}
         </>
       )}
+      {sent?.delivery && (
+        <p>
+          Delivered {day(sent.delivery.delivered)} · {sent.delivery.source} ·{" "}
+          {sent.delivery.recipient} · {sent.delivery.acknowledgment} ·{" "}
+          {sent.delivery.remarks} · Confirmed by{" "}
+          {sent.delivery.actor.displayName} at{" "}
+          {sent.delivery.recordedAt.toISOString()}
+        </p>
+      )}
+      {sent &&
+        !sent.delivery &&
+        detail &&
+        write &&
+        c.status === "DISPATCHED" && (
+          <AdminForm
+            action={saveShipping}
+            label="Confirm delivery"
+            confirm="Record actual delivery permanently?"
+          >
+            <input type="hidden" name="kind" value="deliver" />
+            <input type="hidden" name="id" value={sent.id} />
+            <input type="hidden" name="version" value={c.version} />
+            <label>
+              Actual delivery date
+              <input name="delivered" type="date" required />
+            </label>
+            <label>
+              Confirmation source
+              <input name="source" required />
+            </label>
+            <label>
+              Acknowledgment or reference
+              <input name="acknowledgment" />
+            </label>
+            <label>
+              Recipient
+              <input name="recipient" />
+            </label>
+            <label>
+              Delivery remarks
+              <textarea name="remarks" />
+            </label>
+          </AdminForm>
+        )}
       {sent && (
         <>
           <p>
             Dispatched {sent.dispatchedAt.toISOString()} ·{" "}
-            {Math.floor(
-              (now.getTime() - sent.dispatchedAt.getTime()) / 3600000,
-            )}{" "}
-            hours in transit
+            {!sent.delivery && (
+              <>
+                {" "}
+                {Math.floor(
+                  (now.getTime() - sent.dispatchedAt.getTime()) / 3600000,
+                )}{" "}
+                hours in transit
+              </>
+            )}
           </p>
           {detail && (
             <p>

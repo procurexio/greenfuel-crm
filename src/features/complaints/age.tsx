@@ -1,6 +1,12 @@
 import { ageBand } from "./schemas";
-export function Age({ at }: { at: Date }) {
-  const { days, band } = ageBand(at);
+export function Age({
+  at,
+  closed,
+}: {
+  at: Date;
+  closed?: { days: number | null; band: string | null };
+}) {
+  const { days, band } = closed?.band ? closed : ageBand(at);
   return (
     <span
       className={

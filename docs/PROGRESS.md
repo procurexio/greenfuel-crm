@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 20
+
+On main from 6a67d12. Phase 20 implemented through delivery, closure, controlled reopening and repeat registration. Operator confirmed 0014_lifecycle and restricted grants on test and development. Focused Returns and Visits suites passed including queue checks, concurrent delivery, closure paths, reopening, SLA snapshots and repeat independence. Prisma validation and generation, TypeScript, targeted lint, Prettier and 15 unit tests passed. Browser, full regression and production build omitted per scope. Next review Phase 21 dealer code and public QR intake.
+
 ## Phase 19
 
 On main from e66351d. Phase 19 implemented through pending delivery. Operator confirmed 0013_dispatch and restricted grants on test and development and the focused Returns suite covering authorization, address protection, rollback and concurrent dispatch. Prisma validation and generation, typecheck, targeted ESLint and Prettier, and 12 unit tests passed. Browser, full regression and production build omitted per scope. Next review Phase 20.

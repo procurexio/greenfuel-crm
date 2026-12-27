@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 20
+
+0014_lifecycle adds one delivery per dispatch and ordered closure_event records unique by complaint and resulting version. Both preserve recorder and timestamp with runtime SELECT and INSERT only. Closure stores review stage, resolution date, elapsed days and SLA band. Reopening keeps older snapshots. The indexed previous_id relation links repeats. Each mutation commits with audit and status history.
+
 ## Phase 19
 
 0013_dispatch extends status checks and adds challan, dispatch_plan and dispatch with runtime SELECT and INSERT only. Unique foreign keys connect one approved RTP to one DC, one plan and one shipment. The DC captures the unit, model, plant, immutable recipient details and QC reference. QC links to the repair job and completion. Quantity is always one by construction. Actor and recording time are separate from business dates. The physical release transaction records status, version, audit and shipment together.

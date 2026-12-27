@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 20
+
+/incoming confirms a scoped dispatch by ID and complaint version. /complaints accepts close and reopen with version checks. Repeat registration reuses create with a new request UUID and previous reference. Server checks determine the restored stage.
+
 ## Phase 19
 
 The /incoming shipping action accepts dc, prepare or dispatch with RTP UUID and current complaint version. Eligibility and permissions are recalculated server-side. Search includes scoped DC, courier and tracking references. No third-party calls.

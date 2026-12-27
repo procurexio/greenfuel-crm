@@ -49,6 +49,7 @@ export function manageAssignment(
       },
     });
     const { plantId } = row;
+    requireAccess(row.status !== "CLOSED");
     const current = row.assignments[0];
     requireAccess(permits(actor, "complaints.assign", { plantId }));
     const audit = (action: string, subjectId: string) =>

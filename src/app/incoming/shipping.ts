@@ -1,4 +1,6 @@
 "use server";
+import { deliver } from "@/features/complaints/lifecycle";
+
 import { cookies } from "next/headers";
 import { cookieName } from "@/features/auth/server/config";
 import { recordShipping } from "@/features/dispatch/service";
@@ -9,7 +11,7 @@ import { ZodError } from "zod";
 export async function saveShipping(form: FormData) {
   let id;
   try {
-    id = await recordShipping(
+    id = await (form.get("kind") === "deliver" ? deliver : recordShipping)(
       (await cookies()).get(cookieName)?.value ?? "",
       Object.fromEntries(form),
     );

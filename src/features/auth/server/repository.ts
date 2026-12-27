@@ -140,7 +140,7 @@ export async function requireTransferred(
       where: {
         engineerId,
         endedAt: null,
-        ...(plantId && { complaint: { plantId } }),
+        complaint: { plantId, status: { not: "CLOSED" } },
       },
       select: { id: true },
     })

@@ -19,6 +19,7 @@ it("fits the assigned complaint card and protected link at phone width", async (
       rows: [
         {
           id,
+          closures: [],
           assignedAt: date,
           registeredAt: date,
           reference: "GF-0123456789ABCDEF",

@@ -137,7 +137,7 @@ export function saveComplaint(token: string, input: Record<string, unknown>) {
     }
     const model = modelId
       ? await tx.productModel.findFirstOrThrow({
-          where: { id: modelId, ...(!unitId && { active }) },
+          where: { id: modelId, ...((!unitId || previous) && { active }) },
         })
       : null;
     if (c.mode === "register")
@@ -151,6 +151,15 @@ export function saveComplaint(token: string, input: Record<string, unknown>) {
         invoiceRef: d.invoiceRef,
         purchaseDate: d.purchaseDate,
       });
+    if (previous && input.fromHistory === "yes")
+      requireAccess(
+        previous.unitId &&
+          previous.unitId === unitId &&
+          previous.dealerId === (dealer?.id ?? null) &&
+          previous.modelId === modelId &&
+          previous.identification === "Linked" &&
+          c.mode === "existing",
+      );
     const reportedSerial = c.serial.trim() ? c.serial : null;
     const reportedModel = c.reportedModel.trim()
       ? c.reportedModel
