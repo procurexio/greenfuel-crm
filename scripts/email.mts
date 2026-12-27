@@ -1,3 +1,4 @@
+import { scan } from "../src/features/notifications/server/scheduler.ts";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -33,13 +34,10 @@ async function main() {
       adapter: new PrismaPg(connectionOptions(url, true)),
     });
     try {
+      await scan(db);
       for (let i = 0; i < 25; i++) {
         const processed = await processOne(db, (to, id, message) =>
-          client.send(
-            to,
-            id,
-            renderEmail("assignment", config.APP_URL, message),
-          ),
+          client.send(to, id, renderEmail("event", config.APP_URL, message)),
         );
         if (!processed) break;
       }
@@ -61,7 +59,7 @@ async function main() {
     console.log("SMTP verified. No message sent.");
     return;
   }
-  if (mode !== "test") throw Error();
+  if (mode !== "test" && mode !== "acceptance") throw Error();
   const to = testRecipient(env);
   const terminal = createInterface({
     input: process.stdin,
@@ -78,6 +76,60 @@ async function main() {
       throw Error();
   } finally {
     terminal.close();
+  }
+  if (mode === "acceptance") {
+    const url = runtimeDatabase({
+      ...env,
+      CRM_ENV: "test",
+      DATABASE_URL: undefined,
+    });
+    const eventId = process.argv[3];
+    if (!url || !eventId || env.NODE_ENV === "production") throw Error();
+    const db = new PrismaClient({
+      adapter: new PrismaPg(connectionOptions(url, false)),
+    });
+    try {
+      const [target] = await db.$queryRaw<
+        { ok: boolean }[]
+      >`SELECT current_database()='greenfuel_test' AND session_user='greenfuel_test_app' AS ok`;
+      if (!target.ok) throw Error();
+      const row = await db.emailDelivery.findFirstOrThrow({
+        where: {
+          eventId,
+          eventType: "ENGINEER_ASSIGNED",
+          attempts: 0,
+          status: "PENDING",
+          emailSnapshot: { endsWith: "@example.invalid" },
+          complaint: {
+            customerName: { startsWith: "QA-MAIL-" },
+            plant: { code: "TEST" },
+          },
+        },
+      });
+      await client.verify();
+      await processOne(
+        db,
+        async (_ignored, id, message) => {
+          if (id !== row.id || !("id" in message)) throw Error();
+          return client.send(
+            to,
+            id,
+            renderEmail("assignment", config.APP_URL, message),
+          );
+        },
+        eventId,
+      );
+      const result = await db.emailDelivery.findUniqueOrThrow({
+        where: { id: row.id },
+      });
+      if (result.status !== "SENT") throw Error();
+      console.log(
+        "PASS synthetic assignment accepted by SMTP and recorded. Verify From and protected link.",
+      );
+    } finally {
+      await db.$disconnect();
+    }
+    return;
   }
   await client.send(to, randomUUID(), renderEmail("test", config.APP_URL));
   console.log("SMTP accepted the test. Check the received From header.");

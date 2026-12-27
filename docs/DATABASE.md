@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 24A
+
+0017_notifications adds complaint references, last attempt timestamps and mail_policy. Historical assignment links are populated where possible. Uniqueness now includes recipient. Runtime grants add policy read/insert, update of enabled and changed_at and delivery last_attempt_at.
+
 ## Phase 23
 
 Existing timestamps, snapshots, event history and indexes supply reporting. No migration, grants or backfill. Review plans with representative production-scale volumes before adding indexes.

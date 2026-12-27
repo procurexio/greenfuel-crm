@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import "server-only";
 import { transaction } from "../auth/server/repository";
 import { permits, requireAccess } from "../auth/server/policy";
@@ -152,7 +153,7 @@ export function recordShipping(token: string, input: unknown) {
       }
     }
     await transitionDispatch(tx, c, actor.id, kind === "dispatch");
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         actorId: actor.id,
         plantId,

@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 24A
+
+On main from 3e73298. Implemented notification registry, protected links, internal routing, history, policies, recovery and supervised threshold scans. Prisma validation, typecheck, targeted formatting and lint and 20 targeted unit tests passed. Generated 31 internal HTML and text preview pairs plus two external previews. Operator confirmed 0017_notifications and restricted grants on greenfuel_test and the focused Mail and Outbox suites. Phase 24A accepted. Guarded 0017_notifications and grants passed on greenfuel_dev. Counts stayed at three employees, zero complaints and zero deliveries. Only ENGINEER_ASSIGNED enabled. One synthetic test worker delivery passed Gmail STARTTLS, authentication and outbox SENT verification. Operator confirmed inbox receipt, sender, subject, colored heading, mobile layout and local login link. Plain text verified via template checks. Local delivery disabled and override cleared. No broad regression, production operations or backlog run. Next is Phase 24B.
+
 ## Phase 23
 
 On main from 004810e. Five role dashboards, 21 reports and audited Excel generation implemented. Operator confirmed the focused greenfuel_test Reports suite including retained parts, repeat and historical visit checks. TypeScript, targeted lint and formatting, Prisma validation and 14 unit tests passed. No migration. Browser, full regression and production build omitted. Phase 24 covers application review, security and workflow acceptance.

@@ -22,11 +22,7 @@ it("retains isolated delivery history with rollback, deduplication, fenced claim
       { ok: boolean }[]
     >`SELECT current_database()='greenfuel_test' AND session_user='greenfuel_test_app' AS ok`;
     expect(target.ok).toBe(true);
-    expect(
-      await db.emailDelivery.count({
-        where: { status: { in: ["PROCESSING", "PENDING"] } },
-      }),
-    ).toBe(0);
+
     const plant = await db.plant.findUniqueOrThrow({ where: { code: "TEST" } });
     const admin = await db.appUser.findUniqueOrThrow({
       where: { loginKey: "synthetic.admin" },
@@ -63,21 +59,28 @@ it("retains isolated delivery history with rollback, deduplication, fenced claim
       [1, 2].map(() => db.$transaction((tx) => enqueueAssignment(tx, event))),
     );
     expect(results.reduce((n, r) => n + r.count, 0)).toBe(1);
-    await Promise.all([processOne(db, send), processOne(db, send)]);
+    await Promise.all([
+      processOne(db, send, event.id),
+      processOne(db, send, event.id),
+    ]);
     expect(send).toHaveBeenCalledTimes(1);
     const read = () =>
       db.emailDelivery.findFirstOrThrow({ where: { eventId: event.id } });
     expect((await read()).status).toBe("SENT");
     event.id = randomUUID();
     await enqueueAssignment(db, event);
-    const stale = await claim(db);
+    const stale = await claim(db, event.id);
     await db.emailDelivery.update({
       where: { id: stale.id },
       data: { leaseUntil: new Date(0) },
     });
-    await processOne(db, async () => {
-      throw Error("private");
-    });
+    await processOne(
+      db,
+      async () => {
+        throw Error("private");
+      },
+      event.id,
+    );
     expect(
       (await finish(db, stale, { status: "FAILED", lastError: "PERMANENT" }))
         .count,
@@ -91,9 +94,13 @@ it("retains isolated delivery history with rollback, deduplication, fenced claim
       where: { id: stale.id },
       data: { nextAttemptAt: new Date(0) },
     });
-    await processOne(db, async () => {
-      throw { responseCode: 550 };
-    });
+    await processOne(
+      db,
+      async () => {
+        throw { responseCode: 550 };
+      },
+      event.id,
+    );
     expect((await read()).status).toBe("FAILED");
     event.id = randomUUID();
     await enqueueAssignment(db, event);
@@ -102,7 +109,7 @@ it("retains isolated delivery history with rollback, deduplication, fenced claim
       data: { active: false },
       select: { id: true },
     });
-    await processOne(db, send);
+    await processOne(db, send, event.id);
     expect((await read()).status).toBe("SKIPPED");
     expect(send).toHaveBeenCalledTimes(1);
     await expect(

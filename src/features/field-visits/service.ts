@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import "server-only";
 import { transaction, sessionOwner } from "../auth/server/repository";
 import { digestToken } from "../auth/server/session";
@@ -100,7 +101,7 @@ export function saveVisit(token: string, input: unknown) {
         data: { ...common, plannedDate, plannedTime },
       });
     }
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         actorId: actor.id,
         complaintId: id,

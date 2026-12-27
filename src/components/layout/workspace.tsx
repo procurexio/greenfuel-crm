@@ -19,6 +19,7 @@ export async function Workspace({
     | "Pending Complaints"
     | "RTP Approvals"
     | "Reports"
+    | "Email Notifications"
     | "Home"
     | "Account"
     | "Product Units"

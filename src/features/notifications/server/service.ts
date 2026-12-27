@@ -1,3 +1,4 @@
+import { enabled } from "./routing.ts";
 import "server-only";
 import { z } from "zod";
 import type { Prisma } from "../../../generated/prisma/client.ts";
@@ -27,7 +28,12 @@ export async function eligibleEmail(
 // Called inside the assignment transaction with the persisted event ID.
 export async function enqueueAssignment(
   tx: Prisma.TransactionClient,
-  event: { id: string; engineerId: string; plantId: string },
+  event: {
+    id: string;
+    engineerId: string;
+    plantId: string;
+    complaintId?: string;
+  },
 ) {
   const {
     id: eventId,
@@ -36,17 +42,22 @@ export async function enqueueAssignment(
   } = z
     .object({ id: z.uuid(), engineerId: z.uuid(), plantId: z.uuid() })
     .parse(event);
+  const on = await enabled(tx, "ENGINEER_ASSIGNED");
   const emailSnapshot = await eligibleEmail(tx, recipientId, plantId);
   return tx.emailDelivery.createMany({
     skipDuplicates: true,
     data: [
       {
         eventType: "ENGINEER_ASSIGNED",
+        complaintId: event.complaintId,
         eventId,
         recipientId,
         plantId,
         emailSnapshot,
-        ...(!emailSnapshot && { status: "SKIPPED", lastError: "UNAVAILABLE" }),
+        ...((!on || !emailSnapshot) && {
+          status: "SKIPPED",
+          lastError: "UNAVAILABLE",
+        }),
       },
     ],
   });

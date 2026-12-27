@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { transaction } from "../auth/server/repository";
@@ -162,7 +163,7 @@ export function recordReturn(token: string, input: unknown) {
         details,
       },
     });
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         actorId: actor.id,
         plantId,

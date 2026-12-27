@@ -1,10 +1,10 @@
 # GreenFuel CRM handoff
 
-Phase 23 on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
+Phase 24A on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
 
 ## Local development
 
-Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma on PostgreSQL. Use Node 24 and npm 11. Routes live under src/app and services under src/features. Use the Windows PC, ignored local configuration and synthetic data. Never commit credentials. Test each incremental migration on greenfuel_test before separate approval for greenfuel_dev. Keep retained fixtures. Scripts prompt locally. Test and development verified through 0016_escalations. See PROGRESS.md. No production deployment.
+Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma on PostgreSQL. Use Node 24 and npm 11. Routes live under src/app and services under src/features. Use the Windows PC, ignored local configuration and synthetic data. Never commit credentials. Test each incremental migration on greenfuel_test before separate approval for greenfuel_dev. Keep retained fixtures. Scripts prompt locally. Test and development verified through 0017_notifications. See PROGRESS.md. No production deployment.
 
 ## Delivered
 
@@ -27,4 +27,4 @@ Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma 
 
 Review src/features/rtp, src/features/complaints/workflow.ts and src/features/field-visits. Recheck session, membership, current assignment and version in each mutation. Preserve audit, status and visit history. Plant Admins monitor their plants. IT has oversight. Engineers mention parts in remarks only. BRC owns formal part records.
 
-Next is Phase 24 application review, missing functionality, bug fixes, security review and end-to-end workflow acceptance. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.
+See NOTIFICATIONS.md for the notification rollout. Next is Phase 24B application review, missing functionality, bug fixes, security review and end-to-end workflow acceptance. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.

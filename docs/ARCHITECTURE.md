@@ -1,5 +1,9 @@
 # System architecture
 
+## Phase 24A
+
+Workflow services publish with audit history inside the authorized transaction. The notification registry, recipient resolver, fenced outbox worker and templates share one SMTP transport. Only the supervised worker scans for SLA thresholds.
+
 ## Phase 23
 
 Home uses role-specific dashboard services. Reports and Excel share parameterized Prisma SQL, session scope, filters and SLA thresholds. Recharts 3.11.3 and react-is 19.3.1 handle chart presentation. ExcelJS 4.4.0 runs server-side only. See [Reporting](REPORTING.md).

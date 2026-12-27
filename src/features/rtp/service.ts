@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import "server-only";
 import { command } from "./schemas";
 import { transaction, sessionOwner } from "../auth/server/repository";
@@ -88,7 +89,7 @@ export function changeRtp(token: string, input: unknown) {
         await tx.$executeRaw`UPDATE rtp_request SET status=${status},decided_by=${actor.id}::uuid,decided_at=CURRENT_TIMESTAMP,decision_notes=${cmd.notes || null} WHERE id=${requestId}::uuid AND status='PENDING'`;
       requireAccess(changes === 1);
     }
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         actorId: actor.id,
         complaintId: id,

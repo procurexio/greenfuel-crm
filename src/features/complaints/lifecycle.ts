@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import { endOnClosure } from "../sla/service";
 import "server-only";
 import { z } from "zod";
@@ -78,7 +79,7 @@ export function deliver(token: string, input: unknown) {
       },
     });
     await transitionLifecycle(tx, c, actor.id, "DELIVERED");
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         actorId: actor.id,
         plantId,
@@ -147,7 +148,7 @@ export function review(token: string, input: unknown) {
         ...(!reopened && ageBand(c.registeredAt, now.getTime())),
       },
     });
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         actorId: actor.id,
         plantId,

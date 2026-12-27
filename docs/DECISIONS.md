@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 24A
+
+Assignment remains enabled. Additional internal events are proposed, individually opt-in and subject to business approval. Threshold activation excludes pre-existing backlog. Recurring reminders, designated escalation recipients and external delivery remain unresolved.
+
 ## Phase 23
 
 Approved Asia/Kolkata reporting dates and one count per closure event with a separate distinct complaint count. Preserve history through reopening. Final resolution duration applies only to currently closed cases. Use independent geographic snapshots. See REPORTING.md.

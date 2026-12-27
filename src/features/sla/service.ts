@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import "server-only";
 import { z } from "zod";
 import { directoryActor } from "../auth/server/service";
@@ -37,7 +38,7 @@ async function append(
       version: c.version + 1,
     },
   });
-  await tx.auditEvent.create({
+  await workflowAudit(tx, {
     data: {
       plantId: c.plantId,
       actorId,

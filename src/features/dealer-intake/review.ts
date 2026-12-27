@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import "server-only";
 import { z } from "zod";
 import { directoryActor } from "../auth/server/service";
@@ -114,7 +115,7 @@ export function verifyIntake(token: string, input: Record<string, unknown>) {
         },
       });
     }
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         actorId: actor.id,
         complaintId: id,

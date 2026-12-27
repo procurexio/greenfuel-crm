@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 24A
+
+Added internal notification policies, transaction-linked delivery records, threshold scanning, scoped Email Notifications history, recovery controls, protected login destinations and private previews. Migration 0017_notifications adds per-recipient uniqueness and links existing assignment deliveries to complaints.
+
 ## Phase 23
 
 Added role dashboards, monthly and geographic analytics, scoped operational reports and bounded Excel exports. No schema changes.

@@ -131,6 +131,7 @@ export function manageAssignment(
     );
     const result = await enqueueAssignment(tx, {
       id: event.id,
+      complaintId: id,
       engineerId,
       plantId,
     });

@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import "server-only";
 import { database } from "@/lib/server/database";
 import { transaction } from "../auth/server/repository";
@@ -105,7 +106,7 @@ export async function register(input: unknown) {
     await tx.complaintStatusEvent.create({
       data: { complaintId: row.id, status },
     });
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         complaintId: row.id,
         plantId: dealer.plantId,

@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 24A
+
+IT controls internal policies, reviews global history and retries eligible failed or skipped records. Plant Admins see scoped complaint delivery status without catalog notices and retain existing current assignment recovery. No arbitrary send, address entry or employee self-service.
+
 ## Phase 23
 
 Global and plant reporting permissions govern /reports and /reports/export. Each request rechecks the session and plant scope. Engineers, Plant Team and BRC get operational summaries only through their existing permissions.

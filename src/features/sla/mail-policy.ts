@@ -1,5 +1,5 @@
 import { thresholds } from "./clock";
-// Proposed only. The supervised outbox must not accept these types until routing is approved.
+// Initial defaults only. Runtime threshold settings are stored in mail_policy.
 export const slaMailPolicy = {
   SLA_OVERDUE: { enabled: false, day: thresholds.Red.start },
   SLA_CRITICAL: { enabled: false, day: thresholds["Critical Red"].start },

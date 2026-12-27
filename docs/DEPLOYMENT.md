@@ -1,5 +1,9 @@
 # Deployment plan — shared Windows 11 Pro host
 
+## Phase 24A
+
+Keep the existing private Gmail configuration and verified sender, port 587, mandatory STARTTLS and certificate checks. See NOTIFICATIONS.md. After separate approval supervise npm.cmd run email:worker on Windows with explicit production configuration, CONFIRM_EMAIL_WORKER=approved and EMAIL_NOTIFICATIONS_ENABLED=true. Review existing pending work before activation. No production task or service installed.
+
 ## Phase 21
 
 Configure APP_URL with the exact browser origin. HTTP loopback works only on the local device. For release use the approved HTTPS origin, an independent random 32-byte DEALER_QR_KEY encoded as 64 hex characters in secret storage and a restart. Do not reuse the development key. The key derives repeatable opaque QR values from random issuance IDs. Revoke outstanding tokens before replacing the key, then regenerate. Changing the key alone does not revoke stored digests.

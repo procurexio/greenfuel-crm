@@ -1,4 +1,6 @@
 "use server";
+import { destination } from "@/features/auth/destination";
+
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookieName, cookieOptions } from "@/features/auth/server/config";
@@ -17,7 +19,7 @@ export async function signIn(_: string, form: FormData) {
   } catch {
     return "Sign-in is temporarily unavailable. Please try again later.";
   }
-  redirect("/");
+  redirect(destination(form.get("next")));
 }
 export async function signOut() {
   const jar = await cookies();

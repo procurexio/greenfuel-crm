@@ -1,6 +1,10 @@
 # Development roadmap
 
-## Phase 24
+## Phase 24A
+
+31 internal events implemented. Only engineer assignment and reassignment start enabled. See PROGRESS.md for acceptance and NOTIFICATIONS.md for worker operation.
+
+## Phase 24B
 
 Review the complete application, identify missing functionality, fix defects, review security and conduct end-to-end workflow acceptance. Include dashboard layouts, export access and workbook review. Phase 23 reporting definitions are in REPORTING.md.
 

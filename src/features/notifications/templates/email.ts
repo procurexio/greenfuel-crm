@@ -1,41 +1,62 @@
 import type { assignmentMessage } from "../server/assignment.ts";
 import type { Message } from "../../../lib/server/email/transport.ts";
-export function escapeHtml(value: string) {
-  return value
+import { policy, subject } from "../server/registry.ts";
+export type Content =
+  | NonNullable<Awaited<ReturnType<typeof assignmentMessage>>>
+  | { type: string; reference: string; path: string };
+export function escapeHtml(v: string) {
+  return v
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 }
-export function renderEmail(
-  kind: "test" | "assignment",
-  origin: string,
-  data?: NonNullable<Awaited<ReturnType<typeof assignmentMessage>>>,
+function layout(
+  title: string,
+  copy: string,
+  reference: string,
+  link?: string,
 ): Message {
-  const test = kind === "test";
-  const subject = test ? "GreenFuel CRM email test" : "New field assignment";
-  const copy = data
-    ? [
-        "Complaint " + data.reference,
-        "Product: " + data.model,
-        data.serial && "Serial ending: " + data.serial,
-        "Issue: " + data.issue,
-        "Service area: " + data.location,
-        "Engineer: " + data.engineer,
-        "Assigned by: " + data.admin,
-        "Assigned at: " + data.date,
-      ]
-        .filter(Boolean)
-        .join("\n")
-    : test
-      ? "This is a delivery check. No customer information is included."
-      : "You have a new assignment. Sign in to review it.";
-  const link = new URL(data ? "/my-complaints?id=" + data.id : "/login", origin)
-    .href;
+  const alert = /delay|overdue|failed|mismatch/i.test(title);
+  const body = reference ? "Complaint " + reference + "\n\n" + copy : copy;
   return {
-    subject,
-    text: "GreenFuel CRM\n\n" + copy + "\n\nSign in: " + link,
-    html: `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#f5f7f5;padding:16px;font:16px/1.6 Arial,sans-serif;color:#18251e"><main style="max-width:560px;margin:auto;background:white;padding:24px"><strong style="color:#166534">GreenFuel CRM</strong><h1 style="font-size:24px;color:#123c2c">${escapeHtml(subject)}</h1><p>${escapeHtml(copy).replaceAll("\n", "<br>")}</p><a style="display:inline-block;background:#166534;color:white;padding:12px 20px;border-radius:8px" href="${escapeHtml(link)}">Sign in to GreenFuel CRM</a></main></body></html>`,
+    subject: subject(title, reference || "Preview"),
+    text: [
+      "GreenFuel CRM",
+      title,
+      body,
+      link && "View complaint in CRM: " + link,
+      "Automated notification · Please do not reply.",
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+    html: `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#F3F5F4;padding:16px;font:16px/1.6 Arial,sans-serif;color:#192d25"><table role="presentation" width="100%" align="center" cellspacing="0" style="max-width:580px;margin:auto;background:white"><tr><td style="background:#123C2C;color:white;padding:20px;font-weight:bold">GreenFuel CRM</td></tr><tr><td style="padding:24px;overflow-wrap:anywhere"><h1 style="font-size:23px;color:${alert ? "#991b1b" : "#166534"}">${escapeHtml(title)}</h1><p>${escapeHtml(body).replaceAll("\n", "<br>")}</p>${link ? '<a style="display:inline-block;padding:12px 18px;color:white;background:#166534;border-radius:7px" href="' + escapeHtml(link) + '">View complaint in CRM</a>' : ""}</td></tr><tr><td style="padding:18px;background:#e5f2ea;font-size:13px">Automated notification · Please do not reply.</td></tr></table></body></html>`,
   };
+}
+export function acknowledgment(kind: "Customer" | "Dealer", reference: string) {
+  return layout(
+    kind + " acknowledgment",
+    "Your service request has been registered. Keep this reference for follow-up.",
+    reference,
+  );
+}
+export function renderEmail(
+  kind: "test" | "assignment" | "event",
+  origin: string,
+  data?: Content,
+): Message {
+  if (!data)
+    return layout(
+      "Email test",
+      "This is a delivery check.",
+      "",
+      new URL("/login", origin).href,
+    );
+  const event = policy("type" in data ? data.type : "ENGINEER_ASSIGNED");
+  if (!event || kind === "test") throw Error("Invalid event");
+  const path = "path" in data ? data.path : "/my-complaints?id=" + data.id;
+  const link = new URL("/login", origin);
+  link.searchParams.set("next", path);
+  return layout(event.title, event.copy, data.reference, link.href);
 }

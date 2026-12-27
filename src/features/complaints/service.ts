@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import { assignedStates } from "../field-visits/schemas";
 import "server-only";
 import { complaintReference } from "./reference";
@@ -58,7 +59,7 @@ export function saveComplaint(token: string, input: Record<string, unknown>) {
           data: { details: details.parse(input), version: { increment: 1 } },
         });
       }
-      await tx.auditEvent.create({
+      await workflowAudit(tx, {
         data: {
           complaintId: id,
           actorId,
@@ -205,7 +206,7 @@ export function saveComplaint(token: string, input: Record<string, unknown>) {
     await tx.complaintStatusEvent.create({
       data: { complaintId: id, status, actorId },
     });
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: { actorId, plantId, complaintId: id, action: "complaint.create" },
     });
     return id;

@@ -49,6 +49,7 @@ export function navigation(user: Identity | null) {
               { title: "Pending Complaints", href: "/complaints/pending" },
               { title: "RTP Approvals", href: "/complaints/rtp" },
               { title: "Reports", href: "/reports" },
+              { title: "Email Notifications", href: "/notifications" },
             ]
           : []),
         ...catalog,

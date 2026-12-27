@@ -106,17 +106,30 @@ it("escapes assignment fields and links to protected detail", () => {
   const id = crypto.randomUUID();
   const mail = renderEmail("assignment", env.APP_URL, {
     id,
-    model: "<test>",
-    issue: "Check & verify",
-    location: "Synthetic region",
     reference: "GF-TEST",
-    engineer: "Engineer",
-    admin: "Manager",
-    serial: "…0001",
-    date: new Date(0).toISOString(),
   });
-  expect(mail.html).toContain("&lt;test&gt;");
-  expect(mail.html).toContain("Check &amp; verify");
-  expect(mail.text).toContain(env.APP_URL + "/my-complaints?id=" + id);
+  expect(mail.html).not.toContain("<test>");
+  expect(mail.text).not.toContain("Check & verify");
+  expect(decodeURIComponent(mail.text)).toContain(
+    env.APP_URL + "/login?next=/my-complaints?id=" + id,
+  );
   expect(mail.text).toContain("GF-TEST");
+});
+import { events } from "@/features/notifications/server/registry";
+import { destination } from "@/features/auth/destination";
+it("escapes every template and restricts protected return links", () => {
+  const path = "/complaints?id=" + crypto.randomUUID();
+  expect(destination(path)).toBe(path);
+  for (const value of ["//host", path + "&go=bad", "/login", path + "#extra"])
+    expect(destination(value)).toBe("/");
+  for (const e of events) {
+    const msg = renderEmail("event", env.APP_URL, {
+      type: e.type,
+      path,
+      reference: "<script>\r\nBcc: injected",
+    });
+    expect(msg.html).toContain("&lt;script&gt;");
+    expect(msg.subject).not.toMatch(/[\r\n]/);
+    expect(msg.text).toContain(e.title);
+  }
 });

@@ -1,5 +1,53 @@
 # Email notifications
 
+## Phase 24A
+
+This section supersedes earlier plans. Only assignment and reassignment are confirmed and initially enabled. The remaining internal matrix is proposed and requires approval before activation. Global delivery still requires a separately enabled worker. No admin setting authorizes an external recipient.
+
+| Event | Template title | Candidate roles |
+| --- | --- | --- |
+| ENGINEER_ASSIGNED | New complaint assigned | Engineer |
+| dealer.submit | Dealer complaint received | Admin |
+| repeat | Repeat complaint registered | Admin |
+| visit.schedule | Visit scheduled | Admin |
+| visit.reschedule | Visit rescheduled | Admin |
+| CUSTOMER_UNAVAILABLE | Customer unavailable | Admin |
+| FOLLOW_UP | Further visit required | Admin |
+| RESOLVED_SITE | Resolved at site | Admin |
+| mismatch | Serial mismatch detected | Admin |
+| catalog | Product model required | IT |
+| rtp.submit | RTP approval required | Admin |
+| rtp.approve | RTP approved | Engineer |
+| rtp.reject | RTP rejected | Engineer |
+| pickup | Pickup pending | Team |
+| return.failed | Pickup unsuccessful | Admin |
+| return.gate | Product received at plant | Admin |
+| serial | Receipt requires serial verification | Admin |
+| return.handover | Product handed to BRC | BRC |
+| repair.wait | Waiting for spare parts | Admin |
+| repair.complete | Repair completed | Admin |
+| repair.fail | Quality check failed | Admin,BRC |
+| repair.ready | Ready for dispatch | BRC |
+| shipping.dispatch | Product dispatched | Admin,Engineer |
+| delivery.confirm | Product delivered | Admin |
+| complaint.close | Complaint closed | Engineer |
+| complaint.reopen | Complaint reopened | Engineer,BRC |
+| SLA_OVERDUE | Complaint overdue | Admin,Engineer |
+| SLA_CRITICAL | Critical delay | Admin,Engineer,BRC,Team |
+| escalation.raise | Escalation raised | Designated |
+| escalation.resolve | Escalation resolved | Participants |
+| escalation.closure | Escalation ended at closure | Participants |
+
+Admin means active Plant Admin of the complaint plant. Engineer means current assignee. IT handles only missing models. Repeat excludes its creator. Team means the latest named pickup employee. RTP approval has no named collector yet. BRC means the named handover recipient. Critical delay targets the current engineer during field work or the named operational contact when available. Participants are Plant Admin actors in the latest escalation cycle. Manual escalation has no designated recipient and cannot be enabled. Missing ownership creates no arbitrary delivery. Mismatch or serial review takes precedence over a second message about the same visit or receipt. Missing and invalid addresses produce skipped rows.
+
+The audit UUID identifies a workflow transition, assignment UUID identifies a dispatch to an engineer and complaint UUID identifies each SLA threshold. Event type, UUID and employee form the unique key. Resolve shared addresses once within an event. The worker rechecks policy, active membership, assignment, complaint and address before sending. HTML and text carry the reference, action and a protected APP_URL link only. Customer and dealer acknowledgments are previews only.
+
+Run npm.cmd run dev for the web application. Run node.exe --conditions=react-server scripts/mail-previews.mts for private synthetic HTML and text previews. Run scripts/test-access.ps1 -Suite Mail for mock checks. For an explicitly approved single live message only, use a fresh PowerShell process with scripts/mail-acceptance.ps1 -Assignment followed by the synthetic assignment UUID printed by the suite. Use local hidden test credentials and the approved recipient confirmation. The override exists only inside the process. This runs a single targeted claim on greenfuel_test, verifies Gmail and records SMTP acceptance. The test reference is isolated from development. Do not repeat after ambiguous results.
+
+Start the local web app with `npm.cmd run dev` and stop it with Ctrl+C. Restart after environment changes. Keep EMAIL_NOTIFICATIONS_ENABLED=false and EMAIL_TEST_RECIPIENT empty in .env.local. In a separate PowerShell terminal the single-assignment acceptance command above verifies mandatory STARTTLS and authentication, calls the worker for one test event and exits. Never run the general queue for local acceptance. No separate SLA command is required.
+
+The future production-only supervised command `npm.cmd run email:worker` scans up to 25 open cases per threshold before processing up to 25 deliveries per invocation. Schedule serial invocations externally. Only crossings after policy activation qualify. Reopening retains the registration time and existing threshold keys. No historical backfill or recurring reminder. No dashboard sends. The existing five-attempt lease and backoff rules below remain in force. SMTP acceptance does not prove inbox delivery. Ambiguous responses and crashes after acceptance may duplicate a message. Review failed attempts before authorized retry. Existing history below describes earlier phases.
+
 ## Phase 22
 
 Overdue, critical and reminder events remain disabled. Before enabling, approve eligible current engineers, scoped Plant Admins or designated recipients, timing and replay rules. A supervised worker must recheck open status and scope, persist one event per complaint and threshold or approved reminder slot, and reuse its UUID for deduplicated outbox recipients and existing Nodemailer retries. No default IT copies or sends from page loads.

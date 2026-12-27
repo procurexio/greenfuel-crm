@@ -3,7 +3,13 @@ import { useActionState, useState } from "react";
 import { signIn } from "@/app/login/actions";
 const field =
   "mt-2 block h-13 w-full rounded-xl border border-[#acbcb2] px-4 text-base font-normal placeholder:text-[#68776e] focus:outline-2 focus:outline-primary";
-export function LoginForm({ unavailable }: { unavailable: boolean }) {
+export function LoginForm({
+  unavailable,
+  next,
+}: {
+  unavailable: boolean;
+  next?: string;
+}) {
   const [message, action, pending] = useActionState(signIn, "");
   const [visible, setVisible] = useState(false);
   return (
@@ -17,6 +23,7 @@ export function LoginForm({ unavailable }: { unavailable: boolean }) {
         aria-busy={pending}
         className="mt-8 grid min-w-0 gap-5 text-sm font-semibold"
       >
+        <input name="next" type="hidden" value={next ?? "/"} />
         <label>
           Login ID
           <input

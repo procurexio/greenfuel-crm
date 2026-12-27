@@ -1,3 +1,4 @@
+import { workflowAudit } from "../notifications/server/routing";
 import { localDay } from "../plant-receipts/service";
 import "server-only";
 import { transaction } from "../auth/server/repository";
@@ -110,7 +111,7 @@ export function recordRepair(token: string, input: unknown) {
         ),
       },
     });
-    await tx.auditEvent.create({
+    await workflowAudit(tx, {
       data: {
         actorId: actor.id,
         plantId,
