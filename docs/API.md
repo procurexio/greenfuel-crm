@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 23
+
+GET /reports pages filtered report results. GET /reports/export reapplies scope and filters, ignores pagination, records authorized generation and returns a private XLSX response. Above 2,000 rows it returns 413. See REPORTING.md.
+
 ## Phase 22
 
 GET /complaints/pending reads scoped open cases and counts. The complaint save action accepts escalate with id, version, kind (raise, follow or resolve) and required remarks. Closure appends its own terminal event when needed.

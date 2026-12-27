@@ -5,7 +5,7 @@ import { navigation, roles } from "@/config/navigation";
 import { signOut } from "@/app/login/actions";
 import { Navigation } from "./navigation";
 import { Card } from "@/components/ui/card";
-import { Landscape } from "@/features/auth/components/brand-panel";
+
 export async function Workspace({
   page,
   retry,
@@ -18,6 +18,7 @@ export async function Workspace({
     | "Complaints"
     | "Pending Complaints"
     | "RTP Approvals"
+    | "Reports"
     | "Home"
     | "Account"
     | "Product Units"
@@ -35,7 +36,6 @@ export async function Workspace({
   const items = navigation(user ?? null);
   if (!user || !items.some((i) => i.title === page)) redirect("/login");
   const oversight = user.grants.some((g) => g.role === "APPLICATION_ADMIN");
-  const plantAdmin = user.grants.some((g) => g.role === "PLANT_ADMIN");
   return (
     <div className="min-h-dvh md:flex [overflow-wrap:anywhere]">
       <Navigation key={page} current={page} items={items} />
@@ -84,33 +84,10 @@ export async function Workspace({
               Sign-out failed. Please try again.
             </p>
           )}
-          {children ?? (
+          {children}
+          {(page === "Account" || page === "Home") && (
             <>
-              {page === "Home" ? (
-                <section className="relative overflow-hidden rounded-2xl bg-brand px-6 py-10 text-white sm:p-10">
-                  <div className="relative z-10 sm:w-3/5">
-                    <p className="text-sm font-semibold text-[#bef08d]">
-                      {oversight
-                        ? "Global overview"
-                        : plantAdmin
-                          ? "Plant overview"
-                          : "Customer Service Management"}
-                    </p>
-                    <h2 className="mt-3 text-3xl font-semibold tracking-tight lg:text-4xl">
-                      Welcome, {user.displayName}
-                    </h2>
-                    <Link
-                      href="/account"
-                      className="mt-7 inline-flex min-h-11 items-center gap-3 rounded-lg bg-white px-4 font-semibold text-brand hover:bg-muted"
-                    >
-                      View account <span aria-hidden>→</span>
-                    </Link>
-                  </div>
-                  <div className="absolute right-0 bottom-0 hidden w-2/5 sm:block">
-                    <Landscape />
-                  </div>
-                </section>
-              ) : (
+              {page === "Account" && (
                 <Card className="gap-2 px-6">
                   <p className="text-sm font-medium text-muted-foreground">
                     Signed in as

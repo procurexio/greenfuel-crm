@@ -1,5 +1,9 @@
 # System architecture
 
+## Phase 23
+
+Home uses role-specific dashboard services. Reports and Excel share parameterized Prisma SQL, session scope, filters and SLA thresholds. Recharts 3.11.3 and react-is 19.3.1 handle chart presentation. ExcelJS 4.4.0 runs server-side only. See [Reporting](REPORTING.md).
+
 ## Registration history
 
 The authorized contact query projects a bounded page of unit references inside its read transaction. Following a link performs a fresh unit authorization check. Timeline entries come from real audit events. Future service histories must join actual workflow sources by unit UUID and authorized complaint.

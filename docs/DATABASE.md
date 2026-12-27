@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 23
+
+Existing timestamps, snapshots, event history and indexes supply reporting. No migration, grants or backfill. Review plans with representative production-scale volumes before adding indexes.
+
 ## Phase 22
 
 0016_escalations adds escalation_event. A unique root per complaint, unique predecessor, trigger and unique complaint/version enforce one ordered chain with no forks. Runtime SELECT and INSERT only. Each entry records actor, time, kind and notes in the complaint version and audit transaction. Current SLA uses registration ranges at one database timestamp. Closed snapshots remain authoritative.

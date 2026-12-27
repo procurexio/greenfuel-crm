@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 23
+
+Approved Asia/Kolkata reporting dates and one count per closure event with a separate distinct complaint count. Preserve history through reopening. Final resolution duration applies only to currently closed cases. Use independent geographic snapshots. See REPORTING.md.
+
 ## Phase 22
 
 A scoped Plant Admin can raise one open internal escalation per overdue or critical case, follow up and resolve with notes. Closing the complaint ends any open escalation. Reopening permits a fresh escalation. No reassignment or email follows automatically. Calendar exceptions, holidays, holds, recipients, reminder intervals and deadlines remain open.

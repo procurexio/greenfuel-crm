@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 23
+
+Global and plant reporting permissions govern /reports and /reports/export. Each request rechecks the session and plant scope. Engineers, Plant Team and BRC get operational summaries only through their existing permissions.
+
 ## Phase 22
 
 Pending Complaints and escalation history use complaints.read. IT has read-only global oversight. Plant Admins monitor active authorized plants and need complaints.escalate there for updates. Other roles keep their existing queues and scope.

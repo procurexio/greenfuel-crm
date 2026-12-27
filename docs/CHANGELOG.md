@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 23
+
+Added role dashboards, monthly and geographic analytics, scoped operational reports and bounded Excel exports. No schema changes.
+
 ## Phase 22
 
 Added filtered pending workload counts, stage and total ages, accessible queue indicators, engineer prioritization and plant-scoped escalation history. Assignment emails remain unchanged.

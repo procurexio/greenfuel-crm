@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 23
+
+On main from 004810e. Five role dashboards, 21 reports and audited Excel generation implemented. Operator confirmed the focused greenfuel_test Reports suite including retained parts, repeat and historical visit checks. TypeScript, targeted lint and formatting, Prisma validation and 14 unit tests passed. No migration. Browser, full regression and production build omitted. Phase 24 covers application review, security and workflow acceptance.
+
 ## Phase 22
 
 On main from a4dacf0. Pending Complaints, stage monitoring and manual escalations implemented. Operator confirmed 0016_escalations and restricted grants on greenfuel_test and greenfuel_dev and the focused synthetic Sla suite on test. Prisma validation and generation, TypeScript, targeted lint, formatting and 16 unit tests passed. Browser, full regression and production build omitted. Automatic escalation mail remains disabled. Next is Phase 23 reporting.

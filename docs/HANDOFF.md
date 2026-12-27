@@ -1,6 +1,6 @@
 # GreenFuel CRM handoff
 
-Phase 22 on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
+Phase 23 on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
 
 ## Local development
 
@@ -21,8 +21,10 @@ Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma 
 - 21 adds opt-in public intake and scoped verification. Check DEPLOYMENT.md before QR distribution. Test with the Portal and Assignments suites.
 - 22 adds /complaints/pending, shared SLA indicators and scoped escalation notes. Check src/features/sla and scripts/test-access.ps1 -Suite Sla. Automatic escalation mail remains disabled.
 
+- 23 adds role dashboards, Reports and scoped Excel downloads. See REPORTING.md and the focused Reports suite. No migration.
+
 ## Continue here
 
 Review src/features/rtp, src/features/complaints/workflow.ts and src/features/field-visits. Recheck session, membership, current assignment and version in each mutation. Preserve audit, status and visit history. Plant Admins monitor their plants. IT has oversight. Engineers mention parts in remarks only. BRC owns formal part records.
 
-Next is Phase 23 role-based dashboards, monthly reports, zone and state analytics and Excel exports. Reuse scope checks, registration ranges and closure snapshots. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.
+Next is Phase 24 application review, missing functionality, bug fixes, security review and end-to-end workflow acceptance. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.

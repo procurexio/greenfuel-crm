@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 23 proposal
+## Phase 24
 
-Build role-based dashboards, monthly reports, zone-wise and state-wise analytics and Excel exports. Reuse Phase 22 SLA bands, authorized filters and historical closure snapshots. Confirm reporting periods, geography attribution and export access first.
+Review the complete application, identify missing functionality, fix defects, review security and conduct end-to-end workflow acceptance. Include dashboard layouts, export access and workbook review. Phase 23 reporting definitions are in REPORTING.md.
 
 ## After Phase 12B.2
 
