@@ -23,13 +23,27 @@ export function verifyIntake(token: string, input: Record<string, unknown>) {
         id,
         version,
         creatorId: null,
-        status: "NEW",
+        status: { in: ["NEW", "FOLLOW_UP"] },
         plantId: { in: scope.ids },
         plant: { active: true },
         unitId: null,
       },
       include: { customer: true },
     });
+    const observation =
+      c.status === "FOLLOW_UP"
+        ? await tx.fieldVisit.findFirstOrThrow({
+            where: {
+              assignment: { complaintId: id },
+              kind: "report",
+              inspected: true,
+              outcome: "FOLLOW_UP",
+              observedSerial: { not: null },
+            },
+            orderBy: { version: "desc" },
+          })
+        : null;
+    if (observation) requireAccess(c.customerId && !c.reportedSerial);
     const plantId = c.plantId;
     const where = { id, version };
     const bump = { version: { increment: 1 } };
@@ -79,6 +93,8 @@ export function verifyIntake(token: string, input: Record<string, unknown>) {
         },
       });
       const key = serial.parse(input.serial);
+      if (observation)
+        requireAccess(key === serial.parse(observation.observedSerial));
       if (step === "register") {
         const model = await tx.productModel.findFirstOrThrow({
           where: {

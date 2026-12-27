@@ -79,10 +79,12 @@ export function Report({
   context,
   scheduled,
   issue,
+  inspectionOnly = false,
 }: {
   context: Context;
   scheduled: string;
   issue: string;
+  inspectionOnly?: boolean;
 }) {
   const [available, setAvailable] = useState("");
   const [inspection, setInspection] = useState("");
@@ -145,7 +147,7 @@ export function Report({
                 >
                   <option value="">Select inspection</option>
                   <option value="yes">Yes</option>
-                  <option value="no">No</option>
+                  {!inspectionOnly && <option value="no">No</option>}
                 </select>
               </label>
               {inspected && (
@@ -154,12 +156,15 @@ export function Report({
                     Observed serial number
                     <input
                       name="observedSerial"
+                      required={inspectionOnly}
                       maxLength={256}
                       autoCapitalize="none"
                       spellCheck={false}
                     />
                   </label>
-                  <p>Leave blank if unavailable and explain in remarks.</p>
+                  {!inspectionOnly && (
+                    <p>Leave blank if unavailable and explain in remarks.</p>
+                  )}
                   <Note name="condition" label="Product condition" required />
                   <label>
                     Reported problem
@@ -176,16 +181,20 @@ export function Report({
                     label="Findings and actual fault"
                     required
                   />
-                  <Note
-                    name="repair"
-                    label="Repair work and changes made"
-                    required={outcome === "RESOLVED_SITE"}
-                  />
-                  <Note
-                    name="resolution"
-                    label="Repair result and resolution"
-                    required={outcome === "RESOLVED_SITE"}
-                  />
+                  {!inspectionOnly && (
+                    <>
+                      <Note
+                        name="repair"
+                        label="Repair work and changes made"
+                        required={outcome === "RESOLVED_SITE"}
+                      />
+                      <Note
+                        name="resolution"
+                        label="Repair result and resolution"
+                        required={outcome === "RESOLVED_SITE"}
+                      />
+                    </>
+                  )}
                 </>
               )}
               <label>
@@ -199,8 +208,12 @@ export function Report({
                   <option value="">Select outcome</option>
                   {[
                     "FOLLOW_UP",
-                    ...(inspected ? ["RESOLVED_SITE"] : []),
-                    "RTP_RECOMMENDED",
+                    ...(inspectionOnly
+                      ? []
+                      : [
+                          ...(inspected ? ["RESOLVED_SITE"] : []),
+                          "RTP_RECOMMENDED",
+                        ]),
                   ].map((o) => (
                     <option value={o} key={o}>
                       {labels[o]}

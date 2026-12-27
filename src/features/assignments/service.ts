@@ -42,6 +42,7 @@ export function manageAssignment(
         version: true,
         status: true,
         creatorId: true,
+        reportedSerial: true,
         customerId: true,
         identification: true,
         unitId: true,
@@ -56,7 +57,9 @@ export function manageAssignment(
     requireAccess(
       row.status !== "CLOSED" &&
         (row.creatorId ||
-          (row.customerId && row.unitId && row.identification === "Linked")),
+          (row.customerId &&
+            ((row.unitId && row.identification === "Linked") ||
+              (!row.unitId && !row.reportedSerial)))),
     );
     const current = row.assignments[0];
     requireAccess(permits(actor, "complaints.assign", { plantId }));

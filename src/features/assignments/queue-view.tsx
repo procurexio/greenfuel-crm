@@ -98,13 +98,23 @@ export function QueueView({
               <p className="whitespace-pre-wrap">{r.detail.description}</p>
               {context && visits && (
                 <div className="grid min-w-0 gap-4" key={context.version}>
-                  {canSchedule(r.status) && (
-                    <Schedule
-                      reschedule={false}
-                      context={context}
-                      date={latest?.followUp ? day(latest.followUp) : undefined}
-                    />
+                  {visits.inspectionOnly && (
+                    <p>
+                      {latest?.observedSerial
+                        ? "Waiting for Plant Admin serial verification."
+                        : "Inspection only. Record the serial and select Further Visit Required."}
+                    </p>
                   )}
+                  {canSchedule(r.status) &&
+                    !(visits.inspectionOnly && latest?.observedSerial) && (
+                      <Schedule
+                        reschedule={false}
+                        context={context}
+                        date={
+                          latest?.followUp ? day(latest.followUp) : undefined
+                        }
+                      />
+                    )}
                   {r.status === "VISIT_SCHEDULED" && latest && (
                     <>
                       <p className="font-semibold">
@@ -114,6 +124,7 @@ export function QueueView({
                         context={context}
                         scheduled={planned(latest)}
                         issue={r.issue}
+                        inspectionOnly={visits.inspectionOnly}
                       />
                       <Schedule
                         reschedule

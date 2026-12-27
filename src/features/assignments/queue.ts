@@ -51,6 +51,7 @@ export function queue(token: string, input: unknown) {
             plantId: true,
             customerId: true,
             unitId: true,
+            creatorId: true,
             unit: { select: { serialCanonical: true, plantId: true } },
             closures: { orderBy: { version: "desc" }, take: 1 },
             registeredAt: true,
@@ -76,6 +77,7 @@ export function queue(token: string, input: unknown) {
       current && c
         ? {
             assignmentId: current.id,
+            inspectionOnly: !c.creatorId && !c.unitId,
             version: c.version,
             registered:
               c.unit?.plantId === c.plantId ? c.unit.serialCanonical : null,

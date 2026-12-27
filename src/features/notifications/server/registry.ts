@@ -9,7 +9,7 @@ const definitions = {
     type: "dealer.submit",
     title: "Dealer complaint received",
     roles: ["Admin"],
-    copy: "Verify the customer and reported product before assigning.",
+    copy: "Verify the customer. For unknown serials, assign for inspection only.",
   },
   repeat: {
     type: "repeat",

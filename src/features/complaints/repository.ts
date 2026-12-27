@@ -234,7 +234,8 @@ export function complaints(token: string, input: unknown) {
       panel:
         record &&
         record.status !== "CLOSED" &&
-        (record.creatorId || (record.customerId && record.unitId))
+        (record.creatorId ||
+          (record.customerId && (record.unitId || !record.reportedSerial)))
           ? await assignmentPanel(tx, record, global)
           : null,
       rows: rows

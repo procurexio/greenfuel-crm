@@ -8,6 +8,12 @@ export function Verification({
   row: NonNullable<Listing["record"]>;
   global: boolean;
 }) {
+  const observed =
+    r.status === "FOLLOW_UP"
+      ? r.assignments
+          .flatMap((a) => a.visits)
+          .sort((a, b) => b.version - a.version)[0]?.observedSerial
+      : null;
   const steps = {
     customer: "Link authorized customer",
     create: "Register new customer",
@@ -24,9 +30,16 @@ export function Verification({
           : "Pending customer verification"}{" "}
         · {r.unit ? "Verified unit" : "Pending product verification"}
       </p>
+      {!r.unit && !r.reportedSerial && r.customer && (
+        <p>
+          {observed
+            ? "Verify the exact serial observed by the engineer before further service."
+            : "Assignment allows serial inspection only until verification."}
+        </p>
+      )}
       {r.catalogRequest && <p>Catalog request · {r.catalogRequest}</p>}
       {!global &&
-        r.status === "NEW" &&
+        (r.status === "NEW" || !!observed) &&
         !r.unit &&
         Object.entries(steps)
           .filter(([k]) =>
@@ -106,7 +119,8 @@ export function Verification({
                     <input
                       name="serial"
                       required
-                      defaultValue={r.reportedSerial ?? ""}
+                      readOnly={!!observed}
+                      defaultValue={observed ?? r.reportedSerial ?? ""}
                     />
                   </label>
                 )}

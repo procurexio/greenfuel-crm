@@ -30,6 +30,7 @@ export function saveVisit(token: string, input: unknown) {
             status: true,
             version: true,
             reportedSerial: true,
+            creatorId: true,
             unit: { select: { serialCanonical: true, plantId: true } },
           },
         },
@@ -47,6 +48,22 @@ export function saveVisit(token: string, input: unknown) {
       where: { assignment: { complaintId: id } },
       orderBy: { version: "desc" },
     });
+    if (!c.creatorId && !c.unit) {
+      if (last?.observedSerial)
+        throw new RuleError("Wait for Plant Admin verification.");
+      if (
+        v.kind === "report" &&
+        v.outcome !== "CUSTOMER_UNAVAILABLE" &&
+        (v.outcome !== "FOLLOW_UP" ||
+          !v.observedSerial ||
+          v.inspected !== "yes" ||
+          v.repair ||
+          v.resolution)
+      )
+        throw new RuleError(
+          "Record the observed serial and a further visit before repair.",
+        );
+    }
     await transitionVisit(tx, c, actor.id, v);
     const common = { assignmentId, version: version + 1, kind, reason };
     if (v.kind === "report") {

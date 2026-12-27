@@ -2,6 +2,8 @@ import { vi, it, expect } from "vitest";
 import { randomBytes } from "node:crypto";
 import { adminFixture } from "./fixture";
 import { database } from "@/lib/server/database";
+import { saveVisit } from "@/features/field-visits/service";
+import { authenticate, logout } from "@/features/auth/server/service";
 import { changeEmployee } from "@/features/employees/service";
 import { changeDealer } from "@/features/dealers/service";
 import { changePlant } from "@/features/plants/service";
@@ -86,9 +88,10 @@ it("routes public submissions and restricts credential and master verification",
       await expect(lookup("", plantId, "customer", code)).rejects.toThrow();
       await expect(lookup("", plantId, "unit", code)).rejects.toThrow();
       const password = crypto.randomUUID();
+      const loginKey = crypto.randomUUID();
       const engineerId = await changeEmployee(local, {
         kind: "create",
-        loginKey: crypto.randomUUID(),
+        loginKey,
         displayName: "Synthetic Engineer",
         password,
         repeat: password,
@@ -143,24 +146,80 @@ it("routes public submissions and restricts credential and master verification",
       await expect(verifyIntake(admin, verify)).rejects.toThrow();
       await verifyIntake(local, verify);
       await changeModel(admin, { kind: "create", code, name: code });
-      await verifyIntake(local, {
-        ...verify,
+      await manageAssignment(local, {
+        action: "assign",
+        id: row.id,
         version: 2,
-        step: "register",
-        serial: code,
-        code,
+        engineerId,
       });
+      const employee = await authenticate({ loginKey, password });
+      if (!employee) throw Error("Synthetic session unavailable");
+      try {
+        const assignment = await db.assignment.findFirstOrThrow({
+          where: { complaintId: row.id },
+        });
+        const plan = {
+          id: row.id,
+          assignmentId: assignment.id,
+          version: 3,
+          kind: "schedule",
+          plannedDate: "2026-12-26",
+        };
+        await saveVisit(employee, plan);
+        const observation = {
+          ...plan,
+          version: 4,
+          kind: "report",
+          actualDate: plan.plannedDate,
+          available: "yes",
+          inspected: "yes",
+          observedSerial: code,
+          condition: "Intact",
+          problem: "No power",
+          findings: "Check serial",
+          outcome: "FOLLOW_UP",
+          reason: "Verify identity",
+          followUp: "2026-12-27",
+        };
+        await expect(
+          saveVisit(employee, { ...observation, repair: "Changed" }),
+        ).rejects.toThrow();
+        await expect(
+          saveVisit(employee, {
+            ...observation,
+            outcome: "RTP_RECOMMENDED",
+            followUp: "",
+          }),
+        ).rejects.toThrow();
+        await saveVisit(employee, observation);
+        await expect(
+          saveVisit(employee, { ...plan, version: 5 }),
+        ).rejects.toThrow();
+        const link = {
+          ...verify,
+          version: 5,
+          step: "register",
+          serial: code,
+          code,
+        };
+        await expect(
+          verifyIntake(local, { ...link, serial: code.toLowerCase() }),
+        ).rejects.toThrow();
+        await verifyIntake(local, link);
+        await saveVisit(employee, {
+          ...plan,
+          version: 6,
+          plannedDate: observation.followUp,
+        });
+      } finally {
+        await logout(employee);
+      }
       const verified = await db.complaint.findUniqueOrThrow({
         where: { id: row.id },
       });
       expect(verified.identification).toBe("Linked");
       expect(verified.original).toEqual(row.original);
-      await manageAssignment(local, {
-        action: "assign",
-        id: row.id,
-        version: verified.version,
-        engineerId,
-      });
+      expect(verified.status).toBe("VISIT_SCHEDULED");
       expect(
         await db.assignment.count({
           where: { complaintId: row.id, engineerId, endedAt: null },

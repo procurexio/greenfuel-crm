@@ -16,6 +16,7 @@ export const evidence = {
         select: {
           version: true,
           verification: true,
+          observedSerial: true,
           outcome: true,
           findings: true,
           resolution: true,
