@@ -17,7 +17,7 @@ export default async function Page({
 }: {
   searchParams: Promise<Params>;
 }) {
-  const { global, f, policies, rows, more } = await deliveries(
+  const { global, f, policies, rows, more, invalidFilters } = await deliveries(
     await adminToken("complaints.read"),
     await searchParams,
   );
@@ -68,6 +68,11 @@ export default async function Page({
           </div>
         ))}
       </details>
+      {invalidFilters && (
+        <p role="alert">
+          Invalid filters were cleared. Showing authorized deliveries.
+        </p>
+      )}
       <form className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label>
           Complaint or employee
@@ -100,7 +105,10 @@ export default async function Page({
       <div className="divide-y rounded-xl border bg-white">
         {!rows.length && <p className="p-5">No matching deliveries.</p>}
         {rows.map((r) => (
-          <article key={r.id} className="grid gap-3 p-5 text-sm md:grid-cols-3">
+          <article
+            key={r.id}
+            className="grid gap-3 p-5 text-sm wrap-anywhere md:grid-cols-3"
+          >
             <div>
               <strong>{policy(r.eventType)?.title}</strong>
               <p>

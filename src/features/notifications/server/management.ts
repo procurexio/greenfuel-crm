@@ -12,17 +12,17 @@ export const display = (status: string) =>
 export function deliveries(token: string, input: unknown) {
   return transaction(async (tx) => {
     const { scope } = await directoryActor(token, "complaints.read", tx);
-    const f = z
-      .object({
-        page: z.coerce.number().int().min(1).max(100000).default(1),
-        q: z.string().trim().max(100).default(""),
-        status: z.enum(["", ...statuses]).default(""),
-        type: z
-          .string()
-          .refine((v) => !v || !!policy(v))
-          .default(""),
-      })
-      .parse(input);
+    const filters = z.object({
+      page: z.coerce.number().int().min(1).max(100000).default(1),
+      q: z.string().trim().max(100).default(""),
+      status: z.enum(["", ...statuses]).default(""),
+      type: z
+        .string()
+        .refine((v) => !v || !!policy(v))
+        .default(""),
+    });
+    const parsed = filters.safeParse(input);
+    const f = parsed.success ? parsed.data : filters.parse({});
     const term = { contains: f.q, mode: "insensitive" as const };
     const rows = await tx.emailDelivery.findMany({
       where: {
@@ -61,6 +61,7 @@ export function deliveries(token: string, input: unknown) {
     const settings = await tx.mailPolicy.findMany({ where: { enabled: true } });
     return {
       global: scope.global,
+      invalidFilters: !parsed.success,
       f,
       more: rows.length > 20,
       rows: rows.slice(0, 20).map(({ recipient, ...row }) => ({

@@ -97,7 +97,7 @@ export async function browserCheck(
     ]);
     const browser = await chromium.launch({ channel: "msedge" });
     try {
-      for (const width of [1280, 320]) {
+      for (const width of [1280, 768, 320]) {
         const page = await browser.newPage({
           viewport: { width, height: 860 },
         });

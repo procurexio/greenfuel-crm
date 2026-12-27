@@ -24,7 +24,7 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
     const id = page.getByLabel("Login ID"),
       secret = page.getByLabel("Password", { exact: true }),
       submit = page.getByRole("button", { name: "Sign in" });
-    await page.goto("/login?returnUrl=https://invalid.example");
+    await page.goto("/login?next=https://invalid.example");
     await submit.click();
     await expect(id).toBeFocused();
     await id.fill(loginKey);
@@ -50,6 +50,19 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
     const width = page.viewportSize()!.width;
     for (const w of width < 768 ? [320, 768] : [1280]) {
       await page.setViewportSize({ width: w, height: 800 });
+      await page.goto("/my-complaints");
+      await expect(
+        page
+          .getByRole("heading", { name: "My Complaints", exact: true })
+          .first(),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.goto("/notifications");
+      await expect(page).toHaveURL("http://127.0.0.1:3187/");
       await expect(page.getByText("Your access")).toBeVisible();
       expect(
         await page.evaluate(

@@ -40,6 +40,13 @@ it("keeps search and event filters inside the plant and complaint boundary", asy
   await expect(
     changeMail("session", { action: "retry", id: crypto.randomUUID() }),
   ).rejects.toThrow();
+  const invalid = await deliveries("session", {
+    page: "-1",
+    status: ["SENT", "FAILED"],
+  });
+  expect(invalid.invalidFilters).toBe(true);
+  expect(invalid.f.page).toBe(1);
+  expect(invalid.global).toBe(false);
 });
 it("deduplicates mailboxes, retains missing addresses and requires named ownership", async () => {
   const db = {
