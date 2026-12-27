@@ -2,7 +2,7 @@
 
 ## U25 demonstration
 
-U25 demo prepared through local CRM screens. Added a reference worksheet and missing-serial walkthrough. No application, dependency or migration changes.
+Recorded partial operator confirmation of the unknown-serial workflow and handoff to independent testing. U25 demo prepared through local CRM screens. Added a reference worksheet and missing-serial walkthrough. No application, dependency or migration changes.
 
 ## Phase 25
 

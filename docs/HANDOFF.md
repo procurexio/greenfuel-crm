@@ -2,7 +2,7 @@
 
 ## U25 demonstration
 
-Use the existing U25 records in UAT.md. Do not seed again. Begin with the unknown-serial case in USER_GUIDE.md. Record operator results in UAT_FEEDBACK.md. Mail stays off. No production work.
+Use the existing U25 records in UAT.md. Do not seed again. The operator owns remaining testing. Do not restart guided walkthroughs unless requested. Unknown-serial steps 1–3 passed. Await resumption feedback. Record operator results in UAT_FEEDBACK.md. Mail stays off. No production work.
 
 Phase 25 in progress on main. Start with USER_GUIDE.md, UAT.md and UAT_FEEDBACK.md. Review PRODUCTION_READINESS.md before any release discussion. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
 

@@ -4,7 +4,7 @@
 
 Main from 1c9d2d9. Operator confirmed private setup and Edge form run. Local inventory verified two U25 plants, six active employee memberships, one existing global administrator, one zone and state, two models, two dealers, six individuals and six companies, twelve units and fourteen complaints. Five assigned to E1, nine new including QR and dealer code. U25 email addresses were left unset. Five skipped notifications and no live deliveries. Existing non-demo user and plant counts unchanged. No staged outcomes or backdating.
 
-Eleven policy and report unit tests passed. Runtime audit retains three package findings. Employee navigation walkthroughs, inspection and verification, actual closures, repeats, SLA aging and all business sign-offs remain pending. See UAT.md and UAT_FEEDBACK.md. Phase 25 remains open.
+Eleven policy and report unit tests passed. Runtime audit retains three package findings. Operator confirmed unknown-serial steps 1–3 on the 9fb3ecf baseline. Remaining testing is self-directed. Resumption, full scenario outcomes and business approval remain open. No new defect reported. Remaining non-test work requires business decisions or release planning. See UAT_FEEDBACK.md and PRODUCTION_READINESS.md. See UAT.md and UAT_FEEDBACK.md. Phase 25 remains open.
 
 ## Phase 25 in progress
 

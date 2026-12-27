@@ -4,7 +4,7 @@ Record one row per finding. Keep names, passwords, links, QR tokens and personal
 
 | Ref | Module | Reporting role | Classification | Description | Expected | Actual | Priority | Status | Resolution | Acceptance result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| U25-01 | Dealer intake | Project requester | Missing approved requirement | Serial unknown at intake | Assign for inspection after customer verification | Previously required linked unit | High | Awaiting operator retest | 0018 and scoped inspection flow, synthetic Portal passed | Pending |
+| U25-01 | Dealer intake | Project requester | Missing approved requirement | Serial unknown at intake | Assign for inspection after customer verification | Previously required linked unit | High | Steps 1–3 passed, resumption pending | 0018 and scoped inspection flow, synthetic Portal passed | Pending |
 
 ## Decisions to collect
 
@@ -22,7 +22,12 @@ Record each answer with reference, date, GreenFuel owner, source, exact rule, ap
 | Scenario | Revision | Date | Role | Pass, fail or blocked | Evidence and remarks | Approver |
 | --- | --- | --- | --- | --- | --- | --- |
 
-No GreenFuel scenario sign-off recorded. Record setup separately.
+Operator reported three partial passes for GF-36358A9FB1A54864 against the 9fb3ecf walkthrough baseline. No full scenario sign-off recorded.
+
+- Step 1 passed. Plant Admin verified the customer and assigned an engineer without a serial.
+- Step 2 passed. Field Engineer recorded the observation and confirmed the service block.
+- Step 3 passed. Plant Admin registered and linked the observed unit with visit history intact.
+- Step 4 remains unconfirmed. The operator will check resumed service independently.
 
 ## U25 local walkthrough
 
