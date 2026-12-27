@@ -31,3 +31,15 @@ Use the authorized dealer code or current QR link. Enter contact, product and is
 ## Review
 
 Use available dashboard and report filters. Narrow Excel exports above 2,000 rows. SMTP acceptance alone does not prove inbox receipt. Report problems with the screen, action and synthetic reference. Never include passwords or QR links.
+
+## Demonstrating a missing serial
+
+Use separate private browser profiles for each operator. Never use a real customer or forward a QR link. The demo is confined to this computer.
+
+1. North Plant Admin opens Complaints and finds U25 Unknown. Expand Register new customer, validate the fictional details, choose Individual and confirm. Leave the unit unlinked. Choose Assign Engineer and select the first demo engineer.
+2. The assigned engineer opens My Complaints, selects View complaint and Schedule visit. Record visit with availability and inspection set to Yes. Use the fictional label U25-OBS-07. Enter condition, reported problem and findings. Select Further Visit Required. Enter a verification reason and a later date. Save and confirm once.
+3. Check that the engineer sees the waiting message. Further scheduling, repair, resolution and RTP must stay unavailable. Report any exception immediately.
+4. North Plant Admin refreshes the record. In Register physical unit confirm the exact observed characters and enter model code U25M. If that serial already exists, stop and review the authorized association before linking. Never create a duplicate or change the observation.
+5. The engineer refreshes the case and checks that scheduling is available again. Record both the blocked and resumed steps in the feedback sheet.
+
+For a separate known-serial test use U25 QR. Verify both customer and unit before assigning. Use Dealers → View dealer QR on the local PC. A phone cannot follow a PC loopback link. Do not expose the server to work around this.

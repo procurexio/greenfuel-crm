@@ -23,3 +23,7 @@ Record each answer with reference, date, GreenFuel owner, source, exact rule, ap
 | --- | --- | --- | --- | --- | --- | --- |
 
 No GreenFuel scenario sign-off recorded. Record setup separately.
+
+## U25 local walkthrough
+
+Setup confirmation is administrative evidence only. Six synthetic memberships verified in greenfuel_dev on 27 Dec 2026. No GreenFuel acceptance inferred. Record results against the U25 worksheet IDs. For failures add a feedback row with the expected and observed behavior, correction owner and retest outcome. Tag references with the revision and operator role. Do not include private identifiers, screenshots, QR content or credentials.

@@ -216,3 +216,7 @@ Public dealer complaints still require a verified customer and linked unit befor
 Before rollout resolve real plant and geography mapping, master import validation, discrepancy authority, unsupported case handling, access recovery, retention, incident ownership and notification requirements. Agree MFA, first-login changes and password recovery with IT. Confirm a manual fallback or block affected cases for cancellation, failed delivery, lost shipments and redispatch.
 
 Keep cross-plant history and servicing, ownership transfer, warranty duration and eligibility, paid repairs, unrepairable units and replacement lineage out of scope pending approval. Evidence and signatures, separate BRC acknowledgment, parts master, GRN/DC printing, holiday and hold rules, escalation intervals, mandatory email, additional internal and external mail remain deferred unless required for launch.
+
+## Phase 25 local U25 setup
+
+Requester authorized synthetic data in greenfuel_dev through ordinary administration and workflow actions. One existing Application Administrator is reused. Demo geography and plant names have no authority as actual GreenFuel mappings. No backdating, fabricated outcomes, real contacts, notification activation or release approval. Open business decisions and production gates remain as recorded above.

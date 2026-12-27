@@ -19,3 +19,7 @@ Phase 25 npm audit and omit-dev went from seven package findings to three. Prism
 - [ ] Test representative data volumes, exports and concurrent workloads.
 - [ ] Establish redacted logging, monitoring, alert ownership and incident response.
 - [ ] Resolve critical feedback, run final consolidated verification and obtain GreenFuel sign-off. Separate deployment approval required.
+
+## Phase 25 demonstration checkpoint
+
+The runtime audit still reports two high and one moderate package findings. Registry review found ExcelJS 4.4.0 still requests unzipper ^0.10.11 and uuid ^8.3.0. Neither range includes the patches listed above. Keep the exporter write-only, reject uploaded workbooks and keep UAT local. Require an explicit security owner decision on residual risk or verified remediation before release. Recheck both ranges if import requirements change. No dependency override or public access was introduced for the demo.

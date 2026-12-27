@@ -1,5 +1,9 @@
 # Changelog
 
+## U25 demonstration
+
+U25 demo prepared through local CRM screens. Added a reference worksheet and missing-serial walkthrough. No application, dependency or migration changes.
+
 ## Phase 25
 
 Updated Prisma transitive dependencies, added the approved dealer inspection path and migration 0018, and prepared local UAT, feedback, role guidance and production gates.
