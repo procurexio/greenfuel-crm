@@ -1,5 +1,11 @@
 # Decision log
 
+## Phase 25 dealer inspection
+
+GreenFuel approval relayed by the requester on 27 December 2026 supersedes the earlier blanket pre-assignment unit requirement. Only public complaints with no reported serial qualify. After customer verification, the scoped Plant Admin may assign an inspection. Unavailable attempts and reassignment remain allowed. The engineer records the physical serial on an inspected FOLLOW_UP visit without repair or resolution. Further visits and RTP wait for scoped Plant Admin linkage or registration matching the exact case-sensitive observation. Preserve the original submission. Known serials still require linkage before assignment.
+
+Developer approvals cover local synthetic setup, test verification and migration 0018 on both local databases. Windows 11 Pro is the stated production OS. Other decisions in UAT_FEEDBACK.md remain open. No additional event activation.
+
 ## Phase 24A
 
 Assignment remains enabled. Additional internal events are proposed, individually opt-in and subject to business approval. Threshold activation excludes pre-existing backlog. Recurring reminders, designated escalation recipients and external delivery remain unresolved.

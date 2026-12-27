@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 25
+
+Updated Prisma transitive dependencies, added the approved dealer inspection path and migration 0018, and prepared local UAT, feedback, role guidance and production gates.
+
 ## Phase 24B
 
 Invalid delivery filters now reset with an explicit warning after authorization. Long delivery identifiers wrap. Added tablet coverage, direct engineer route checks, redirect testing, dealer assignment eligibility and offboarding regressions. Added UAT worksheet and dependency review.

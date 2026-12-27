@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 25
+
+Plant Admin verifies public customers and observed serials in scope. Unknown serials permit assignment for inspection only. Only the current engineer records the observation. See WORKFLOW.md.
+
 ## Phase 24A
 
 IT controls internal policies, reviews global history and retries eligible failed or skipped records. Plant Admins see scoped complaint delivery status without catalog notices and retain existing current assignment recovery. No arbitrary send, address entry or employee self-service.

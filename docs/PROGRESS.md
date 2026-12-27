@@ -1,5 +1,11 @@
 # Project progress
 
+## Phase 25 in progress
+
+Main from b411507. d00e777 reduces seven audit findings to three ExcelJS-chain findings. 0ea6281 implements approved unknown-serial inspection. Operator reported guarded 0018_inspection passed on test, expanded Portal passed, then development migration passed. Prisma validation and generation, targeted lint and formatting, TypeScript and 15 unit tests passed. Local mail disabled. No production access or live sends.
+
+Local synthetic screen setup authorized. At the read-only check no U25 plants, models or complaints were present. Operator setup, workflow demonstrations, remaining decisions, GreenFuel approval and final consolidated checks remain pending. Record results in UAT_FEEDBACK.md. Do not expose publicly or start Phase 26A.
+
 ## Phase 24B
 
 On main from 6ad34f1, notification and browser changes in 1d6e18b. Local UAT candidate. Lint, formatting, strict types, Prisma generation, validation and formatting, 97 unit tests and production build passed. Operator verified both databases through 0017_notifications with restricted grants. No migrations or resets.

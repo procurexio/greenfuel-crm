@@ -15,10 +15,25 @@ Use an isolated approved test installation with mock delivery. Record build, dat
 | C Engineer | Scheduled visit | Record unavailable, reschedule and inspect with different observed serial | No fabricated inspection, discrepancy retained, registry unchanged | | |
 | D Admin and engineer | RTP request | Reject with reason, revisit, request again and approve | Prior rejection retained | | |
 | E BRC | Repair completion | Fail QC, try dispatch, rework, complete and pass again | Dispatch blocked until fresh QC and readiness | | |
-| F Dealer and Plant Admin | Opted-in dealer, no serial | Submit by code and QR, revoke QR, verify customer and unit, assign | Old QR rejected. Routing fixed. Assignment blocked until both verified | | |
+| F Dealer and Plant Admin | Opted-in dealer, no serial | Submit by code and QR, revoke QR, verify customer and unit, assign | Old QR rejected. Routing fixed. Known serial needs a linked unit. Unknown serial follows inspection sequence below | | |
 | G Plant Admin | Two engineers | Transfer active cases, deactivate former engineer and revisit link using old session | Access denied, prior work retained, obsolete mail skipped | | |
 | H Plant Admin | Closed A and B | Register repeat for A. Reopen B with reason and close again | New reference and clock for repeat. B counts closed time and retains both closures | | |
 | I IT and Plant Admin | Overdue P and Q cases | Compare dashboards and 21 reports. Escalate P, follow up, resolve. Export filtered month | Scoped results, Kolkata boundaries, unmapped bucket, text serials, over 2,000 rows refused | | |
 | J All employees | Five sessions | Refresh, follow authorized links, try another role's routes and export, sign out and revisit | Correct dashboard, no unauthorized data, revoked session denied | | |
 
 Log defects with ID, scenario, role, steps, expected and actual result, severity, sanitized evidence, owner, fix revision and retest. Stop a scenario on disclosure or record loss. Keep requests for new policy separate. GreenFuel process owners and IT record dated acceptance or rejection against a revision after critical defects are resolved and exceptions explicitly accepted. UAT sign-off does not authorize deployment.
+
+## Phase 25 operator run
+
+Use the local web app at http://127.0.0.1:3000 with delivery disabled and no worker. Start with npm.cmd run dev. Stop with Ctrl+C. Use separate browser profiles. Never share the existing administrator password. Keep all demo references private and choose an unused prefix for each run. Operator setup and automated test success are separate from acceptance.
+
+1. IT performs row 1 with U25P, U25Q, U25Z, U25S and U25M. Use the existing authorized IT operator and new plant admins with private unique passwords.
+2. P admin performs rows 2–3. Add two engineers, a Plant Team employee and a BRC employee. Use example.invalid mailboxes. Create customer U25 Demo, dealer U25D, units 00-U25-A and 00-U25-B. Add a missing customer and unit inline. Leave separate cases new, assigned, scheduled and pending RTP using normal actions. Check Pending Complaints and reassignment.
+3. Use A on a mobile viewport. Record inspection, repair and parts remarks.
+4. Use C including attempt remarks and a new appointment.
+5. Use B1–B4 for pickup and drop-off. Compare the visit, GRN, repair, QC, DC and delivery references.
+6. Use D, E, G and H. Also record a failed pickup and reschedule before collection. Stop for review on serial mismatch.
+7. Use F at /dealer/complaint. Rotate the QR and check both old and revoked credentials. Loopback QR links require a scanner on the same PC. A separate phone needs an approved isolated HTTPS environment. Leave serial blank, verify customer, assign and record observed serial as Further Visit Required. Confirm repair and further scheduling are blocked until Plant Admin verifies the exact serial. Resume visits. Repeat with known serial and confirm no early assignment.
+8. Use I and J. Compare pending counts, SLA, escalations, monthly state and zone views and Excel. Review delivery history only. No live sending or historical replay.
+
+Record each run in UAT_FEEDBACK.md. Leave time-dependent scenarios blocked when examples are unavailable. Do not backdate system events.

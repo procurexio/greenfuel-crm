@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 25
+
+0018_inspection replaces intake_verified and revises restrict_intake_links. Public unlinked units require verified customers and absent serials outside NEW and are limited to assignment, scheduling, unavailable and follow-up states. Post-inspection linkage checks the recorded observation and plant. No new grants or models.
+
 ## Phase 24A
 
 0017_notifications adds complaint references, last attempt timestamps and mail_policy. Historical assignment links are populated where possible. Uniqueness now includes recipient. Runtime grants add policy read/insert, update of enabled and changed_at and delivery last_attempt_at.

@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 25
+
+FR-09 and FR-11 now permit inspection-only assignment when a dealer customer is verified and the serial is unknown. See WORKFLOW.md for the mandatory verification gate.
+
 ## Phase 22
 
 0–2 completed days means Within SLA (green), 3–5 Approaching Overdue (yellow), 6–7 Overdue (red), 8+ Critical Delay (dark red). Show days and text together. Provisional age uses whole 24-hour periods from registration. No stage-specific deadlines or employee performance inferences.

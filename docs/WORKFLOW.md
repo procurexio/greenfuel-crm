@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Phase 25 dealer inspection
+
+GreenFuel approval relayed by the requester on 27 December 2026 supersedes the earlier blanket pre-assignment unit requirement. Only public complaints with no reported serial qualify. After customer verification, the scoped Plant Admin may assign an inspection. Unavailable attempts and reassignment remain allowed. The engineer records the physical serial on an inspected FOLLOW_UP visit without repair or resolution. Further visits and RTP wait for scoped Plant Admin linkage or registration matching the exact case-sensitive observation. Preserve the original submission. Known serials still require linkage before assignment.
+
 ## Phase 22
 
 Pending Complaints sorts open cases oldest first. Counts follow all filters. Total SLA continues through transfers, unavailable customers, waits, dispatch and delivery. Closure freezes the snapshot. Reopening counts the entire interval including closed time. Repeats start at their own registration. Stage days follow the current contiguous status, with verification and GRN milestones where available. Review complaint details and linked return history for underlying evidence.

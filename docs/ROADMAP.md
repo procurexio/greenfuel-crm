@@ -1,5 +1,9 @@
 # Development roadmap
 
+## Phase 25 in progress
+
+Collect operator results and resolve the decision checklist before final consolidated testing. Phase 26A infrastructure planning awaits review of production blockers.
+
 ## Phase 25
 
 Use UAT.md for GreenFuel role walkthroughs, business decisions and feedback. See TESTING.md for deployment gates. No production rollout or master imports in UAT.
