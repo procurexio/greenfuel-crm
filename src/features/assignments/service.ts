@@ -41,6 +41,10 @@ export function manageAssignment(
         id: true,
         version: true,
         status: true,
+        creatorId: true,
+        customerId: true,
+        identification: true,
+        unitId: true,
         plantId: true,
         assignments: {
           where: { endedAt: null },
@@ -49,7 +53,11 @@ export function manageAssignment(
       },
     });
     const { plantId } = row;
-    requireAccess(row.status !== "CLOSED");
+    requireAccess(
+      row.status !== "CLOSED" &&
+        (row.creatorId ||
+          (row.customerId && row.unitId && row.identification === "Linked")),
+    );
     const current = row.assignments[0];
     requireAccess(permits(actor, "complaints.assign", { plantId }));
     const audit = (action: string, subjectId: string) =>

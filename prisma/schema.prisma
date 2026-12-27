@@ -271,25 +271,27 @@ model Customer {
 }
 
 model Dealer {
-  complaints Complaint[]
-  units      ProductUnit[]
-  id         String        @id @default(uuid()) @db.Uuid
-  code       String        @unique
-  name       String
-  phone      String?
-  email      String?
-  address    String?
-  city       String?
-  postalCode String?       @map("postal_code")
-  stateId    String?       @map("state_id") @db.Uuid
-  state      State?        @relation(fields: [stateId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  active     Boolean       @default(true)
-  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  events     AuditEvent[]
-  contact    String?
-  plantId    String        @map("plant_id") @db.Uuid
-  plant      Plant         @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  publicEnabled Boolean       @default(false) @map("public_enabled")
+  tokens        DealerToken[]
+  complaints    Complaint[]
+  units         ProductUnit[]
+  id            String        @id @default(uuid()) @db.Uuid
+  code          String        @unique
+  name          String
+  phone         String?
+  email         String?
+  address       String?
+  city          String?
+  postalCode    String?       @map("postal_code")
+  stateId       String?       @map("state_id") @db.Uuid
+  state         State?        @relation(fields: [stateId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  active        Boolean       @default(true)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  events        AuditEvent[]
+  contact       String?
+  plantId       String        @map("plant_id") @db.Uuid
+  plant         Plant         @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@index([plantId, active])
   @@index([name, id])
@@ -330,27 +332,30 @@ model Complaint {
   version        Int                    @default(1)
   plantId        String                 @map("plant_id") @db.Uuid
   plant          Plant                  @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  customerId     String                 @map("customer_id") @db.Uuid
-  customer       Customer               @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  customerId     String?                @map("customer_id") @db.Uuid
+  customer       Customer?              @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   dealerId       String?                @map("dealer_id") @db.Uuid
   dealer         Dealer?                @relation(fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   unitId         String?                @map("unit_id") @db.Uuid
   unit           ProductUnit?           @relation(fields: [unitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   modelId        String?                @map("model_id") @db.Uuid
   model          ProductModel?          @relation(fields: [modelId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  creatorId      String                 @map("creator_id") @db.Uuid
-  creator        AppUser                @relation(fields: [creatorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  creatorId      String?                @map("creator_id") @db.Uuid
+  creator        AppUser?               @relation(fields: [creatorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   previousId     String?                @map("previous_id") @db.Uuid
   previous       Complaint?             @relation("Repeat", fields: [previousId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   repeats        Complaint[]            @relation("Repeat")
   events         AuditEvent[]
   history        ComplaintStatusEvent[]
+  submissionHash String?                @map("submission_hash")
+  catalogRequest String?                @map("catalog_request")
 
   @@index([previousId])
   @@index([plantId, registeredAt])
   @@index([unitId])
   @@index([customerId])
   @@index([identification])
+  @@index([dealerId, status])
   @@map("complaint")
 }
 
@@ -358,8 +363,8 @@ model ComplaintStatusEvent {
   id          String    @id @default(uuid()) @db.Uuid
   complaintId String    @map("complaint_id") @db.Uuid
   complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  actorId     String    @map("actor_id") @db.Uuid
-  actor       AppUser   @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId     String?   @map("actor_id") @db.Uuid
+  actor       AppUser?  @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   status      String
   occurredAt  DateTime  @default(now()) @map("occurred_at") @db.Timestamptz(3)
 
@@ -593,4 +598,24 @@ model ClosureEvent {
   @@unique([complaintId, version])
   @@index([actorId])
   @@map("closure_event")
+}
+
+model DealerToken {
+  id        String    @id @db.Uuid
+  dealerId  String    @map("dealer_id") @db.Uuid
+  dealer    Dealer    @relation(fields: [dealerId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  digest    String    @unique
+  issuedAt  DateTime  @default(now()) @map("issued_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([dealerId, issuedAt])
+  @@map("dealer_token")
+}
+
+model IntakeLimit {
+  bucket      String   @id
+  windowStart DateTime @map("window_start") @db.Timestamptz(6)
+  attempts    Int
+
+  @@map("intake_limit")
 }

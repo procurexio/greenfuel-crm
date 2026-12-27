@@ -1,3 +1,4 @@
+import { Verification } from "../dealer-intake/verification";
 import { resolution } from "./resolution";
 import { History as RtpHistory } from "../rtp/history";
 import { assignedStates, labels } from "../field-visits/schemas";
@@ -34,6 +35,7 @@ function Summary({ data }: { data: Record<string, string | null> }) {
 export function ComplaintView({
   f,
   record: r,
+  statesForRepeat,
   global,
   models,
   form,
@@ -177,7 +179,7 @@ export function ComplaintView({
                   unitId: r.unitId,
                   serial: r.unit.serialCanonical,
                   dealerId: r.dealerId,
-                  stateId: original.stateId,
+                  ...(r.creatorId && { stateId: original.stateId }),
                   zoneId: original.zoneId,
                 }).map(([name, value]) => (
                   <input
@@ -187,6 +189,15 @@ export function ComplaintView({
                     value={value ?? ""}
                   />
                 ))}
+                {!r.creatorId && (
+                  <label>
+                    Service state
+                    <select required name="stateId" defaultValue="">
+                      <option value="">Choose state</option>
+                      <Choices items={statesForRepeat} />
+                    </select>
+                  </label>
+                )}
                 <p>
                   {r.customerName} · {r.unit.serialCanonical} · {state}
                 </p>
@@ -209,6 +220,7 @@ export function ComplaintView({
               </AdminForm>
             </details>
           )}
+          {!r.creatorId && <Verification row={r} global={global} />}
           {panel && (
             <AssignmentPanel
               key={r.version}
@@ -301,6 +313,7 @@ export function ComplaintView({
     new URLSearchParams({
       q: f.q,
       plantId: f.plantId,
+      portal: f.portal,
       status: f.status,
       source: f.source,
       identification: f.identification,
@@ -322,7 +335,7 @@ export function ComplaintView({
           <input
             name="q"
             defaultValue={f.q}
-            placeholder="Reference, customer, model or serial"
+            placeholder="Reference, dealer, customer, model or serial"
           />
         </label>
         <label>
@@ -348,6 +361,17 @@ export function ComplaintView({
             {states.map((s) => (
               <option key={s}>{s}</option>
             ))}
+          </select>
+        </label>
+        <label>
+          Dealer portal
+          <select name="portal" defaultValue={f.portal}>
+            <option value="">All channels</option>
+            <option value="registered">Registered dealer submissions</option>
+            <option value="unassigned">Unassigned dealer submissions</option>
+            <option value="customer">Pending customer verification</option>
+            <option value="product">Pending product verification</option>
+            <option value="catalog">IT catalog requests</option>
           </select>
         </label>
         <label>
@@ -378,6 +402,12 @@ export function ComplaintView({
             <div>
               <strong className="text-primary">{row.reference}</strong>
               <p>{row.customerName}</p>
+              {!row.creatorId && (
+                <p>
+                  Dealer {row.dealerCode}{" "}
+                  {!row.customerId && " · Pending customer verification"}
+                </p>
+              )}
               <p>{row.plant.name}</p>
               <p className="text-sm font-semibold">
                 {row.assignments.find((a) => !a.endedAt)?.engineer

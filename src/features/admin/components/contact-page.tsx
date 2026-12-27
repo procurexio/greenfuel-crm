@@ -1,3 +1,4 @@
+import { DealerPortal } from "@/features/dealer-intake/management";
 import Link from "next/link";
 import { RegisteredUnits } from "@/features/product-units/registered-units";
 import { cookies } from "next/headers";
@@ -313,6 +314,7 @@ export async function ContactPage({
               path={path + "?id=" + r.id}
             />
           )}
+          {r && "tokens" in r && <DealerPortal dealer={r} />}
           {r && <History events={data.events} />}
         </>
       )}

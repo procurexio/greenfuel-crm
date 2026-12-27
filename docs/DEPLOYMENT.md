@@ -1,5 +1,11 @@
 # Deployment plan — shared Windows 11 Pro host
 
+## Phase 21
+
+Configure APP_URL with the exact browser origin. HTTP loopback works only on the local device. For release use the approved HTTPS origin, an independent random 32-byte DEALER_QR_KEY encoded as 64 hex characters in secret storage and a restart. Do not reuse the development key. The key derives repeatable opaque QR values from random issuance IDs. Revoke outstanding tokens before replacing the key, then regenerate. Changing the key alone does not revoke stored digests.
+
+Exclude request bodies, fragments, QR links and previews from logging, analytics and session replay. Apply Nginx body and per-client request limits at the trusted edge before release. Application defaults are 120 requests per minute globally and 12 per hashed credential bucket. Shared buckets can collide and saturated limits can block legitimate users. Review thresholds, QR distribution and abuse handling before exposure. Test mobile scanning on the approved origin.
+
 ## Phase 10B proposed Windows mail operations
 
 Follow the [mail runbook](NOTIFICATIONS.md) for secret injection, APP_URL, alias verification, monitoring, restart recovery, quotas and rotation. Permit outbound smtp.gmail.com TCP 587 with verified STARTTLS only after deployment review. Keep SMTP secrets in the separately supervised worker environment and out of client variables. No production worker, firewall or scheduler changes were made.

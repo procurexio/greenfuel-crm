@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 21
+
+POST /dealer/complaint/submit accepts same-origin JSON only, capped at 32 KiB while streaming. Strict validation, honeypot, database counters, active route checks, payload-bound request UUID and generic rejection. Success returns only reference and registeredAt. No separate credential discovery or public case lookup.
+
 ## Phase 20
 
 /incoming confirms a scoped dispatch by ID and complaint version. /complaints accepts close and reopen with version checks. Repeat registration reuses create with a new request UUID and previous reference. Server checks determine the restored stage.

@@ -40,11 +40,11 @@ export async function productHistory(
     id: string;
     unitId: string | null;
     plantId: string;
-    customerId: string;
+    customerId: string | null;
     registeredAt: Date;
   },
 ) {
-  if (!row.unitId) return [];
+  if (!row.unitId || !row.customerId) return [];
   const cases = await tx.complaint.findMany({
     where: {
       unitId: row.unitId,

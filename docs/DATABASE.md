@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 21
+
+0015_dealer_intake adds dealer.public_enabled, dealer_token with a unique live digest per dealer enforced by a partial index, and shared fixed-window counters. Public complaints retain a submission fingerprint, optional catalog request and nullable creator and customer. Internal registrations still require both identities. Public NEW history may have no employee actor. Triggers restrict status authorship and customer/unit linkage changes. Reported values remain in original JSON. The unique request UUID supports safe retries of the same submission.
+
 ## Phase 20
 
 0014_lifecycle adds one delivery per dispatch and ordered closure_event records unique by complaint and resulting version. Both preserve recorder and timestamp with runtime SELECT and INSERT only. Closure stores review stage, resolution date, elapsed days and SLA band. Reopening keeps older snapshots. The indexed previous_id relation links repeats. Each mutation commits with audit and status history.

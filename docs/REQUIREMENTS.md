@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 21
+
+FR-09 accepts a dealer code or opaque QR link without employee sign-in. Unknown customers, models and serials are accepted as reported. No public merges, registry writes, automatic assignment, tracking or outbound acknowledgments.
+
 ## Phase 20
 
 FR-25 clarification. BRC confirms physical delivery. Plant Admin reviews and closes separately. A premature closure can return to the saved site or delivery review. A new fault starts a linked complaint with independent registration and SLA.

@@ -68,6 +68,9 @@ export const mutation = z.object({
   action: z.enum(["edit", "identify"]),
 });
 export const filters = z.object({
+  portal: z
+    .enum(["", "registered", "unassigned", "customer", "product", "catalog"])
+    .default(""),
   status: z
     .enum([
       "",

@@ -1,4 +1,5 @@
 "use server";
+import { verifyIntake } from "@/features/dealer-intake/review";
 import { review } from "@/features/complaints/lifecycle";
 
 import { adminToken } from "@/features/admin/server";
@@ -25,11 +26,14 @@ export async function save(form: FormData) {
   const token = await adminToken("complaints.read");
   let id;
   try {
-    const command = ["close", "reopen"].includes(String(form.get("action")))
-      ? review
-      : ["assign", "recover"].includes(String(form.get("action")))
-        ? manageAssignment
-        : saveComplaint;
+    const command =
+      form.get("action") === "verify"
+        ? verifyIntake
+        : ["close", "reopen"].includes(String(form.get("action")))
+          ? review
+          : ["assign", "recover"].includes(String(form.get("action")))
+            ? manageAssignment
+            : saveComplaint;
     id = await command(token, Object.fromEntries(form));
   } catch (e) {
     if (e instanceof RuleError) return e.message;

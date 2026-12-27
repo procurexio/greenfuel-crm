@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 21
+
+On main from 485673c. Implemented public intake and dealer QR administration. Operator confirmed 0015_dealer_intake on test and development, synthetic Portal and Assignments suites. Prisma validation and generation, TypeScript, targeted ESLint, Prettier and 17 unit tests passed. Browser, physical scanning, full regression and production build omitted. Release needs HTTPS origin and abuse-control review. Next Phase 22.
+
 ## Phase 20
 
 On main from 6a67d12. Phase 20 implemented through delivery, closure, controlled reopening and repeat registration. Operator confirmed 0014_lifecycle and restricted grants on test and development. Focused Returns and Visits suites passed including queue checks, concurrent delivery, closure paths, reopening, SLA snapshots and repeat independence. Prisma validation and generation, TypeScript, targeted lint, Prettier and 15 unit tests passed. Browser, full regression and production build omitted per scope. Next review Phase 21 dealer code and public QR intake.

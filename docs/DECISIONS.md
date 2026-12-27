@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 21
+
+Approved per-dealer opt-in. QR revocation preserves code entry. Disabling intake or transferring a dealer revokes its QR. Transfer leaves intake disabled and existing cases at their original plants. Public assignment requires verified customer and unit. Dealer distribution, production traffic thresholds, evidence and new emails remain open.
+
 ## Phase 20
 
 Approved 2026-12-27. Scoped Plant Admins close verified site resolutions or confirmed deliveries. Only they may reopen a premature closure with a reason. Restore the saved review stage. Freeze elapsed days and band at closure. On reopening count all time since registration, including closed time. These decisions supersede the corresponding A-006, O-01 and O-03 questions. Calendar exceptions, cancellation and additional emails remain open.

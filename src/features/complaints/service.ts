@@ -1,6 +1,6 @@
 import { assignedStates } from "../field-visits/schemas";
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { complaintReference } from "./reference";
 import { z } from "zod";
 import { transaction } from "../auth/server/repository";
 import { directoryActor } from "../auth/server/service";
@@ -174,8 +174,7 @@ export function saveComplaint(token: string, input: Record<string, unknown>) {
     const status = initialStatus();
     const { id } = await tx.complaint.create({
       data: {
-        reference:
-          "GF-" + randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase(),
+        reference: complaintReference(),
         requestId,
         plantId,
         source,

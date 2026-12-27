@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 21
+
+Dealer code and QR allow submission only. No dealer account, lookup, session or employee permission. IT governs dealer credentials globally. Plant Admins manage them at assigned plants. Access is rechecked for preview, mutation and routing. Complaint review and verification remain scoped to the original plant. IT handles catalog additions.
+
 ## Phase 20
 
 BRC confirms delivery in its own plants. Plant Admins alone close, reopen and register repeats within scope. IT monitors globally. Closed records block assignment and operational mutations. Retained assignments preserve engineer history without preventing offboarding.

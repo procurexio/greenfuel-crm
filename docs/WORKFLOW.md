@@ -1,5 +1,11 @@
 # Complaint workflow
 
+## Phase 21
+
+In Dealers open a routed dealer and enable public intake. Generate a QR, then view it to download SVG or copy the link. Rotation invalidates the previous QR. Submit by code or QR at /dealer/complaint. The server creates an unassigned Dealer complaint with original reported values and starts SLA at registration.
+
+In Complaints filter dealer submissions, pending customer, pending product, catalog requests or unassigned cases. Search by dealer name or code. Plant Admin verifies the customer by code or explicitly creates a separate customer. Link an authorized serial or register a physical unit against an approved model. Send missing model details to the IT catalog queue. Only then assign using the existing engineer notification workflow.
+
 ## Phase 20
 
 BRC confirms actual delivery from a dispatched record with a source and a date between dispatch and today. Recipient, acknowledgment and remarks are optional. No estimate triggers a transition.

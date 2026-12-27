@@ -36,7 +36,11 @@ export function changeDealer(token: string, input: unknown) {
         });
         if (old.code !== code)
           throw new RuleError("Dealer codes cannot change.");
-        if (old.plantId !== fields.plantId)
+        if (old.plantId !== fields.plantId) {
+          await tx.dealerToken.updateMany({
+            where: { dealerId: id, revokedAt: null },
+            data: { revokedAt: new Date() },
+          });
           await tx.auditEvent.create({
             data: {
               dealerId: id,
@@ -46,9 +50,13 @@ export function changeDealer(token: string, input: unknown) {
             },
             select: { id: true },
           });
+        }
         record = await tx.dealer.update({
           where: { id },
-          data: fields,
+          data: {
+            ...fields,
+            ...(old.plantId !== fields.plantId && { publicEnabled: false }),
+          },
           select,
         });
       } else

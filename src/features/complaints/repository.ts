@@ -79,6 +79,7 @@ export function complaints(token: string, input: unknown) {
       ? await tx.complaint.findFirst({
           where: { id: f.id, ...allowed },
           include: {
+            customer: { select: { code: true, name: true } },
             ...evidence,
             repeats: { select: { reference: true, id: true } },
             plant,
@@ -123,6 +124,14 @@ export function complaints(token: string, input: unknown) {
         : await tx.complaint.findMany({
             where: {
               ...allowed,
+              ...(f.portal && { creatorId: null }),
+              ...(f.portal === "customer" && { customerId: null }),
+              ...(f.portal === "product" && { unitId: null }),
+              ...(f.portal === "catalog" && {
+                catalogRequest: { not: null },
+                modelId: null,
+              }),
+              ...(f.portal === "unassigned" && { assignments: { none: {} } }),
               ...(f.plantId && { plantId: f.plantId }),
               ...(f.status === "PENDING_CLOSURE"
                 ? {
@@ -172,6 +181,8 @@ export function complaints(token: string, input: unknown) {
               ...(f.q && {
                 OR: [
                   { reference: match },
+                  { dealerCode: match },
+                  { dealer: { name: match } },
                   { customerName: match },
                   { reportedSerial: { contains: f.q } },
                   { reportedModel: match },
@@ -182,6 +193,9 @@ export function complaints(token: string, input: unknown) {
               id: true,
               reference: true,
               customerName: true,
+              dealerCode: true,
+              creatorId: true,
+              customerId: true,
               reportedModel: true,
               reportedSerial: true,
               complaintDate: true,
@@ -204,10 +218,14 @@ export function complaints(token: string, input: unknown) {
       models,
       form,
       record,
+      statesForRepeat:
+        record && !record.creatorId ? await tx.state.findMany(options) : [],
       requests: record ? await rtpHistory(tx, record.id) : [],
       visits: record ? await adminVisits(tx, record) : [],
       panel:
-        record && record.status !== "CLOSED"
+        record &&
+        record.status !== "CLOSED" &&
+        (record.creatorId || (record.customerId && record.unitId))
           ? await assignmentPanel(tx, record, global)
           : null,
       rows: rows

@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 21 proposal
+## Phase 22 proposal
 
-Review dealer code and QR issuance, public intake privacy, routing and abuse prevention. No public portal is enabled.
+Review SLA monitoring, pending complaints, delay indicators and escalation management. Preserve the closure snapshot and continuous reopening clock. Confirm recipients and schedules before enabling mail.
 
 ## After Phase 12B.2
 

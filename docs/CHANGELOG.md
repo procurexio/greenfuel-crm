@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 21
+
+Added the submission-only dealer portal, local QR preview and download, rotation and revocation, automatic scoped routing and Plant Admin verification queues.
+
 ## Phase 20
 
 Added manual delivery confirmation, pending and closed review queues, historical SLA snapshots, controlled reopening and repeat registration from verified history.

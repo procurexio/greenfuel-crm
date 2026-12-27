@@ -90,6 +90,19 @@ export function readContacts(
             select: {
               ...details,
 
+              publicEnabled: true,
+              tokens: {
+                orderBy: { issuedAt: "desc" },
+                take: 1,
+                select: { id: true, issuedAt: true, revokedAt: true },
+              },
+              _count: {
+                select: {
+                  complaints: {
+                    where: scope.global ? {} : { plantId: { in: scope.ids } },
+                  },
+                },
+              },
               contact: true,
               plantId: true,
               plant: { select: { name: true } },
