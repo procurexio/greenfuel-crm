@@ -120,6 +120,8 @@ it("fences assignment races, transfers access, protects offboarding and queues o
       const send = vi.fn(async () => "mock");
       await processOne(db, send, first.id);
       expect(send).not.toHaveBeenCalled();
+      await changeEmployee(local, { kind: "deactivate", id: a.id });
+      await expect(queue(a.token, { id })).rejects.toThrow();
       await changeEmployee(admin, {
         id: b.id,
         displayName: b.displayName,

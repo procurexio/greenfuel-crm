@@ -89,3 +89,11 @@ Unit (pure SLA, validation, workflow guards, authorization policy), integration 
 
 ## Definition of done
 Acceptance criteria, role and scope checks, input validation, error/empty/loading states, appropriate tests and docs completed. Run repository commands and report actual results; record untested cases/risks. Never mark pending business rule as implemented or production-ready. Review diffs, UAT and secure deployment separately.
+
+## Phase 24B review
+
+Run npm.cmd run lint, format:check, typecheck (includes client generation), prisma:validate, prisma:format:check, test and build via npm scripts. After approval use scripts/test-access.ps1 with Admin, Browser and Outbox in separate processes against retained greenfuel_test. Admin includes workflow, 21 report queries, dashboard, portal and mock notification checks. Browser covers engineer sessions and direct navigation. Use UAT.md for human acceptance. Never run the empty-install bootstrap suite on retained data.
+
+Full and omit-dev npm audit both reported six high and one moderate package findings. Prisma and @prisma/config bring effect and mysql2. ExcelJS brings unzipper and uuid. The app uses PostgreSQL and writes workbooks without importing archives. This limits exposure but does not clear advisories. Track GHSA-7589-6fvf-x4pw, GHSA-f763-mv98-7rv9, GHSA-2756-j7rr-9464 and GHSA-w5hq-g745-h8pq. Review patched dependency compatibility and rerun audit before deployment. Forced Prisma major upgrade and ExcelJS downgrade were rejected. ExcelJS archive dependencies also pull legacy glob, inflight, fstream and rimraf. Deprecation alone is not a vulnerability.
+
+Before production test shared login throttling or enforce an equivalent gateway limit. Current throttle is process-local. Validate proxy, TLS, backups, restoration, restricted roles and worker supervision. Profile deep pagination, full model/dealer option lists, report count plus data queries and per-case recipient queries in bounded SLA batches with representative volumes. No production load test performed.

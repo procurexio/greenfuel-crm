@@ -1,5 +1,13 @@
 # Project progress
 
+## Phase 24B
+
+On main from 6ad34f1, notification and browser changes in 1d6e18b. Local UAT candidate. Lint, formatting, strict types, Prisma generation, validation and formatting, 97 unit tests and production build passed. Operator verified both databases through 0017_notifications with restricted grants. No migrations or resets.
+
+Retained Admin passed 18/19 initially. Monthly custom period returned no row. The fixture now derives the Kolkata day from the persisted registration instead of offsetting a separate clock sample. Counts unchanged. Focused Reports passed including all 21 queries. Exact source of clock discrepancy unconfirmed. Operator confirmed strengthened Portal and Assignments, Browser and mock Outbox passed. Covered A–H across service tests including site resolution, pickup and drop-off, unavailable visits, RTP rejection, rework, dealer verification, transfer, repeat and reopening. No full click-through of every route. Responsive directory and engineer checks covered 320/768/1280. Manual role walkthroughs and real workbook inspection remain in UAT.md.
+
+No live email, production access, empty bootstrap, load test or production approval. Review seven npm findings and process-local throttling before deployment. Track Vite config and pg concurrent client warnings. Next is controlled Phase 25 feedback.
+
 ## Phase 24A
 
 On main from 3e73298. Implemented notification registry, protected links, internal routing, history, policies, recovery and supervised threshold scans. Prisma validation, typecheck, targeted formatting and lint and 20 targeted unit tests passed. Generated 31 internal HTML and text preview pairs plus two external previews. Operator confirmed 0017_notifications and restricted grants on greenfuel_test and the focused Mail and Outbox suites. Phase 24A accepted. Guarded 0017_notifications and grants passed on greenfuel_dev. Counts stayed at three employees, zero complaints and zero deliveries. Only ENGINEER_ASSIGNED enabled. One synthetic test worker delivery passed Gmail STARTTLS, authentication and outbox SENT verification. Operator confirmed inbox receipt, sender, subject, colored heading, mobile layout and local login link. Plain text verified via template checks. Local delivery disabled and override cleared. No broad regression, production operations or backlog run. Next is Phase 24B.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 24B
+
+Invalid delivery filters now reset with an explicit warning after authorization. Long delivery identifiers wrap. Added tablet coverage, direct engineer route checks, redirect testing, dealer assignment eligibility and offboarding regressions. Added UAT worksheet and dependency review.
+
 ## Phase 24A
 
 Added internal notification policies, transaction-linked delivery records, threshold scanning, scoped Email Notifications history, recovery controls, protected login destinations and private previews. Migration 0017_notifications adds per-recipient uniqueness and links existing assignment deliveries to complaints.

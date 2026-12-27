@@ -202,3 +202,11 @@ A-012 supersedes the earlier deferral of local initialization. Aman authorized l
 | Vitest 5.1.2 and Playwright 1.66.1 | [Vitest](https://vitest.dev/guide/) runs isolated unit tests. [Playwright](https://playwright.dev/docs/intro) tests the built loopback server. |
 
 The npm registry's stable release metadata also identified React Hook Form 7.94.0, Recharts 3.11.3, ExcelJS 4.4.0 and next-auth 4.24.15 as candidates only. Recheck peers, maintenance and security when their features are authorized. No provider, adapter or production PostgreSQL version has been selected.
+
+## Phase 24B review, no new approvals
+
+Public dealer complaints still require a verified customer and linked unit before assignment. An unknown serial therefore blocks the engineer who might identify it. GreenFuel must decide whether to permit a restricted inspection path. Do not bypass verification. Manual intake retains pending identification.
+
+Before rollout resolve real plant and geography mapping, master import validation, discrepancy authority, unsupported case handling, access recovery, retention, incident ownership and notification requirements. Agree MFA, first-login changes and password recovery with IT. Confirm a manual fallback or block affected cases for cancellation, failed delivery, lost shipments and redispatch.
+
+Keep cross-plant history and servicing, ownership transfer, warranty duration and eligibility, paid repairs, unrepairable units and replacement lineage out of scope pending approval. Evidence and signatures, separate BRC acknowledgment, parts master, GRN/DC printing, holiday and hold rules, escalation intervals, mandatory email, additional internal and external mail remain deferred unless required for launch.

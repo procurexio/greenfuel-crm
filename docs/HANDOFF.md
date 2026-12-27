@@ -1,6 +1,6 @@
 # GreenFuel CRM handoff
 
-Phase 24A on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
+Phase 24B on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
 
 ## Local development
 
@@ -27,4 +27,4 @@ Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma 
 
 Review src/features/rtp, src/features/complaints/workflow.ts and src/features/field-visits. Recheck session, membership, current assignment and version in each mutation. Preserve audit, status and visit history. Plant Admins monitor their plants. IT has oversight. Engineers mention parts in remarks only. BRC owns formal part records.
 
-See NOTIFICATIONS.md for the notification rollout. Next is Phase 24B application review, missing functionality, bug fixes, security review and end-to-end workflow acceptance. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.
+See NOTIFICATIONS.md for the notification rollout. Next is Phase 25 controlled UAT using UAT.md. Review TESTING.md for dependency and security gates and DECISIONS.md for open policies. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.

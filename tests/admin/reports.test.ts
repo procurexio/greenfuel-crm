@@ -138,7 +138,10 @@ it("checks scoped reports, period attribution, dashboards and export", async () 
     const scoped = await dashboard(local, f);
     expect(scoped.admin?.org).toBeNull();
     expect(scoped.admin?.summary.Registered).toBe(4);
-    const today = new Date(at.getTime() + 19800000).toISOString().slice(0, 10);
+    const [{ today }] = await db.$queryRaw<
+      { today: string }[]
+    >`SELECT to_char(registered_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') AS today
+      FROM complaint WHERE id = ${id}::uuid`;
     const dates = { period: "custom", from: today, to: today };
     const result = await report(local, { ...f, ...dates, report: "monthly" });
     expect(result.rows[0]).toMatchObject({

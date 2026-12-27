@@ -1,5 +1,9 @@
 # Development roadmap
 
+## Phase 25
+
+Use UAT.md for GreenFuel role walkthroughs, business decisions and feedback. See TESTING.md for deployment gates. No production rollout or master imports in UAT.
+
 ## Phase 24A
 
 31 internal events implemented. Only engineer assignment and reassignment start enabled. See PROGRESS.md for acceptance and NOTIFICATIONS.md for worker operation.

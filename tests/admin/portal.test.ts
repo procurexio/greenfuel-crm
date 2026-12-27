@@ -2,6 +2,7 @@ import { vi, it, expect } from "vitest";
 import { randomBytes } from "node:crypto";
 import { adminFixture } from "./fixture";
 import { database } from "@/lib/server/database";
+import { changeEmployee } from "@/features/employees/service";
 import { changeDealer } from "@/features/dealers/service";
 import { changePlant } from "@/features/plants/service";
 import { changeModel } from "@/features/products/service";
@@ -84,12 +85,23 @@ it("routes public submissions and restricts credential and master verification",
       });
       await expect(lookup("", plantId, "customer", code)).rejects.toThrow();
       await expect(lookup("", plantId, "unit", code)).rejects.toThrow();
+      const password = crypto.randomUUID();
+      const engineerId = await changeEmployee(local, {
+        kind: "create",
+        loginKey: crypto.randomUUID(),
+        displayName: "Synthetic Engineer",
+        password,
+        repeat: password,
+        role: "FIELD_ENGINEER",
+        plantId,
+        email: code + "@example.invalid",
+      });
       await expect(
         manageAssignment(local, {
           action: "assign",
           id: row.id,
           version: 1,
-          engineerId: crypto.randomUUID(),
+          engineerId,
         }),
       ).rejects.toThrow();
       expect(
@@ -143,6 +155,17 @@ it("routes public submissions and restricts credential and master verification",
       });
       expect(verified.identification).toBe("Linked");
       expect(verified.original).toEqual(row.original);
+      await manageAssignment(local, {
+        action: "assign",
+        id: row.id,
+        version: verified.version,
+        engineerId,
+      });
+      expect(
+        await db.assignment.count({
+          where: { complaintId: row.id, engineerId, endedAt: null },
+        }),
+      ).toBe(1);
       await change("generate");
       const last = await token();
       await changeDealer(admin, { ...dealer, id, plantId: other });
