@@ -81,6 +81,14 @@ export function complaints(token: string, input: unknown) {
           include: {
             customer: { select: { code: true, name: true } },
             ...evidence,
+            assignments: {
+              orderBy: { assignedAt: "desc" },
+              select: { ...evidence.assignments.select, assignedAt: true },
+            },
+            escalations: {
+              orderBy: { version: "desc" },
+              include: { actor: { select: { displayName: true } } },
+            },
             repeats: { select: { reference: true, id: true } },
             plant,
             model: { select: { name: true, code: true } },
@@ -212,6 +220,7 @@ export function complaints(token: string, input: unknown) {
             take: size + 1,
           });
     return {
+      now: Date.now(),
       f,
       global,
       plants,

@@ -1,5 +1,9 @@
 # GreenFuel CRM — requirements baseline
 
+## Phase 22
+
+0–2 completed days means Within SLA (green), 3–5 Approaching Overdue (yellow), 6–7 Overdue (red), 8+ Critical Delay (dark red). Show days and text together. Provisional age uses whole 24-hour periods from registration. No stage-specific deadlines or employee performance inferences.
+
 ## Phase 21
 
 FR-09 accepts a dealer code or opaque QR link without employee sign-in. Unknown customers, models and serials are accepted as reported. No public merges, registry writes, automatic assignment, tracking or outbound acknowledgments.

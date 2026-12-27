@@ -26,6 +26,7 @@ const rights = {
     "complaints.create",
     "complaints.assign",
     "complaints.close",
+    "complaints.escalate",
     "complaints.reopen",
     "rtp.decide",
     "reports.plant",

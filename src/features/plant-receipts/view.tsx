@@ -119,11 +119,10 @@ export async function Operations({
               <strong>
                 {c.reference} · {c.plant.name}
               </strong>
-              {c.status === "CLOSED" ? (
-                `${c.closures[0]?.days}d · ${c.closures[0]?.band}`
-              ) : (
-                <Age at={c.registeredAt} />
-              )}
+              <Age
+                at={c.registeredAt}
+                closed={c.status === "CLOSED" ? c.closures[0] : undefined}
+              />
             </div>
             <p className="font-semibold text-primary">
               {stages[c.status as keyof typeof stages]}{" "}

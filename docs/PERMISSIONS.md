@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 22
+
+Pending Complaints and escalation history use complaints.read. IT has read-only global oversight. Plant Admins monitor active authorized plants and need complaints.escalate there for updates. Other roles keep their existing queues and scope.
+
 ## Phase 21
 
 Dealer code and QR allow submission only. No dealer account, lookup, session or employee permission. IT governs dealer credentials globally. Plant Admins manage them at assigned plants. Access is rechecked for preview, mutation and routing. Complaint review and verification remain scoped to the original plant. IT handles catalog additions.

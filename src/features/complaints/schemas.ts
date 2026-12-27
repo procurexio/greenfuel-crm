@@ -93,17 +93,4 @@ export const filters = z.object({
 export function initialStatus() {
   return "NEW" as const;
 }
-export function ageBand(at: Date, now = Date.now()) {
-  const days = Math.max(0, Math.floor((now - at.getTime()) / 86400000));
-  return {
-    days,
-    band:
-      days <= 2
-        ? "Green"
-        : days <= 5
-          ? "Yellow"
-          : days <= 7
-            ? "Red"
-            : "Critical Red",
-  };
-}
+export { ageBand } from "../sla/clock";

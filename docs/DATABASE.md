@@ -1,5 +1,9 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 22
+
+0016_escalations adds escalation_event. A unique root per complaint, unique predecessor, trigger and unique complaint/version enforce one ordered chain with no forks. Runtime SELECT and INSERT only. Each entry records actor, time, kind and notes in the complaint version and audit transaction. Current SLA uses registration ranges at one database timestamp. Closed snapshots remain authoritative.
+
 ## Phase 21
 
 0015_dealer_intake adds dealer.public_enabled, dealer_token with a unique live digest per dealer enforced by a partial index, and shared fixed-window counters. Public complaints retain a submission fingerprint, optional catalog request and nullable creator and customer. Internal registrations still require both identities. Public NEW history may have no employee actor. Triggers restrict status authorship and customer/unit linkage changes. Reported values remain in original JSON. The unique request UUID supports safe retries of the same submission.

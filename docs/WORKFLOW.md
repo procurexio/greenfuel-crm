@@ -1,5 +1,9 @@
 # Complaint workflow
 
+## Phase 22
+
+Pending Complaints sorts open cases oldest first. Counts follow all filters. Total SLA continues through transfers, unavailable customers, waits, dispatch and delivery. Closure freezes the snapshot. Reopening counts the entire interval including closed time. Repeats start at their own registration. Stage days follow the current contiguous status, with verification and GRN milestones where available. Review complaint details and linked return history for underlying evidence.
+
 ## Phase 21
 
 In Dealers open a routed dealer and enable public intake. Generate a QR, then view it to download SVG or copy the link. Rotation invalidates the previous QR. Submit by code or QR at /dealer/complaint. The server creates an unassigned Dealer complaint with original reported values and starts SLA at registration.

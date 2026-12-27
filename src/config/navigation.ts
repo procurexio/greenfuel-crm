@@ -46,6 +46,7 @@ export function navigation(user: Identity | null) {
         ...(directoryScope(user, "complaints.read")
           ? [
               { title: "Complaints", href: "/complaints" },
+              { title: "Pending Complaints", href: "/complaints/pending" },
               { title: "RTP Approvals", href: "/complaints/rtp" },
             ]
           : []),

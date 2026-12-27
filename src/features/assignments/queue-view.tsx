@@ -1,3 +1,4 @@
+import { delayed } from "../sla/clock";
 import { EngineerRtp } from "../rtp/history";
 import { assignedStates, labels, canSchedule } from "../field-visits/schemas";
 import { Schedule, Report } from "../field-visits/forms";
@@ -18,6 +19,7 @@ export function QueueView({
   id,
   q,
   page,
+  now,
   status,
   more,
 }: Awaited<ReturnType<typeof queue>>) {
@@ -65,7 +67,12 @@ export function QueueView({
         <Card key={r.id} className="min-w-0 gap-2 px-4 wrap-anywhere">
           <div className="flex flex-wrap justify-between gap-2">
             <h2 className="font-semibold">{r.reference}</h2>
+            {(canSchedule(r.status) || r.status === "VISIT_SCHEDULED") &&
+              delayed(r.registeredAt, now) && (
+                <strong>Delayed complaint · Review visit </strong>
+              )}
             <Age
+              now={now}
               at={r.registeredAt}
               closed={r.status === "CLOSED" ? r.closures[0] : undefined}
             />

@@ -1,5 +1,6 @@
 "use server";
 import { verifyIntake } from "@/features/dealer-intake/review";
+import { escalate } from "@/features/sla/service";
 import { review } from "@/features/complaints/lifecycle";
 
 import { adminToken } from "@/features/admin/server";
@@ -27,13 +28,15 @@ export async function save(form: FormData) {
   let id;
   try {
     const command =
-      form.get("action") === "verify"
-        ? verifyIntake
-        : ["close", "reopen"].includes(String(form.get("action")))
-          ? review
-          : ["assign", "recover"].includes(String(form.get("action")))
-            ? manageAssignment
-            : saveComplaint;
+      form.get("action") === "escalate"
+        ? escalate
+        : form.get("action") === "verify"
+          ? verifyIntake
+          : ["close", "reopen"].includes(String(form.get("action")))
+            ? review
+            : ["assign", "recover"].includes(String(form.get("action")))
+              ? manageAssignment
+              : saveComplaint;
     id = await command(token, Object.fromEntries(form));
   } catch (e) {
     if (e instanceof RuleError) return e.message;
@@ -43,7 +46,13 @@ export async function save(form: FormData) {
       );
     return "Unable to save. Check your plant, references and serial or refresh if this record changed.";
   }
-  for (const path of ["/incoming", "/returns", "/my-complaints", "/complaints"])
+  for (const path of [
+    "/complaints/pending",
+    "/incoming",
+    "/returns",
+    "/my-complaints",
+    "/complaints",
+  ])
     revalidatePath(path);
   redirect("/complaints?id=" + id);
 }

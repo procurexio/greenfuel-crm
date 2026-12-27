@@ -16,6 +16,7 @@ export async function Workspace({
     | "Plant Operations"
     | "BRC Incoming"
     | "Complaints"
+    | "Pending Complaints"
     | "RTP Approvals"
     | "Home"
     | "Account"

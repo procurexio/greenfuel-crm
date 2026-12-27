@@ -1,3 +1,4 @@
+import { activeKinds, delayed } from "../sla/clock";
 import { Verification } from "../dealer-intake/verification";
 import { resolution } from "./resolution";
 import { History as RtpHistory } from "../rtp/history";
@@ -34,6 +35,7 @@ function Summary({ data }: { data: Record<string, string | null> }) {
 }
 export function ComplaintView({
   f,
+  now,
   record: r,
   statesForRepeat,
   global,
@@ -54,6 +56,7 @@ export function ComplaintView({
   );
   if (r) {
     const { state, zone, ...original } = r.original as Record<string, string>;
+    const open = activeKinds.includes(r.escalations[0]?.kind ?? "");
     const current = r.details as Record<string, string | null>;
     const hidden = (
       <>
@@ -69,6 +72,7 @@ export function ComplaintView({
           <p>
             {labels[r.status]} ·{" "}
             <Age
+              now={now}
               at={r.registeredAt}
               closed={r.status === "CLOSED" ? r.closures[0] : undefined}
             />{" "}
@@ -78,6 +82,74 @@ export function ComplaintView({
             Engineer ·{" "}
             {r.assignments.find((a) => !a.endedAt)?.engineer.displayName}
           </p>
+          {!panel && r.assignments.length > 0 && (
+            <details>
+              <summary>Assignment history</summary>
+              {r.assignments.map((a) => (
+                <p key={a.assignedAt.toISOString()}>
+                  {a.engineer.displayName} · {a.assignedAt.toISOString()}{" "}
+                  {a.endedAt && " – " + a.endedAt.toISOString()}
+                </p>
+              ))}
+            </details>
+          )}
+          {(r.escalations.length > 0 ||
+            (!global &&
+              r.status !== "CLOSED" &&
+              delayed(r.registeredAt, now))) && (
+            <section className="space-y-3 border-y py-4">
+              <h3 className="font-semibold">
+                Escalation{" "}
+                {open ? "· Open" : r.escalations.length ? "· Ended" : ""}
+              </h3>
+              {!global &&
+                r.status !== "CLOSED" &&
+                delayed(r.registeredAt, now) && (
+                  <AdminForm
+                    action={save}
+                    label={open ? "Record update" : "Raise escalation"}
+                  >
+                    {hidden}
+                    <input type="hidden" name="action" value="escalate" />
+                    {open ? (
+                      <label>
+                        Action
+                        <select name="kind">
+                          <option value="follow">Follow up</option>
+                          <option value="resolve">Resolve escalation</option>
+                        </select>
+                      </label>
+                    ) : (
+                      <input type="hidden" name="kind" value="raise" />
+                    )}
+                    <label>
+                      {open
+                        ? "Follow-up or resolution notes"
+                        : "Reason for escalation"}
+                      <textarea required maxLength={1500} name="remarks" />
+                    </label>
+                  </AdminForm>
+                )}
+              {r.escalations.map((e) => (
+                <div key={e.id}>
+                  <strong>
+                    {
+                      (
+                        {
+                          raise: "Raised",
+                          resolve: "Resolved",
+                          follow: "Follow-up",
+                          closure: "Complaint closed",
+                        } as Record<string, string>
+                      )[e.kind]
+                    }
+                  </strong>{" "}
+                  · {e.actor.displayName} · {e.recordedAt.toISOString()}
+                  <p className="whitespace-pre-wrap">{e.remarks}</p>
+                </div>
+              ))}
+            </section>
+          )}
           {r.requests.map((req) => (
             <Link
               key={req.id}
@@ -115,7 +187,7 @@ export function ComplaintView({
               </p>
               {!e.reopened && (
                 <p>
-                  {e.days}d · {e.band}
+                  <Age at={r.registeredAt} closed={e} />
                 </p>
               )}
             </section>
@@ -441,6 +513,7 @@ export function ComplaintView({
                   </p>
                 ))}
               <Age
+                now={now}
                 at={row.registeredAt}
                 closed={row.status === "CLOSED" ? row.closures[0] : undefined}
               />

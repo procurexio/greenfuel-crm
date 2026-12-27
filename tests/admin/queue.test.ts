@@ -14,6 +14,7 @@ it("fits the assigned complaint card and protected link at phone width", async (
   const date = new Date();
   const html = renderToStaticMarkup(
     createElement(QueueView, {
+      now: date.getTime(),
       id: undefined,
       visits: null,
       rows: [

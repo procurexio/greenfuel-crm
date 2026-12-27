@@ -1,5 +1,9 @@
 # Project progress
 
+## Phase 22
+
+On main from a4dacf0. Pending Complaints, stage monitoring and manual escalations implemented. Operator confirmed 0016_escalations and restricted grants on greenfuel_test and greenfuel_dev and the focused synthetic Sla suite on test. Prisma validation and generation, TypeScript, targeted lint, formatting and 16 unit tests passed. Browser, full regression and production build omitted. Automatic escalation mail remains disabled. Next is Phase 23 reporting.
+
 ## Phase 21
 
 On main from 485673c. Implemented public intake and dealer QR administration. Operator confirmed 0015_dealer_intake on test and development, synthetic Portal and Assignments suites. Prisma validation and generation, TypeScript, targeted ESLint, Prettier and 17 unit tests passed. Browser, physical scanning, full regression and production build omitted. Release needs HTTPS origin and abuse-control review. Next Phase 22.

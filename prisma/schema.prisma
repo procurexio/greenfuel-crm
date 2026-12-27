@@ -59,6 +59,7 @@ model State {
 }
 
 model AppUser {
+  escalations         EscalationEvent[]
   confirmedDeliveries Delivery[]
   closures            ClosureEvent[]
   dispatchEntries     Dispatch[]
@@ -312,6 +313,7 @@ model CustomerPlant {
 }
 
 model Complaint {
+  escalations    EscalationEvent[]
   closures       ClosureEvent[]
   requests       RtpRequest[]
   assignments    Assignment[]
@@ -618,4 +620,22 @@ model IntakeLimit {
   attempts    Int
 
   @@map("intake_limit")
+}
+
+model EscalationEvent {
+  id          String           @id @default(uuid()) @db.Uuid
+  complaintId String           @map("complaint_id") @db.Uuid
+  complaint   Complaint        @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId     String           @map("actor_id") @db.Uuid
+  actor       AppUser          @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  previousId  String?          @unique @map("previous_id") @db.Uuid
+  previous    EscalationEvent? @relation("Chain", fields: [previousId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  next        EscalationEvent? @relation("Chain")
+  version     Int
+  kind        String
+  remarks     String
+  recordedAt  DateTime         @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@unique([complaintId, version])
+  @@map("escalation_event")
 }

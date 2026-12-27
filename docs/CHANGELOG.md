@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 22
+
+Added filtered pending workload counts, stage and total ages, accessible queue indicators, engineer prioritization and plant-scoped escalation history. Assignment emails remain unchanged.
+
 ## Phase 21
 
 Added the submission-only dealer portal, local QR preview and download, rotation and revocation, automatic scoped routing and Plant Admin verification queues.

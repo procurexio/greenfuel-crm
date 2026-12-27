@@ -1,5 +1,9 @@
 # API design — proposed contracts
 
+## Phase 22
+
+GET /complaints/pending reads scoped open cases and counts. The complaint save action accepts escalate with id, version, kind (raise, follow or resolve) and required remarks. Closure appends its own terminal event when needed.
+
 ## Phase 21
 
 POST /dealer/complaint/submit accepts same-origin JSON only, capped at 32 KiB while streaming. Strict validation, honeypot, database counters, active route checks, payload-bound request UUID and generic rejection. Success returns only reference and registeredAt. No separate credential discovery or public case lookup.

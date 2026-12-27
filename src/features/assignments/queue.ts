@@ -66,7 +66,7 @@ export function queue(token: string, input: unknown) {
           },
         },
       },
-      orderBy: [{ assignedAt: "desc" }, { id: "desc" }],
+      orderBy: [{ complaint: { registeredAt: "asc" } }, { id: "desc" }],
       skip: id ? 0 : (page - 1) * size,
       take: id ? 1 : size + 1,
     });
@@ -85,6 +85,7 @@ export function queue(token: string, input: unknown) {
           }
         : null;
     return {
+      now: Date.now(),
       visits,
       id,
       q,

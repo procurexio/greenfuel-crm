@@ -1,10 +1,10 @@
 # GreenFuel CRM handoff
 
-Phase 21 on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
+Phase 22 on main. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
 
 ## Local development
 
-Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma on PostgreSQL. Use Node 24 and npm 11. Routes live under src/app and services under src/features. Use the Windows PC, ignored local configuration and synthetic data. Never commit credentials. Test each incremental migration on greenfuel_test before separate approval for greenfuel_dev. Keep retained fixtures. Scripts prompt locally. Test and development verified through 0015_dealer_intake. See PROGRESS.md. No production deployment.
+Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma on PostgreSQL. Use Node 24 and npm 11. Routes live under src/app and services under src/features. Use the Windows PC, ignored local configuration and synthetic data. Never commit credentials. Test each incremental migration on greenfuel_test before separate approval for greenfuel_dev. Keep retained fixtures. Scripts prompt locally. Test and development verified through 0016_escalations. See PROGRESS.md. No production deployment.
 
 ## Delivered
 
@@ -19,9 +19,10 @@ Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma 
 - 19 records external DCs and manual courier dispatch through pending delivery. See src/features/dispatch and the Returns suite.
 - 20 adds confirmed delivery, closure, reopening and repeat registration. Verify with the Returns and Visits suites.
 - 21 adds opt-in public intake and scoped verification. Check DEPLOYMENT.md before QR distribution. Test with the Portal and Assignments suites.
+- 22 adds /complaints/pending, shared SLA indicators and scoped escalation notes. Check src/features/sla and scripts/test-access.ps1 -Suite Sla. Automatic escalation mail remains disabled.
 
 ## Continue here
 
 Review src/features/rtp, src/features/complaints/workflow.ts and src/features/field-visits. Recheck session, membership, current assignment and version in each mutation. Preserve audit, status and visit history. Plant Admins monitor their plants. IT has oversight. Engineers mention parts in remarks only. BRC owns formal part records.
 
-Next is Phase 22 SLA monitoring, pending complaints, delay indicators and escalation. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.
+Next is Phase 23 role-based dashboards, monthly reports, zone and state analytics and Excel exports. Reuse scope checks, registration ranges and closure snapshots. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.

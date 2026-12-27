@@ -1,3 +1,4 @@
+import { endOnClosure } from "../sla/service";
 import "server-only";
 import { z } from "zod";
 import { transaction } from "../auth/server/repository";
@@ -132,6 +133,7 @@ export function review(token: string, input: unknown) {
       { now: Date }[]
     >`SELECT CURRENT_TIMESTAMP AS now`;
     await transitionLifecycle(tx, c, actor.id, reopened ? stage : "CLOSED");
+    if (!reopened) await endOnClosure(tx, c, actor.id);
     await tx.closureEvent.create({
       data: {
         complaintId: id,

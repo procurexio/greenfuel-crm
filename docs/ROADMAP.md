@@ -1,8 +1,8 @@
 # Development roadmap
 
-## Phase 22 proposal
+## Phase 23 proposal
 
-Review SLA monitoring, pending complaints, delay indicators and escalation management. Preserve the closure snapshot and continuous reopening clock. Confirm recipients and schedules before enabling mail.
+Build role-based dashboards, monthly reports, zone-wise and state-wise analytics and Excel exports. Reuse Phase 22 SLA bands, authorized filters and historical closure snapshots. Confirm reporting periods, geography attribution and export access first.
 
 ## After Phase 12B.2
 

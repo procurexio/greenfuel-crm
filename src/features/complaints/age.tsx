@@ -1,25 +1,26 @@
-import { ageBand } from "./schemas";
+import { ageBand, thresholds, type Band } from "../sla/clock";
+import { cache } from "react";
+const requestTime = cache(() => Date.now());
 export function Age({
   at,
   closed,
+  now,
 }: {
   at: Date;
   closed?: { days: number | null; band: string | null };
+  now?: number;
 }) {
-  const { days, band } = closed?.band ? closed : ageBand(at);
+  const { days, band } = closed?.band
+    ? closed
+    : ageBand(at, now ?? requestTime());
+  const info = thresholds[band as Band];
   return (
     <span
       className={
-        band === "Green"
-          ? "text-green-800"
-          : band === "Yellow"
-            ? "text-yellow-800"
-            : band === "Red"
-              ? "text-red-700"
-              : "rounded bg-red-800 px-2 text-white"
+        "inline-block rounded-md px-2 py-1 text-xs font-semibold " + info.style
       }
     >
-      {days}d · {band}
+      {days}d · {info.label}
     </span>
   );
 }

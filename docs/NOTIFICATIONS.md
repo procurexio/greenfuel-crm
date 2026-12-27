@@ -1,5 +1,9 @@
 # Email notifications
 
+## Phase 22
+
+Overdue, critical and reminder events remain disabled. Before enabling, approve eligible current engineers, scoped Plant Admins or designated recipients, timing and replay rules. A supervised worker must recheck open status and scope, persist one event per complaint and threshold or approved reminder slot, and reuse its UUID for deduplicated outbox recipients and existing Nodemailer retries. No default IT copies or sends from page loads.
+
 ## Phase 16
 
 Proposed routes are disabled in rtpMailPolicy. No RTP rows enter email_delivery. After separate approval, resolve authorized plant reviewers for submission and the current engineer for decisions. Enqueue inside changeRtp using its transaction and request UUID. Extend the existing event allowlist, recipient-specific deduplication, claim and eligibility checks before enabling. Retain bounded retries and the existing Nodemailer worker.

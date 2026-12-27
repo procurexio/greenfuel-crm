@@ -1,5 +1,9 @@
 # Decision log
 
+## Phase 22
+
+A scoped Plant Admin can raise one open internal escalation per overdue or critical case, follow up and resolve with notes. Closing the complaint ends any open escalation. Reopening permits a fresh escalation. No reassignment or email follows automatically. Calendar exceptions, holidays, holds, recipients, reminder intervals and deadlines remain open.
+
 ## Phase 21
 
 Approved per-dealer opt-in. QR revocation preserves code entry. Disabling intake or transferring a dealer revokes its QR. Transfer leaves intake disabled and existing cases at their original plants. Public assignment requires verified customer and unit. Dealer distribution, production traffic thresholds, evidence and new emails remain open.
