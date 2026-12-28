@@ -4,5 +4,5 @@ export const roleNames: Record<Role, string> = {
   PLANT_ADMIN: "Plant Admin",
   FIELD_ENGINEER: "Field Engineer",
   PLANT_TEAM: "Plant Team",
-  BRC: "BRC",
+  BRC: "Repair Centre",
 };

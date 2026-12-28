@@ -1,4 +1,16 @@
-# Email notifications
+# Notifications and email
+
+## Phase 25C: bell, password email and wording
+
+**Bell.** Every event in the registry creates a notice for its audience, whether or not its email is switched on. The person who caused it is left out. Approval of a plant repair also reaches the whole Plant Team of the plant. New notes reach the people working on the case, its engineer and everyone who wrote before. Overdue and critical cases are noticed when the Plant Admin or engineer next opens the app, so no worker is needed. A notice disappears for someone who loses access to the case. The bell asks once a minute while the page is visible and shows 30 days.
+
+**Password email.** Invitations and resets are sent at once by the web process, because the link must never be stored. Only its digest is saved. An invitation works for 72 hours, a reset sent by an administrator for 24 hours and a forgot-password request for 1 hour. Each works once and a newer link cancels older ones. Forgot-password always gives the same answer. When email is off or fails, the administrator gets the link to pass on, and /forgot-password tells people to ask them.
+
+Every attempt is recorded as employee.password.mail.<outcome> (sent, off, wrong, login, failed). Email notifications lists the last 20 and says when email is switched off. The administrator sees the reason next to the link.
+
+**Switching it on.** The web process needs the same mail settings as the worker: EMAIL_NOTIFICATIONS_ENABLED=true, SMTP_*, APP_URL and CRM_ENV. This changes the earlier rule that only the worker holds SMTP secrets. Case emails still need their own policy and the worker.
+
+**Wording.** Each event has a title, what happened (copy), what to do (todo) and a tone: action, info or urgent. The layout is in templates/email.ts. It uses tables and inline styles, no images, and contains no customer data beyond the complaint number. `node --conditions=react-server scripts/mail-previews.mts` writes every message to private/email-previews.
 
 **[Phase 26A](PRODUCTION_RUNBOOK.md)** Keep production delivery and scheduler disabled until separate approval. Use isolated worker credentials, inspect queued recipients before activation and monitor delivery leases.
 
@@ -6,39 +18,39 @@
 
 This section supersedes earlier plans. Only assignment and reassignment are confirmed and initially enabled. The remaining internal matrix is proposed and requires approval before activation. Global delivery still requires a separately enabled worker. No admin setting authorizes an external recipient.
 
-| Event | Template title | Candidate roles |
-| --- | --- | --- |
-| ENGINEER_ASSIGNED | New complaint assigned | Engineer |
-| dealer.submit | Dealer complaint received | Admin |
-| repeat | Repeat complaint registered | Admin |
-| visit.schedule | Visit scheduled | Admin |
-| visit.reschedule | Visit rescheduled | Admin |
-| CUSTOMER_UNAVAILABLE | Customer unavailable | Admin |
-| FOLLOW_UP | Further visit required | Admin |
-| RESOLVED_SITE | Resolved at site | Admin |
-| mismatch | Serial mismatch detected | Admin |
-| catalog | Product model required | IT |
-| rtp.submit | RTP approval required | Admin |
-| rtp.approve | RTP approved | Engineer |
-| rtp.reject | RTP rejected | Engineer |
-| pickup | Pickup pending | Team |
-| return.failed | Pickup unsuccessful | Admin |
-| return.gate | Product received at plant | Admin |
-| serial | Receipt requires serial verification | Admin |
-| return.handover | Product handed to BRC | BRC |
-| repair.wait | Waiting for spare parts | Admin |
-| repair.complete | Repair completed | Admin |
-| repair.fail | Quality check failed | Admin,BRC |
-| repair.ready | Ready for dispatch | BRC |
-| shipping.dispatch | Product dispatched | Admin,Engineer |
-| delivery.confirm | Product delivered | Admin |
-| complaint.close | Complaint closed | Engineer |
-| complaint.reopen | Complaint reopened | Engineer,BRC |
-| SLA_OVERDUE | Complaint overdue | Admin,Engineer |
-| SLA_CRITICAL | Critical delay | Admin,Engineer,BRC,Team |
-| escalation.raise | Escalation raised | Designated |
-| escalation.resolve | Escalation resolved | Participants |
-| escalation.closure | Escalation ended at closure | Participants |
+| Event | Title in bell and email | Audience | Tone |
+| --- | --- | --- | --- |
+| ENGINEER_ASSIGNED | New complaint assigned to you | Engineer | action |
+| dealer.submit | New dealer complaint | Admin | action |
+| repeat | Repeat complaint registered | Admin | info |
+| visit.schedule | Visit scheduled | Admin | info |
+| visit.reschedule | Visit date changed | Admin | info |
+| CUSTOMER_UNAVAILABLE | Customer was not available | Admin | info |
+| FOLLOW_UP | Another visit is needed | Admin | info |
+| RESOLVED_SITE | Fixed at the customer site | Admin | action |
+| mismatch | Serial number does not match | Admin | action |
+| catalog | Product model is missing | IT | action |
+| rtp.submit | Plant repair needs your approval | Admin | action |
+| rtp.approve | Plant repair approved | Engineer | info |
+| rtp.reject | Plant repair not approved | Engineer | action |
+| pickup | Pickup to collect | Team | action |
+| return.failed | Pickup did not succeed | Admin | info |
+| return.gate | Product received at the plant | Admin | info |
+| serial | Check the serial number of a received product | Admin | action |
+| return.handover | New product for repair | BRC | action |
+| repair.wait | Repair is waiting for parts | Admin | info |
+| repair.complete | Repair finished | Admin | info |
+| repair.fail | Quality check failed | Admin,BRC | action |
+| repair.ready | Ready to send | BRC | action |
+| shipping.dispatch | Product sent to the customer | Admin,Engineer | info |
+| delivery.confirm | Product delivered | Admin | action |
+| complaint.close | Complaint closed | Engineer | info |
+| complaint.reopen | Complaint reopened | Engineer,BRC | action |
+| SLA_OVERDUE | Case overdue | Admin,Engineer | urgent |
+| SLA_CRITICAL | Case critically delayed | Admin,Engineer,BRC,Team | urgent |
+| escalation.raise | Complaint escalated | Designated | urgent |
+| escalation.resolve | Escalation solved | Participants | info |
+| escalation.closure | Escalation ended with the complaint | Participants | info |
 
 Admin means active Plant Admin of the complaint plant. Engineer means current assignee. IT handles only missing models. Repeat excludes its creator. Team means the latest named pickup employee. RTP approval has no named collector yet. BRC means the named handover recipient. Critical delay targets the current engineer during field work or the named operational contact when available. Participants are Plant Admin actors in the latest escalation cycle. Manual escalation has no designated recipient and cannot be enabled. Missing ownership creates no arbitrary delivery. Mismatch or serial review takes precedence over a second message about the same visit or receipt. Missing and invalid addresses produce skipped rows.
 
@@ -56,7 +68,7 @@ Overdue, critical and reminder events remain disabled. Before enabling, approve 
 
 ## Phase 16
 
-Proposed routes are disabled in rtpMailPolicy. No RTP rows enter email_delivery. After separate approval, resolve authorized plant reviewers for submission and the current engineer for decisions. Enqueue inside changeRtp using its transaction and request UUID. Extend the existing event allowlist, recipient-specific deduplication, claim and eligibility checks before enabling. Retain bounded retries and the existing Nodemailer worker.
+After separate approval, resolve authorized plant reviewers for submission and the current engineer for decisions. Enqueue inside changeRtp using its transaction and request UUID. Extend the existing event allowlist, recipient-specific deduplication, claim and eligibility checks before enabling. Retain bounded retries and the existing Nodemailer worker.
 
 ## Phase 14
 

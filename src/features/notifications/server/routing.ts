@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "../../../generated/prisma/client.ts";
 import { address } from "../schemas.ts";
+import { announce } from "./notices.ts";
 import { policy } from "./registry.ts";
 type Db = Prisma.TransactionClient;
 export async function recipients(
@@ -147,9 +148,24 @@ export async function publish(
   eventType: string,
   actorId?: string | null,
 ) {
-  if (!policy(eventType) || !(await enabled(tx, eventType))) return;
+  if (!policy(eventType)) return;
   const users = await recipients(tx, complaintId, eventType, actorId);
-  if (users.length)
+  const everyone = users.map((u) => u.recipientId);
+  // Whoever is free in the Plant Team arranges the return, so all of them hear about it.
+  if (eventType === "rtp.approve") {
+    const team = await tx.membership.findMany({
+      where: {
+        role: "PLANT_TEAM",
+        endedAt: null,
+        user: { active: true },
+        plant: { active: true, complaints: { some: { id: complaintId } } },
+      },
+      select: { userId: true },
+    });
+    everyone.push(...team.map((m) => m.userId));
+  }
+  await announce(tx, { complaintId, eventId, eventType }, everyone, actorId);
+  if (users.length && (await enabled(tx, eventType)))
     await tx.emailDelivery.createMany({
       skipDuplicates: true,
       data: users.map(({ recipientId, emailSnapshot, plantId }) => ({

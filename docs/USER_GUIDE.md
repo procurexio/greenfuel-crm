@@ -1,10 +1,25 @@
 # GreenFuel CRM quick guide
 
-Sign in with your own login ID or email address and your password. **My work** lists what needs you now. Open a case and follow the green **Your next step** panel. When the panel says someone else has the case, there is nothing for you to do. Never share passwords or dealer QR links.
+**First time:** open the invitation you received by email (or the link your administrator gave you) and choose your password. **Forgot it?** Use "Forgot password?" on the sign-in page.
 
-Open the menu at the top right for your profile, password, sign-ins, settings and **Sign out**. Change the first password you are given. Changing it signs out your other devices. Settings holds the text size and the page that opens after you sign in. They are kept on that device.
+Sign in with your login ID or email address. **My work** lists what needs you now. Open a case and follow the green **Your next step** panel. When the panel says someone else has the case, there is nothing for you to do.
+
+At the top of every page:
+
+- **Find a case:** type a customer name, phone, serial or complaint number. Ctrl K also opens it.
+- **Bell:** what is new for you. Click a line to open the case.
+- **Your name:** profile, password and sign-ins, settings, sign out.
+
+On every case:
+
+- **Photos:** choose what the photo shows, then take or pick it. Up to 15 MB each and 40 per case. They cannot be removed, so check before you add one.
+- **Notes:** a message to everyone working on the case. They see it under the bell.
+
+Never share your password, password links or dealer QR links.
 
 ## Plant Admin
+
+**New employee:** Employees, Add Employee. Enter the name, login ID, email, role and plant. They choose their own password from the invitation. Without email, use "Get a link to share". The same page resets a forgotten password.
 
 My work is sorted into groups. Work from top to bottom.
 

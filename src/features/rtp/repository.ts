@@ -1,4 +1,5 @@
 import "server-only";
+import { room } from "../cases/service";
 import { transaction, type Transaction } from "../auth/server/repository";
 import { directoryActor } from "../auth/server/service";
 import { size } from "../admin/schemas";
@@ -103,6 +104,7 @@ export function approvals(token: string, input: unknown) {
       record,
       past,
       review: !!review,
+      room: record ? await room(tx, actor, record.complaintId) : null,
       canDecide:
         !scope.global &&
         record?.requestedBy !== actor.id &&

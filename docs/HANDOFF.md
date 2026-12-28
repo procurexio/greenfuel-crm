@@ -1,38 +1,44 @@
-# GreenFuel CRM handoff
+# Handoff
 
-**Phase 25B** The workflow has no dead ends and the interface is task based. Apply 0019_decisions and 0020_own_password before running the app. scripts/migrate-decisions.ps1 applies both. Start with WORKFLOW.md and DESIGN_SYSTEM.md. The next action for every stage is defined in src/features/journey/steps.ts.
+For whoever continues, person or agent. Read AGENTS.md, then this file, then PROGRESS.md.
 
-**[Phase 26A](PRODUCTION_RUNBOOK.md)** Phase 25 acceptance remains operator-led. Collect sanitized discovery next. Phase 26B requires separate authorization. No production operations performed.
+## What it is
 
-## U25 demonstration
+An after-sales complaint system for GreenFuel, a battery maker. A complaint goes from registration through site visit, plant repair and delivery to closure. Five roles work on it, each at their own plants. It will run at crm.sugamgreenfuel.in.
 
-Use the existing U25 records in UAT.md. Do not seed again. The operator owns remaining testing. Do not restart guided walkthroughs unless requested. Unknown-serial steps 1–3 passed. Await resumption feedback. Record operator results in UAT_FEEDBACK.md. Mail stays off. No production work.
+Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4, Prisma 7 on PostgreSQL 17, Zod 4. One deployable application (modular monolith). Node 24 on Windows.
 
-Phase 25 in progress on main. Start with USER_GUIDE.md, UAT.md and UAT_FEEDBACK.md. Review PRODUCTION_READINESS.md before any release discussion. Check git status and git log for the current revision. Preserve local AGENTS.md edits. Read AGENTS.md, PROGRESS.md, REQUIREMENTS.md, DECISIONS.md and the affected workflow and access rules first.
+## Where things are
 
-## Local development
+| Path | Holds |
+|---|---|
+| `src/app` | Thin routes, server actions and endpoints. No business rules |
+| `src/features/<area>` | One folder per business area: `schemas.ts` (Zod), `service.ts` (rules and transactions), `repository.ts` (reads), `*.tsx` (screens) |
+| `src/features/journey/steps.ts` | Who owns each stage and what they do next. Every screen follows it |
+| `src/features/auth/server/policy.ts` | What each role may do |
+| `src/features/cases/access.ts` | Which cases a person may open, and where. Used by search, bell, photos and notes |
+| `src/features/notifications/server/registry.ts` | Every event with its title, text, tone and audience, for bell and email |
+| `src/features/passwords` | Invitation, reset and forgot-password links |
+| `src/components/ui`, `src/components/layout` | Shared building blocks, top bar, sidebar, logo |
+| `src/lib` | Time (India), database, storage, email transport, request helpers |
+| `prisma/migrations` | Reviewed SQL. Never edit an applied one |
+| `scripts` | Local migration, tests, first administrator, email worker |
+| `deployment/windows` | Production templates. `grants.sql` is the one list of runtime database rights, also used locally |
 
-Next.js App Router modular monolith with strict TypeScript, Tailwind and Prisma on PostgreSQL. Use Node 24 and npm 11. Routes live under src/app and services under src/features. Use the Windows PC, ignored local configuration and synthetic data. Never commit credentials. Test each incremental migration on greenfuel_test before separate approval for greenfuel_dev. Keep retained fixtures. Scripts prompt locally. Test and development verified through 0018_inspection. See PROGRESS.md. No production deployment.
+## Rules that are easy to break
 
-## Delivered
+- Every server entry point checks the session, role, plant and record again. Hiding a button is not a check.
+- Every change to a case checks its `version`, runs in one Serializable transaction, and writes history in the same transaction.
+- History, notes and photos are append-only. The database role cannot update or delete them, nor write `password_hash`. A new right needs a line in `grants.sql` and a reason in DATABASE.md.
+- Use `plantDay`, `stamp` and the other helpers in `src/lib/time.ts` for dates. Never the server's own timezone.
+- Screens say Plant repair and Repair Centre. RTP and BRC are names in code only.
+- A new event needs one entry in the registry. Bell and email follow from it.
+- Files go through `src/lib/server/storage.ts` only, and are served only after an access check.
 
-- 09–11 cover controlled employee login, revocable sessions, role and plant scope, workspace, notification outbox, plant and employee administration.
-- 12 covers independent geography, customers and dealers, centralized catalog and case-sensitive serialized units. Original product links remain fixed.
-- 13 covers manual intake, atomic inline registration, pending identification and original snapshots.
-- 14 covers versioned assignment, transfers, offboarding safeguards, scoped queues and transactional email. Worker activation remains separate.
-- 15 covers sequential scheduling, attempted and completed visits, site repairs, serial observations and scoped service history. Run scripts/test-access.ps1 -Suite Visits only on the approved test fixture. See PROGRESS.md for checks and limits.
-- 16 adds RTP submission from the latest recommendation, scoped /complaints/rtp review, final decisions and versioned history. Rejection permits another visit. Proposed RTP email routes remain disabled.
-- 17 covers pickup, drop-off, gate verification, external GRN and BRC handover. See src/features/plant-receipts and the focused Returns suite.
-- 18 adds scoped diagnosis through readiness. See src/features/repairs and scripts/test-access.ps1 -Suite Returns.
-- 19 records external DCs and manual courier dispatch through pending delivery. See src/features/dispatch and the Returns suite.
-- 20 adds confirmed delivery, closure, reopening and repeat registration. Verify with the Returns and Visits suites.
-- 21 adds opt-in public intake and scoped verification. Check DEPLOYMENT.md before QR distribution. Test with the Portal and Assignments suites.
-- 22 adds /complaints/pending, shared SLA indicators and scoped escalation notes. Check src/features/sla and scripts/test-access.ps1 -Suite Sla. Automatic escalation mail remains disabled.
+## Working locally
 
-- 23 adds role dashboards, Reports and scoped Excel downloads. See REPORTING.md and the focused Reports suite. No migration.
+LOCAL_POSTGRES.md for the databases, TESTING.md for the suites. `npm run dev`, then http://127.0.0.1:3000. Test data is synthetic. Migrate greenfuel_test first, then greenfuel_dev after approval. Never reset either.
 
-## Continue here
+## Not decided
 
-Review src/features/rtp, src/features/complaints/workflow.ts and src/features/field-visits. Recheck session, membership, current assignment and version in each mutation. Preserve audit, status and visit history. Plant Admins monitor their plants. IT has oversight. Engineers mention parts in remarks only. BRC owns formal part records.
-
-See NOTIFICATIONS.md for the notification rollout. Collect private operator setup evidence and dated GreenFuel results using UAT.md. Review TESTING.md for dependency and security gates and DECISIONS.md for open policies. Open items include evidence uploads, serial adjudication, ownership changes, warranty and replacements, SLA calendars and holds. Do not infer approval from historical draft models.
+See the end of PROGRESS.md and UAT_FEEDBACK.md. Do not turn an open rule into code.

@@ -1,8 +1,8 @@
 "use client";
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { signIn } from "@/app/login/actions";
-const field =
-  "mt-2 block h-13 w-full rounded-xl border border-[#acbcb2] px-4 text-base font-normal placeholder:text-[#68776e] focus:outline-2 focus:outline-primary";
+import { authButton, authField } from "./frame";
 export function LoginForm({
   unavailable,
   next,
@@ -13,11 +13,7 @@ export function LoginForm({
   const [message, action, pending] = useActionState(signIn, "");
   const [visible, setVisible] = useState(false);
   return (
-    <section className="w-full min-w-0 max-w-sm">
-      <h1 className="text-[2rem] font-semibold tracking-tight">Sign in</h1>
-      <p className="mt-2 text-muted-foreground">
-        Use your GreenFuel employee account.
-      </p>
+    <>
       <form
         action={action}
         aria-busy={pending}
@@ -34,11 +30,19 @@ export function LoginForm({
             spellCheck={false}
             maxLength={254}
             placeholder="Enter your login ID or email"
-            className={field}
+            className={authField}
           />
         </label>
         <div>
-          <label htmlFor="password">Password</label>
+          <div className="flex items-baseline justify-between gap-3">
+            <label htmlFor="password">Password</label>
+            <Link
+              href="/forgot-password"
+              className="text-primary hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <div className="relative">
             <input
               id="password"
@@ -48,7 +52,7 @@ export function LoginForm({
               type={visible ? "text" : "password"}
               maxLength={256}
               placeholder="Enter your password"
-              className={field + " pr-14"}
+              className={authField + " pr-14"}
             />
             <button
               type="button"
@@ -79,18 +83,17 @@ export function LoginForm({
               : message}
           </p>
         )}
-        <button
-          disabled={unavailable || pending}
-          className="mt-2 flex h-13 cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary text-base text-white hover:bg-[#123c2c] disabled:cursor-default disabled:opacity-70"
-        >
+        <button disabled={unavailable || pending} className={authButton}>
           {pending ? "Signing in…" : "Sign in"}
           <span aria-hidden="true">→</span>
         </button>
       </form>
       <p className="mt-8 border-t pt-6 text-center text-sm leading-6 text-muted-foreground">
-        Need help signing in?{" "}
-        <span className="inline-block">Contact your administrator.</span>
+        New here?{" "}
+        <span className="inline-block">
+          Open the invitation link you received.
+        </span>
       </p>
-    </section>
+    </>
   );
 }

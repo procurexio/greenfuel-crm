@@ -7,6 +7,7 @@ import { Empty, Facts, Notice, Panel } from "@/components/ui/panel";
 import { Pager, SearchBar } from "@/components/ui/list";
 import { dateLabel, stamp } from "@/lib/time";
 import { Age } from "../complaints/age";
+import { CaseRoom } from "../cases/room";
 import { CaseHeader } from "../journey/case-header";
 import { NextPanel } from "../journey/progress";
 import { Badge } from "./history";
@@ -55,6 +56,7 @@ export function Approvals({
   more,
   rows,
   review,
+  room,
 }: Data) {
   if (f.id && (!r || !work)) notFound();
   if (r && work) {
@@ -144,6 +146,7 @@ export function Approvals({
             )}
           </Panel>
         )}
+        {room && <CaseRoom room={room} />}
         <Link
           className="secondary justify-self-start"
           href={"/complaints?id=" + c.id}

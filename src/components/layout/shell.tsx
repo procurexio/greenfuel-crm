@@ -1,6 +1,8 @@
 import type { Identity } from "@/features/auth/identity";
 import type { TextSize } from "@/features/account/options";
 import { AccountMenu } from "./account-menu";
+import { AlertBell } from "./alert-bell";
+import { CaseSearch } from "./case-search";
 import { Navigation } from "./navigation";
 import { pageName } from "./names";
 export type Page =
@@ -58,11 +60,15 @@ export function Shell({
         }}
       />
       <div className="min-w-0 flex-1">
-        <header className="flex h-16 items-center justify-between gap-3 border-b bg-white px-4 sm:px-8">
+        <header className="relative flex h-16 items-center justify-between gap-3 border-b bg-white px-4 sm:px-8">
           <h1 className="min-w-0 truncate text-lg font-semibold">
             {pageName(page)}
           </h1>
-          <AccountMenu name={user.displayName} access={access} />
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <CaseSearch />
+            <AlertBell />
+            <AccountMenu name={user.displayName} access={access} />
+          </div>
         </header>
         <main className="admin mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 p-4 pb-16 sm:p-8 sm:pb-20">
           {["Employees", "Customers", "Dealers"].includes(page) && (
@@ -76,7 +82,7 @@ export function Shell({
                 {page === "Employees"
                   ? oversight
                     ? "Manage Plant Administrators and review employee access."
-                    : "Manage Field Engineer, Plant Team and BRC access for your plants."
+                    : "Manage Field Engineer, Plant Team and Repair Centre access for your plants."
                   : oversight
                     ? "Review records across plants and resolve shared data changes."
                     : "Only records associated with your authorized plants are shown."}

@@ -21,7 +21,7 @@ const basis: Partial<Record<Report, string>> = {
   rtp: "Request date",
   returns: "Actual event date or recording date for plans",
   repairs: "Actual repair activity date",
-  parts: "Actual consumption date · Formal BRC entries only",
+  parts: "Actual consumption date · Repair Centre entries only",
   qc: "Actual QC date · Each failure requires rework",
   dispatch: "Actual dispatch date",
   delivery: "Confirmed delivery date",

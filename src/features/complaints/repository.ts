@@ -12,6 +12,7 @@ import { filters } from "./schemas";
 import { size } from "../admin/schemas";
 import { identities } from "./identity-repository";
 import { journeys } from "../journey/repository";
+import { room } from "../cases/service";
 import { plantDay } from "@/lib/time";
 import { z } from "zod";
 export function lookup(
@@ -71,7 +72,7 @@ export function lookup(
 }
 export function complaints(token: string, input: unknown) {
   return transaction(async (tx) => {
-    const { scope } = await directoryActor(token, "complaints.read", tx);
+    const { actor, scope } = await directoryActor(token, "complaints.read", tx);
     const f = filters.parse(input);
     const global = scope.global;
     requireAccess(!f.new || !global);
@@ -241,6 +242,7 @@ export function complaints(token: string, input: unknown) {
         record && !record.creatorId ? await tx.state.findMany(options) : [],
       requests: record ? await rtpHistory(tx, record.id) : [],
       visits: record ? await adminVisits(tx, record) : [],
+      room: record ? await room(tx, actor, record.id) : null,
       panel:
         record &&
         record.status !== "CLOSED" &&

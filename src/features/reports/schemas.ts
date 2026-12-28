@@ -15,7 +15,7 @@ export const reports = {
   engineers: "Engineer workload",
   assignments: "Assignment history",
   visits: "Field visits",
-  rtp: "RTP requests",
+  rtp: "Plant repair requests",
   returns: "Collection and receipt",
   repairs: "Repair history",
   parts: "Parts used by plant and model",

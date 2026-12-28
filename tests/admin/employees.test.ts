@@ -126,10 +126,9 @@ it("administers employees with real sessions, protected grants, history and resp
           .fill(q + "." + width + "@example.invalid");
         await page.locator("select[name=role]").selectOption("FIELD_ENGINEER");
         await page.locator("select[name=plantId]").selectOption(plantId);
-        const secret = randomUUID();
-        await page.getByLabel("Initial password").fill(secret);
-        await page.getByLabel("Confirm password").fill(secret);
-        await page.getByText("Create employee", { exact: true }).click();
+        await page
+          .getByText("Add employee and invite", { exact: true })
+          .click();
         await page.getByText("Recent activity").waitFor({ timeout: 10000 });
         await capture(page, "employee");
         await page.getByText("Deactivate employee", { exact: true }).click();

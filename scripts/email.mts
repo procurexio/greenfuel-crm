@@ -134,9 +134,24 @@ async function main() {
   await client.send(to, randomUUID(), renderEmail("test", config.APP_URL));
   console.log("SMTP accepted the test. Check the received From header.");
 }
-main().catch(() => {
+// The code only. The server's own message can contain the address.
+const reasons: Record<string, string> = {
+  EAUTH:
+    "The mail server refused the login. SMTP_PASS must be an app password of the account in SMTP_USER.",
+  EDNS: "The mail server name was not found. Check the internet connection.",
+  ESOCKET:
+    "The mail server could not be reached. Check the internet connection and firewall.",
+  ECONNECTION:
+    "The mail server could not be reached. Check the internet connection and firewall.",
+  ETIMEDOUT: "The mail server did not answer. A firewall may block port 587.",
+  EENVELOPE: "The mail server refused the sender or recipient address.",
+};
+main().catch((error: { code?: string } | null) => {
+  const code = error?.code ?? "";
   console.error(
-    "Email command stopped. Check authorization, configuration and provider status privately.",
+    reasons[code] ??
+      "Email command stopped. Check authorization, configuration and provider status privately." +
+        (code && " Code " + code + "."),
   );
   process.exitCode = 1;
 });

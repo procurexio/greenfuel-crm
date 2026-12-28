@@ -73,13 +73,13 @@
   .danger {
     @apply border-red-700 bg-red-700 text-white hover:bg-red-900;
   }
-  .admin label:not(.choice),
-  .form label:not(.choice) {
+  .admin label:not(.choice, .secondary),
+  .form label:not(.choice, .secondary) {
     @apply grid min-w-0 content-start gap-1.5 text-sm font-medium;
   }
   /* A label that wraps a checkbox reads as one line. */
-  .admin label:not(.choice):has(> input[type="checkbox"]),
-  .form label:not(.choice):has(> input[type="checkbox"]) {
+  .admin label:not(.choice, .secondary):has(> input[type="checkbox"]),
+  .form label:not(.choice, .secondary):has(> input[type="checkbox"]) {
     @apply flex min-h-11 items-center gap-3 font-normal;
   }
   .admin input[type="checkbox"],

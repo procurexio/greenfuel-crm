@@ -1,5 +1,17 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 25C
+
+0021_case_tools adds
+
+- password_link: owner, issuer, purpose (invite or reset), token digest, expiry, used_at and voided_at. The runtime role may insert and set voided_at. Only redeem_password_link(link_digest, new_verifier) sets used_at. It runs as the table owner, spends an open link of an active employee and saves the password in one step. The revoke_access trigger then ends every session.
+- notice: one row per person, event type and event. Runtime may insert and set read_at.
+- case_note and case_photo: append-only, SELECT and INSERT only. case_photo keeps the kind, number, relative file path, size and SHA-256. The picture is a file.
+
+Files are at `<storage>/cases/<year registered>/<complaint number>/<number>-<kind>.jpg`, for example `cases/2026/GF-0123456789ABCDEF/001-fault.jpg`. Storage is CRM_STORAGE_DIR, or private-storage in the project for local work. Back up the folder together with the database: the rows and files belong together. A file that no longer matches its SHA-256 is refused.
+
+scripts/migrate-local.ps1 applies migrations and grants locally. deployment/windows/grants.sql is the single list of runtime rights.
+
 ## Phase 25B
 
 0020_own_password adds change_own_password(session_digest, current_verifier, new_verifier). It runs as the table owner and changes only the password of the person holding that live session and current verifier. The runtime role receives EXECUTE and still has no UPDATE on password_hash.
@@ -62,7 +74,7 @@ Migration 0011_returns adds ReturnEvent with an RTP foreign key, actor, optional
 
 ## Phase 12C
 
-Reuse 0006. Unit UUID anchors future service relationships. Registration timestamps and immutable customer, dealer and plant IDs preserve initial links. Names resolve from current masters. Audit records preserve action, actor and time without field snapshots. Future dated ownership and complaint snapshot proposals are in [the handoff](PHASE_13_HANDOFF.md).
+Reuse 0006. Unit UUID anchors future service relationships. Registration timestamps and immutable customer, dealer and plant IDs preserve initial links. Names resolve from current masters. Audit records preserve action, actor and time without field snapshots.
 
 ## 0006_units
 
@@ -88,23 +100,22 @@ Migration 0003_geography_audit adds nullable zone_id and state_id to audit_event
 
 ## Phase 11B
 
-No schema changes. After approval run scripts/admin-grants.ps1 with -Employees and the matching local stage. Add UPDATE on app_user(display_name,login_key,email) and membership(ended_at,ended_by). No UPDATE on grant role, password hash or original membership actor. New grants are inserted and old grants ended, never overwritten. Session revocations and audit writes commit with the command.
+No schema changes. Adds UPDATE on app_user(display_name,login_key,email) and membership(ended_at,ended_by). No UPDATE on grant role, password hash or original membership actor. New grants are inserted and old grants ended, never overwritten. Session revocations and audit writes commit with the command.
 
 ## Phase 11A
 
-No migration. scripts/admin-grants.ps1 targets the two-migration local baseline. The matching runtime role needs plant INSERT, UPDATE(code,name,active) and audit_event SELECT. The server projects only relevant history. No deletes, audit edits or DDL. The previous empty-fixture privilege assertion now checks denied plant deletion because insertion is authorized.
+No migration. The runtime role needs plant INSERT, UPDATE(code,name,active) and audit_event SELECT. The server projects only relevant history. No deletes, audit edits or DDL. The previous empty-fixture privilege assertion now checks denied plant deletion because insertion is authorized.
 
 ## Phase 10B additive migration
 
 Both local targets now have [0002_employee_email_outbox](../prisma/migrations/0002_employee_email_outbox/migration.sql). Existing app_user rows receive nullable email with a normalized format check and no unique constraint. EmailDelivery has restrictive employee and plant references, event uniqueness, partial ready and expired indexes and status and lease checks. No speculative assignment foreign key. See [ownership plan](NOTIFICATIONS.md). The runtime can select and insert delivery records and update only status, attempt, scheduling, lease, sent, error and provider columns. Existing employee insert privileges cover email. No email update rights or delete grants.
 
-Use scripts/migrate-email.ps1 with the approved stage and Migrate only on the verified 0001 baseline. Verify checks migration history, ownership, indexes and grants and reapplies grants. Do not rerun a partial migration. Stop workers, preserve records and inspect migration history and transactional rollback before a reviewed forward repair. Reverting application code can leave these additive objects intact. No reset or automatic downgrade.
 
 ## Phase 09B.3 local results
 
 The operator applied 0001_employee_access through the guarded Prisma config to greenfuel_test, then separately to greenfuel_dev after integration passed. Both checks found one successful migration, eight migrator-owned tables, nine primary keys including Prisma history, nine foreign keys, eight checks, seventeen unique indexes including both partial grant indexes, and six enabled application triggers. The restricted runtime grants passed on both targets. Earlier unapplied statements below describe historical reviews. The operational model draft remains unapproved.
 
-The full [Prisma draft](greenfuel.draft.prisma) was validated as a design baseline in A-012. Phase 09 replaces the executable copy only. Confirm scope, DC and workflow questions before operational migrations. PostgreSQL host verification remains pending.
+The full Prisma draft was validated as a design baseline in A-012. Phase 09 replaces the executable copy only. Confirm scope, DC and workflow questions before operational migrations. PostgreSQL host verification remains pending.
 
 ## Phase 09B.2 inspection
 
@@ -118,7 +129,7 @@ An empty database has zero administrators until first bootstrap. The [local boot
 
 ## Phase 09 executable subset — 25 December 2026
 
-The [current schema](../prisma/schema.prisma) and [first migration proposal](../prisma/migrations/0001_employee_access/migration.sql) supersede the local validation copy. The 33-table [historical design](greenfuel.draft.prisma) below remains the future design reference. No operational tables are included in this migration.
+The [current schema](../prisma/schema.prisma) and [first migration proposal](../prisma/migrations/0001_employee_access/migration.sql) supersede the local validation copy. The 33-table historical design below remains the future design reference. No operational tables are included in this migration.
 
 | Tables | Current scope |
 |---|---|
@@ -132,7 +143,7 @@ The SQL adds scope and chronology checks, normalized login format, a partial uni
 
 ## Historical local validation candidate — 25 December 2026
 
-At A-012 the candidate was a validation copy of the unchanged [review draft](greenfuel.draft.prisma). The following proposals do not grant rights or authorize migrations.
+At A-012 the candidate was a validation copy of the unchanged review draft. The following proposals do not grant rights or authorize migrations.
 
 | Review area | Proposed treatment pending confirmation |
 |---|---|
@@ -373,7 +384,7 @@ PK and UQ already imply uniqueness indexes. Below, columns are in proposed leadi
 
 ## Refinement and Prisma review
 
-The [draft schema](greenfuel.draft.prisma) covers the accepted 33-table baseline. The ten recommendations in [DECISIONS.md](DECISIONS.md) remain provisional. Use the draft for review only. No generator, client, connection URL, migration or authentication adapter is configured. Syntax follows the [Prisma 7 configuration convention](https://www.prisma.io/docs/orm/reference/prisma-config-reference) for design purposes. Recheck the selected version before setup.
+The original draft schema (in Git history) covers the accepted 33-table baseline. The ten recommendations in [DECISIONS.md](DECISIONS.md) remain provisional. Use the draft for review only. No generator, client, connection URL, migration or authentication adapter is configured. Syntax follows the [Prisma 7 configuration convention](https://www.prisma.io/docs/orm/reference/prisma-config-reference) for design purposes. Recheck the selected version before setup.
 
 ### Naming and normalization
 
@@ -417,7 +428,6 @@ All draft FKs restrict update and deletion. Keep chronological history append-on
 2. Lock account and grant records consistently, then affected complaint IDs in stable order, then assignment, request or job as applicable. Recheck live authority and expected version. Coordinate unit corrections and repeat creation under the same locks. A losing writer must reload before retrying.
 3. Allocate repair_event.sequence_no under the job lock. Enforce unique (job_id, sequence_no). QC must reference the latest REPAIR_COMPLETED event for that attempt. A pass can append QC_PASSED. Dispatch requires no intervening rework or newer completion, matching DC job and unshipped eligible state. The same complaint lock serializes different shipment keys. Split shipment rules remain open.
 4. Validate form samples, enum transitions and actor permissions before final approval. RTP rejection may lead to further review. Reopening and cancellation have no authorized path in this draft. Validate a repeat independently of reopening.
-5. After toolchain authorization, run the pinned local Prisma CLI's `prisma format --check --schema docs/greenfuel.draft.prisma` and `prisma validate --schema docs/greenfuel.draft.prisma` with isolated configuration. Review mapped names, generated FK/index lengths, native types, enum mappings, optional one-to-one links and self-relations. Reconcile the dictionary before generating a client.
 6. Only after separate migration authorization, inspect generated SQL and custom checks, test fresh creation and upgrades in disposable PostgreSQL, and verify drift, negative inserts, concurrent transfers, duplicate dispatch, revocation, transaction rollback and least-privilege access. Never use production data for these checks.
 
 ## Remaining approval criteria

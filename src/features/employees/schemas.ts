@@ -17,9 +17,13 @@ const email = z.preprocess(
 );
 const id = z.uuid();
 export const command = z.discriminatedUnion("kind", [
-  employeeSchema
-    .strip()
-    .extend({ kind: z.literal("create"), email, repeat: z.string() }),
+  employeeSchema.strip().extend({
+    kind: z.literal("create"),
+    email,
+    // People choose their own password from an invitation. The form never asks for one.
+    password: employeeSchema.shape.password.optional(),
+    repeat: z.string().optional(),
+  }),
   employeeSchema
     .pick({ displayName: true, loginKey: true })
     .strip()

@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 25C
+
+Added the notification bell, search from any page, and photos and notes on cases. Employees now choose their own password from a one-time link for invitations, resets and forgotten passwords. Administrators no longer enter passwords. Rewrote all emails with one clear layout. Removed Account from the sidebar. Screens now say Repair Centre and Plant repair throughout. Requires migration 0021_case_tools and CRM_STORAGE_DIR in production.
+
+Replaced seventeen migration scripts and admin-grants.ps1 with scripts/migrate-local.ps1. Removed unused code, the Phase 13 handoff, the first schema draft and outdated screenshots. Condensed the progress log, roadmap, handoff and README.
+
 ## Phase 25B
 
 Fixed workflow dead ends for unknown, mismatched and unlinked serials, repair review, reopened site repairs and failed deliveries. Added cancellation and settlement. Fixed database times shifted by 5 hours 30 minutes on servers set to Asia/Calcutta. Added automatic retry for write conflicts. Rebuilt the interface for all roles around My work and a single next step. Requires migration 0019_decisions.

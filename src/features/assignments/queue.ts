@@ -8,6 +8,7 @@ import { digestToken } from "../auth/server/session";
 import { engineerPlants, requireAccess } from "../auth/server/policy";
 import { size } from "../admin/schemas";
 import { journeys } from "../journey/repository";
+import { room } from "../cases/service";
 import { plantDay } from "@/lib/time";
 export function queue(token: string, input: unknown) {
   return transaction(async (tx) => {
@@ -90,6 +91,7 @@ export function queue(token: string, input: unknown) {
             requests: await history(tx, c.id),
             history: await visitHistory(tx, c.id),
             previous: await productHistory(tx, c),
+            room: await room(tx, actor, c.id),
           }
         : null;
     return {

@@ -1,12 +1,26 @@
 # Local PostgreSQL preparation
 
-## Phase 09B.3 completed migrations
+## Everyday use
 
-The first development administrator has been created and verified. Do not rerun bootstrap. Run `npm run dev` and use http://127.0.0.1:3000/login with the privately chosen CRM credentials. Database role passwords are for PostgreSQL only.
+Both databases exist on the development PC. When `prisma/migrations` has something new, in a fresh PowerShell window at the repository root
 
-Both local databases have 0001_employee_access and restricted grants. Do not repeat provisioning, migration or the single-use database suite. The earlier procedures below are retained for review. Use a fresh Windows PowerShell process at the repository root for each authorized step. scripts/local-access.ps1 accepts -Stage test or development and -Operation Migrate for a fresh target. Verify repeats schema checks and grants on an empty migrated target. Development configuration uses exclusive file creation for ignored .env.local. Bootstrap is development-only and wraps npm run bootstrap:local -- development. CheckAdmin checks the initial account and audit without printing identity details. Credentials are entered locally and temporarily held in process memory. Close privileged shells before starting the site.
+```powershell
+scripts\migrate-local.ps1 -Stage test -Operation Migrate
+scripts\migrate-local.ps1 -Stage development -Operation Migrate
+```
 
-The isolated suite uses scripts/test-access.ps1 -Suite Database once with synthetic records retained. Browser mode uses -Suite Browser with the test runtime login after building, and creates fresh synthetic field engineers against the test plant. Never share terminal secrets or use real credentials in browser automation.
+Test comes first. Development needs approval after the test suites pass. The script works from any earlier migration, applies the rights in `deployment/windows/grants.sql` and checks both. It asks for the migrator password and then for the runtime (`_app`) password, which are different. `-Operation Verify` only checks. If only the last password was wrong, run Verify.
+
+Restart `npm run dev` afterwards. Close privileged windows first.
+
+The first administrator is created once with `scripts/local-access.ps1 -Stage development -Operation Bootstrap` on an empty database. Do not repeat it on the existing one.
+
+## New computer
+
+1. Install PostgreSQL 17 with SCRAM passwords and restrict it to this computer (listener procedure below).
+2. Add the access rules and run `provision-local.sql` once (Local provisioning below), then `check-local-roles.ps1`.
+3. Migrate both databases as above.
+4. Copy `.env.example` to `.env.local`, set DATABASE_URL for greenfuel_dev_app, and bootstrap the administrator.
 
 ## Phase 09B.2 local preflight — 25 December 2026
 
@@ -102,10 +116,6 @@ if ((Get-Service -Name $service).Status -eq 'Running') { Restart-Service -Name $
 
 The operator subsequently approved local HBA restrictions and provisioning only. No migration is authorized.
 
-## Historical Phase 09B inventory
-
-**Review instructions only.** The Phase 09B inspection found no PostgreSQL Windows service, standard Program Files psql executable, command on PATH or TCP listener on 5432. This does not rule out a stopped container or custom installation. No server was installed, contacted or modified. Use a dedicated local cluster. Never reuse company infrastructure, business data, production credentials or a production dump.
-
 ## Local provisioning on 25 December 2026
 
 The approved dedicated Windows installation already has PostgreSQL 17.12. The verified private backup under LocalAppData/GreenFuel/local-pg17-backups/pre-hba-20261225-155612 contains the loopback configuration immediately before HBA isolation. The only HBA change was prepending the following block above the original SCRAM rules. Windows applied it to new connections. Eight connection attempts targeting the opposite database were explicitly rejected (four logins over both IP families).
@@ -133,34 +143,3 @@ $LASTEXITCODE
 Use the local postgres password at connection prompts. Store four distinct generated passwords privately and enter them only at the named role prompts. The script checks the local target, workload, inventory and configuration. It creates two non-login owners, two migrators with corresponding owner membership and two restricted runtime roles. Database creation cannot be rolled back as a unit. Logins remain disabled until all four SCRAM verifiers pass and the final transaction commits. On any error stop and inventory partial objects. Never blindly repeat, drop databases or relax HBA.
 
 After completion and exit 0, close other clients and run `.\scripts\check-local-roles.ps1` from the same directory before migration. Expect four authenticated passes for database ownership, connection isolation, schema privileges and empty public tables. This check uses each role's own password. Retain the HBA restrictions while roles exist. Restoring the pre-HBA backup removes that isolation and requires a separate safety review.
-
-## Stop before migration
-
-[0001_employee_access](../prisma/migrations/0001_employee_access/migration.sql) is unapplied. No runtime DSN belongs in Prisma CLI configuration. Do not run migration, reset, push, bootstrap or seed commands until separately approved. The default CLI configuration has no live target. The separate prisma.local.config.ts accepts explicit local migrate deploy only. Use separate shells without transcripts or credentials in command arguments.
-
-After explicit authorization and migration, review the following minimum runtime grants for each database. The example is for greenfuel_dev only. In greenfuel_test substitute greenfuel_test_app throughout. Run as the object owner in the matching database. Never grant schema creation, table ownership, DELETE, TRUNCATE or audit modification to the runtime role.
-
-```sql
-GRANT USAGE ON SCHEMA public TO greenfuel_dev_app;
-GRANT SELECT ON plant, app_user, membership, auth_session TO greenfuel_dev_app;
-GRANT INSERT ON app_user, membership, auth_session, audit_event TO greenfuel_dev_app;
-GRANT UPDATE (active) ON app_user TO greenfuel_dev_app;
-GRANT UPDATE (revoked_at) ON auth_session TO greenfuel_dev_app;
-GRANT SELECT (id) ON audit_event TO greenfuel_dev_app;
-```
-
-Verify grants with a restricted connection, including INSERT RETURNING, deactivation triggers and the row lock used during login. Additional access should follow a concrete feature requirement. The application enforces role authorization within the trusted runtime. Privileged database maintenance must be separately controlled.
-
-## Approval sequence
-
-Keep actual URLs outside Git. Supply LOCAL_MIGRATION_URL from a private process secret store as a PostgreSQL URI using the matching migrator, a URL-encoded password, IPv4 loopback 127.0.0.1, the chosen port and the exact database name. Never load it in the website. No production or development URL belongs in the test shell.
-
-1. **After test migration approval only**, set CRM_ENV=test, LOCAL_MIGRATION_URL for greenfuel_test_migrator and CONFIRM_LOCAL_MIGRATION=greenfuel_test. Verify the target with the DBA. From the repository root run `npx --no-install prisma migrate deploy --config prisma.local.config.ts`. Clear CONFIRM_LOCAL_MIGRATION. Inspect migration history and grant the restricted test privileges above.
-2. **After test execution approval**, use a fresh, empty migrated greenfuel_test with no users or plants. Keep CRM_ENV=test and the test migrator in the dedicated test shell. Set TEST_DATABASE_URL using greenfuel_test_app on the identical host and port and CONFIRM_DB_TEST=greenfuel_test. Run `npm run prisma:generate` then `npm run test:db`. This creates random synthetic credentials and retains test records. No automated reset. Never run the development bootstrap on this test fixture. Clear the privileged shell afterwards. Use a disposable, separately authorized database for any rerun.
-3. **Only after successful tests and separate development approval**, repeat the migration procedure with CRM_ENV=development, CONFIRM_LOCAL_MIGRATION=greenfuel_dev and the development migrator. Review and grant development runtime privileges. Do not reuse test credentials.
-4. **After first administrator approval**, use a separate interactive terminal with CRM_ENV=development and the corresponding LOCAL_MIGRATION_URL. Clear the migration confirmation flag. Run `npm run prisma:generate` and `npm run bootstrap:local -- development`. Type the database name to confirm and enter the login, display name and password twice as prompted. Input is hidden. Store the new secret in the approved vault. The command refuses noninteractive use, operates only on an empty user table and records the first global grant and audit together under the migration's advisory lock. Never supply secrets as command arguments. Close the privileged terminal. No production or recovery mode.
-5. For the local website copy .env.example to ignored .env.local. Set only CRM_ENV=development and DATABASE_URL for greenfuel_dev_app. Run `npm run dev`. Keep unrelated environment files and production secrets off the machine.
-
-## Pending database acceptance
-
-The opt-in suite exercises simultaneous first administrator requests, removal and deactivation conflicts, runtime privilege denial, duplicate membership rejection, failed audit rollback, valid and invalid credentials, session persistence, revocation, plant scope and inactive accounts. Verify actual browser login/logout and cookies, role isolation, audit immutability, grant transfer races, rollback and restore separately. No installation, migration or live database test has run in Phase 09B.

@@ -14,10 +14,10 @@ import {
 } from "./policy";
 import * as repo from "./repository";
 import { allowance } from "@/lib/server/allowance";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { reserveAttempt } from "./throttle";
 
-const bucket = (key: string) =>
+export const bucket = (key: string) =>
   "login-" + createHash("sha256").update(key).digest("hex").slice(0, 5);
 export async function authenticate(input: unknown) {
   const parsed = loginSchema.safeParse(input);
@@ -108,6 +108,7 @@ export async function changeOwnPassword(token: string, input: unknown) {
         ))
       )
         throw new RuleError("Sign in again to change your password.");
+      await repo.voidLinks(tx, user.id);
       await repo.audit(tx, "employee.password.changed", user.id, user.id);
       return session.token;
     });
@@ -137,9 +138,14 @@ export async function directoryActor(
 // Internal commands only. Never accept the actor or their grants from a caller.
 export async function provisionEmployee(token: string, input: unknown) {
   const initial = await directoryActor(token, "staff.manage");
-  const { plantId, role, password, ...details } = employeeSchema.parse(input);
+  const { plantId, role, password, ...details } = employeeSchema
+    .extend({ password: employeeSchema.shape.password.optional() })
+    .parse(input);
   requireAccess(allowGrant(initial.scope, role, plantId));
-  const passwordHash = await hashPassword(password);
+  // Without a password nobody can sign in until the invitation link is used.
+  const passwordHash = await hashPassword(
+    password ?? randomBytes(48).toString("base64url"),
+  );
   return repo.transaction(async (tx) => {
     const { actor, scope } = await directoryActor(token, "staff.manage", tx);
     requireAccess(allowGrant(scope, role, plantId));

@@ -8,6 +8,7 @@ import {
   requireTransferred,
   disableAccount,
   transaction,
+  type Transaction,
   audit,
   activePlant,
 } from "@/features/auth/server/repository";
@@ -26,6 +27,32 @@ export function employees(token: string, input: unknown) {
     const { scope } = await directoryActor(token, "staff.manage", tx);
     return employeeRecords(tx, input, scope);
   });
+}
+type Target = Awaited<ReturnType<typeof target>>;
+// Password links are for people whose whole account the administrator looks after.
+export async function requireWholeAccount(
+  tx: Transaction,
+  token: string,
+  id: string,
+) {
+  const { actor, scope } = await directoryActor(token, "staff.manage", tx);
+  const user: Target = await target(tx, id);
+  const grants = user.memberships;
+  requireAccess(
+    user.active &&
+      (scope.global
+        ? mayManage(
+            actor,
+            id,
+            grants.some((g) => g.role === "APPLICATION_ADMIN"),
+          )
+        : actor.id !== id &&
+          grants.length > 0 &&
+          grants.every((g) => operationalRoles.includes(g.role)) &&
+          grants.every((g) => g.plantId && scope.ids.includes(g.plantId)) &&
+          new Set(grants.map((g) => g.plantId)).size === 1),
+  );
+  return { actor, user, plantId: grants[0]?.plantId ?? undefined };
 }
 export async function changeEmployee(token: string, input: unknown) {
   await directoryActor(token, "staff.manage");

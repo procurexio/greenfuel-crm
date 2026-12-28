@@ -2,6 +2,9 @@ import { roleNames as roles } from "@/config/roles";
 import { AdminForm } from "@/features/admin/components/form";
 import { Card } from "@/components/ui/card";
 import { saveEmployee } from "@/app/administration/employees/actions";
+import { PasswordLink } from "../passwords/link";
+import { awaitingFirstPassword } from "../passwords/schemas";
+import { stamp } from "@/lib/time";
 import type { employees } from "./service";
 export type Records = Awaited<ReturnType<typeof employees>>;
 type Employee = NonNullable<Records["employee"]>;
@@ -84,6 +87,7 @@ export function Access({
   plants: Records["plants"];
 }) {
   const global = e.memberships.some((m) => m.role === "APPLICATION_ADMIN");
+  const waiting = awaitingFirstPassword(e.passwordLinks);
   return (
     <>
       <Card className="min-w-0 gap-4 px-5">
@@ -134,6 +138,19 @@ export function Access({
           </AdminForm>
         )}
       </Card>
+      {!global && !shared && e.active && (
+        <Card className="gap-3 px-5" id="password">
+          <h2 className="text-lg font-semibold">Password</h2>
+          <p className="text-sm text-muted-foreground">
+            {waiting
+              ? "Invited " +
+                stamp(e.passwordLinks[0].createdAt) +
+                ". They have not chosen a password yet, so they cannot sign in."
+              : "Only the employee knows it. If they forget it, send a link to choose a new one. The current password works until then."}
+          </p>
+          <PasswordLink id={e.id} email={e.email} waiting={waiting} />
+        </Card>
+      )}
       {!global && !shared && (
         <Card className="px-5">
           <h2 className="text-lg font-semibold">Account access</h2>

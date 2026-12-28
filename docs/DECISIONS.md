@@ -1,5 +1,18 @@
 # Decision log
 
+## Phase 25C people, photos and messages, 29 December 2026
+
+Requested by the project requester. GreenFuel still confirms D6 and D7 in UAT_FEEDBACK.md.
+
+- Passwords. Only the employee ever knows it. New employees and people who forgot it choose one from a one-time link by email. An administrator without working email passes the link on. IT can send links to everyone except Application Administrators. A Plant Admin can send them to operational staff of their own single plant. Application Administrators use the forgot-password page, so they need an email address. This supersedes the Phase 11B rules "no credential emails" and initial passwords typed by an administrator.
+- Email addresses are unique among active employees, because they also sign in.
+- The web process holds SMTP settings, so that a link is never written to the database.
+- Photos. JPEG only, shrunk in the browser to at most 1600 pixels and 900 KB, metadata removed again on the server, 40 per case. Stored as files outside the web root with a digest in the database. They cannot be changed or removed in the app. How long to keep them is open.
+- Notes are visible to everyone who can open the case, including the Repair Centre, and cannot be edited.
+- The Repair Centre cannot search by customer phone number, because it does not see one.
+- IT can read photos and notes of every case but does not add any.
+- The bell is not tied to email policies.
+
 ## Phase 25B workflow completion and interface, 28 December 2026
 
 Requested by the project requester, who asked for every blocked path to be fixed using standard after-sales practice. The rules below are standard-practice defaults. GreenFuel still needs to confirm them (UAT_FEEDBACK.md D2 to D4). They supersede the matching open items in Phases 13, 15, 17, 18, 19 and 20.
@@ -13,7 +26,7 @@ Requested by the project requester, who asked for every blocked path to be fixed
 - Recommending plant repair sends the approval request in the same action. The separate request remains as a fallback.
 - Plant dates use India Standard Time regardless of the server timezone.
 
-Still open: warranty and paid repairs, ownership transfer, holidays and SLA holds, evidence uploads, escalation recipients.
+Still open: warranty and paid repairs, ownership transfer, holidays and SLA holds, escalation recipients.
 
 ## Phase 25 dealer inspection
 
@@ -204,7 +217,7 @@ Technical proposals for review include UUID keys, scoped membership grants, one 
 
 ## Relational baseline accepted — Aman, 25 December 2026
 
-A-011 records acceptance of the overall 33-table structure as a design baseline and authorization to prepare a [Prisma review draft](greenfuel.draft.prisma). The [database refinement](DATABASE.md) proposes deriving notification ownership through the assignment, distinguishing inspected visits and ordering repair events within each job.
+A-011 records acceptance of the overall 33-table structure as a design baseline and authorization to prepare a Prisma review draft (removed, see Git history). The [database refinement](DATABASE.md) proposes deriving notification ownership through the assignment, distinguishing inspected visits and ordering repair events within each job.
 
 The ten checklist defaults remain provisional (0/10 confirmed). O-01 through O-08 remain open, including identity storage, regional mapping, verification authority, workflow exceptions, shipping cardinalities and retention. No final schema, package version, migration or application initialization approved.
 

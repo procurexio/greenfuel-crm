@@ -1,3 +1,4 @@
+import { announce } from "./notices.ts";
 import { enabled } from "./routing.ts";
 import "server-only";
 import { z } from "zod";
@@ -42,6 +43,16 @@ export async function enqueueAssignment(
   } = z
     .object({ id: z.uuid(), engineerId: z.uuid(), plantId: z.uuid() })
     .parse(event);
+  if (event.complaintId)
+    await announce(
+      tx,
+      {
+        complaintId: event.complaintId,
+        eventId,
+        eventType: "ENGINEER_ASSIGNED",
+      },
+      [recipientId],
+    );
   const on = await enabled(tx, "ENGINEER_ASSIGNED");
   const emailSnapshot = await eligibleEmail(tx, recipientId, plantId);
   return tx.emailDelivery.createMany({

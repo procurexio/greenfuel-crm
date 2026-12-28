@@ -39,7 +39,6 @@ const icons: Record<string, string> = {
   Zones: "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16",
   States: "M4 21V4M4 5h13l-2 4 2 4H4",
   Plants: "M3 21V10l6 3v-3l6 3V4h5v17zM8 17h2M13 17h2",
-  Account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
 };
 const groups: [string, string[]][] = [
   ["", ["Home"]],
@@ -60,7 +59,6 @@ const groups: [string, string[]][] = [
     ["Customers", "Dealers", "Product Units", "Product Models", "Employees"],
   ],
   ["Setup", ["Plants", "Zones", "States", "Email Notifications"]],
-  ["", ["Account"]],
 ];
 export function Navigation({
   items,

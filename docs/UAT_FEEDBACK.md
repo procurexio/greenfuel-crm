@@ -16,7 +16,8 @@ Record each answer with reference, date, GreenFuel owner, source, exact rule, ap
 - D3. What starts warranty, how long does it last, and how are exclusions, paid repairs, unrepairable units and replacement serials handled?
 - D4. Who may cancel a complaint? What evidence, signatures, BRC acknowledgment, parts master and GRN/DC generation are required? How should failed delivery, loss and redispatch work?
 - D5. Which holidays and approved holds affect SLA? Who receives escalations, at what intervals? Which roles require email and which event-recipient pairs in NOTIFICATIONS.md are authorized? External delivery requires separate approval.
-- D6. What recovery, initial password change, administrator MFA and retention controls are required?
+- D6. What recovery, initial password change, administrator MFA and retention controls are required? Phase 25C proposes one-time links, see DECISIONS.md.
+- D7. How long are case photos kept? May anyone remove a wrong one? May the Repair Centre read all notes on a case?
 
 ## Acceptance log
 

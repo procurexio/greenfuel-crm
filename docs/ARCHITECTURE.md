@@ -1,5 +1,11 @@
 # System architecture
 
+## Phase 25C
+
+The top bar is the same on every page: search, bell and profile menu. Search and bell use small GET endpoints, so they do not use up the write limit in Nginx. `cases/access.ts` answers which cases a person may open and is shared by search, bell, photos and notes. `notifications/server/notices.ts` writes bell notices in the same transaction as the event.
+
+`lib/server/storage.ts` is the only code that touches files. Paths come from the database record and must match a fixed pattern. The file is written inside the transaction and removed if the save fails. `features/passwords` sends links directly through the SMTP transport after its transaction commits.
+
 **[Phase 26A](PRODUCTION_RUNBOOK.md)** Login attempts consume a shared PostgreSQL intake_limit bucket before credential lookup, alongside process and proxy protections. Five attempts per minute per normalized login hash bucket. Collisions may share a budget. Storage failure blocks login.
 
 ## Phase 24A

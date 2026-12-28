@@ -14,13 +14,21 @@ Every open stage has exactly one owner and one next action. The rules live in sr
 | Plant repair requested | Plant Admin | Approve or reject | |
 | Approved, pickup, drop-off, in transit | Plant Team | Plan, collect, receive | Failed pickup, new plan, cancel before collection |
 | Received | Plant Team | GRN, then handover | Serial check by Plant Admin first when it differs |
-| Repair Centre stages | BRC | Diagnose, repair, quality check, mark ready | Wait for parts, rework, ask for a decision |
+| Repair Centre stages | Repair Centre | Diagnose, repair, quality check, mark ready | Wait for parts, rework, ask for a decision |
 | Waiting for decision | Plant Admin | Repair, return without repair, or settle | |
-| Ready, dispatched | BRC | Challan, courier, dispatch, confirm delivery | Delivery problem. Plant Admin can settle a lost shipment |
+| Ready, dispatched | Repair Centre | Challan, courier, dispatch, confirm delivery | Delivery problem. Plant Admin can settle a lost shipment |
 | Delivered | Plant Admin | Review and close | |
 | Closed | Plant Admin | None | Reopen to the earlier stage, register a repeat |
 
-Identity must be settled before BRC handover and before closure. See DECISIONS.md.
+Identity must be settled before handover to the Repair Centre and before closure. See DECISIONS.md.
+
+At every open stage, everyone who can open the case and works on it can add photos and notes. Engineers add the fault and serial plate, the Plant Team the arrival, the Repair Centre the fault and the finished repair, the Plant Admin any kind. Closed cases are read-only.
+
+## People
+
+1. An administrator adds an employee with name, login ID, email, role and plant. No password.
+2. The employee opens the invitation, chooses a password and signs in.
+3. A forgotten password is reset the same way, from the sign-in page or by the administrator.
 
 ## Phase 25 dealer inspection
 
@@ -76,7 +84,7 @@ Select an authorized plant and customer or add the customer inline. Find a regis
 
 ## Registration history and handoff
 
-Check the registered units on the authorized customer or dealer record. Open a unit for its initial associations and audit sequence. Preserve any disputed association for governed review. See [Phase 13 design](PHASE_13_HANDOFF.md) before complaint work.
+Check the registered units on the authorized customer or dealer record. Open a unit for its initial associations and audit sequence. Preserve any disputed association for governed review.
 
 ## Register a verified unit
 

@@ -67,7 +67,7 @@ $argsDb=@{DbHost=$dns;Commit=$commit;Psql=$psql}
 .\deployment\windows\migrate.ps1 @argsDb -Operation status
 ~~~
 
-Initial status may exit nonzero. Investigate and confirm only expected pending migrations 0001 through 0020. Review SQL and checksums against release. After separate approval run the deploy line once. Require successful status and compare all migration names, hashes, completion and rollback flags before grants. The wrapper clears PGSSL variables.
+Initial status may exit nonzero. Investigate and confirm only expected pending migrations 0001 through 0021. Review SQL and checksums against release. After separate approval run the deploy line once. Require successful status and compare all migration names, hashes, completion and rollback flags before grants. The wrapper clears PGSSL variables.
 
 ~~~powershell
 .\deployment\windows\migrate.ps1 @argsDb -Operation deploy
@@ -85,11 +85,11 @@ After named administrator authorization and verifying empty installation run onl
 .\deployment\windows\migrate.ps1 @argsDb -Operation bootstrap
 ~~~
 
-Use hidden inputs and private password handoff. Confirm one active global membership, bootstrap audit, login and logout. Investigate any partial outcome without retry. Close migration console and remove standing access.
+Use hidden inputs. Add an email address to the first administrator afterwards, because the forgot-password page is their only recovery. Confirm one active global membership, bootstrap audit, login and logout. Investigate any partial outcome without retry. Close migration console and remove standing access.
 
 ## Supervised runtime
 
-Use .env.production.example as a field inventory. Inject secrets before process creation via approved supervisor or ACL-protected separate environment files outside Git. Use absolute pinned node.exe and release working directory. No machine-wide secrets. Use production HTTPS APP_URL, private CA at startup, URL-encoded app password, independent random QR key and no migration URL. Preserve QR key through releases. Rotation requires link review.
+Use .env.production.example as a field inventory. Inject secrets before process creation via approved supervisor or ACL-protected separate environment files outside Git. Use absolute pinned node.exe and release working directory. No machine-wide secrets. Use production HTTPS APP_URL, private CA at startup, URL-encoded app password, independent random QR key, CRM_STORAGE_DIR and no migration URL. Point CRM_STORAGE_DIR at shared\attachments, outside every release, and give only the web identity write access. Never place it under an Nginx root. Preserve QR key through releases. Rotation requires link review.
 
 Prefer existing validated supervisor. Otherwise propose Task Scheduler with dedicated least-privilege batch identities, run when logged off, delayed startup for web, no web time limit, three failure restarts one minute apart, IgnoreNew and monitored exit codes. Create disabled tasks privately through the GUI after approval, no command-line passwords. Example arguments with approved absolute file paths and confirmed free port substituted.
 
@@ -98,7 +98,7 @@ GreenFuel-Web     --env-file="<web file>" node_modules/next/dist/bin/next start 
 GreenFuel-Mail    --env-file="<worker file>" --conditions=react-server scripts/email.mts worker
 ~~~
 
-Worker is a separate recurring one-shot task, proposed every minute, no overlap. Keep disabled until sender, SMTP TLS, credentials, enabled policies, pending backlog, retries and recipient authorization reviewed. Only worker gets SMTP secrets and CONFIRM_EMAIL_WORKER=approved. Never replay ambiguous deliveries automatically. Monitor overdue leases, oldest pending, failures and worker heartbeat. Require protected rotating stdout/stderr capture via reviewed supervisor, task history and alerting before activation. Exclude credentials, tokens, addresses and request bodies.
+Worker is a separate recurring one-shot task, proposed every minute, no overlap. Keep disabled until sender, SMTP TLS, credentials, enabled policies, pending backlog, retries and recipient authorization reviewed. The web process also gets the SMTP settings, for invitations and password resets. Only the worker gets CONFIRM_EMAIL_WORKER=approved. Never replay ambiguous deliveries automatically. Monitor overdue leases, oldest pending, failures and worker heartbeat. Require protected rotating stdout/stderr capture via reviewed supervisor, task history and alerting before activation. Exclude credentials, tokens, addresses and request bodies.
 
 ~~~powershell
 Get-ScheduledTask -TaskName GreenFuel-Web | Select-Object State,Actions,Principal
@@ -127,7 +127,7 @@ Confirm HTTPS certificate, redirects, cookie flags, QR link handling, 429 behavi
 
 ## Recovery and capacity
 
-Agree RPO, RTO, backup frequency, retention, key custody and restore operator before release. Schedule encrypted off-host immutable backups and pre-change snapshots. Include ACLs, roles securely without passwords, configuration, attachments and key recovery separately. Use verified TLS and authorized database reader with complete object access. Validate a new private archive path and approved cluster first. [PostgreSQL logical dumps](https://www.postgresql.org/docs/17/backup-dump.html) require a separate WAL/base backup plan for point-in-time recovery.
+Agree RPO, RTO, backup frequency, retention, key custody and restore operator before release. Schedule encrypted off-host immutable backups and pre-change snapshots. Include ACLs, roles securely without passwords, configuration and key recovery separately. Back up shared\attachments with the database, database first, so that every record has its file. Use verified TLS and authorized database reader with complete object access. Validate a new private archive path and approved cluster first. [PostgreSQL logical dumps](https://www.postgresql.org/docs/17/backup-dump.html) require a separate WAL/base backup plan for point-in-time recovery.
 
 ~~~powershell
 if (!$approvedMachine -or $env:COMPUTERNAME -cne $approvedMachine -or (Test-Path $archive) -or (Read-Host 'Confirm authorized backup with database hostname') -cne $dns) {throw 'Stop'}

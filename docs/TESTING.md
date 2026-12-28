@@ -1,60 +1,31 @@
 # Testing strategy and acceptance
 
-## Phase 12C
+## What to run
 
-Use the retained Admin suite to check customer sharing, dealer rerouting, global visibility, linked-unit navigation and real audit activity at mobile and desktop widths. No additional grants or migrations.
+`npm run verify` covers formatting, lint, types, unit tests and the build. Use `$env:PLAYWRIGHT_CHANNEL="msedge"` for the browser tests with installed Edge.
 
-## Verified units
+Database suites run on greenfuel_test only, with the runtime login. They keep their synthetic records. Migrate first with `scripts/migrate-local.ps1 -Stage test -Operation Migrate`, then
 
-After separate stage approvals use scripts/migrate-units.ps1. Admin tests cover concurrent duplicates, preserved case, reference validation, historical selection, hidden dealer details after routing changes, immutable columns, rollback and responsive registration. Use synthetic references only.
+```powershell
+scripts\test-access.ps1 -Suite Cases
+```
 
-## Catalog checks
+| Suite | Covers |
+|---|---|
+| Decisions | Every blocked case and its way out |
+| Complaints, Assignments, Visits, Rtp, Returns | Registration to delivery, with concurrency and scope |
+| Portal | Dealer intake and verification |
+| Sla, Reports | Ages, escalations, report totals and access |
+| Mail, Outbox | Email routing, delivery, retries. Mock transport only |
+| Throttle, Signin | Login limit, login ID or email, password change, invitation and reset links, own sessions |
+| Cases | Photos, notes, search and bell: who may see and add, file names, limits, changed files |
+| Admin | All of the above plus the administration screens in Edge. Build first |
+| Browser | Sign-in, menu and sign-out in Edge |
+| Database | Single use on a fresh, empty test database. Never run it on the retained one |
 
-Use scripts/migrate-catalog.ps1 with separately authorized test and development stages. Run the Admin suite against retained test fixtures after building. Exercise both catalog views, forged create routes, action denials, inactive history, restricted updates, rollback, code uniqueness and pagination.
+`tests/admin/scenario.ts` builds a plant, a team and a case at any stage. Use it for new workflow tests. `tests/powershell/listener-preflight.test.ps1` checks the PostgreSQL listener script without a database.
 
-## Phase 12A.1 verification
-
-Run npm run verify and isolated Admin, Browser and mock Outbox suites. Delegation tests exercise direct action denials, mixed roles, scoped lifecycle, shared corrections, membership removal, duplicate protections, session invalidation and audited routing. Compare the IT and Plant Admin private previews. Preserve the retained fixture and never rerun empty-installation bootstrap on it.
-
-## Contact administration
-
-Use scripts/migrate-contacts.ps1 only for separately approved local stages after 0003. Verify mode is read-only. Run the Admin suite with the retained fixture for scoped reads, authorized links, rerouting, duplicate handling, denied writes, rollback and responsive UI. Run Browser and mock Outbox regressions separately.
-
-## Geographic directories
-
-After separate approval per stage use scripts/migrate-geography.ps1 -Stage test -Operation Migrate first. Stop on error and inspect history before any retry. Verify mode checks without granting. Build before running test-access.ps1 -Suite Admin against the retained test fixture. Inspect private zone and state previews at 320 and 1280 pixels. Run Browser and Outbox separately. Development requires independent approval after test acceptance.
-
-## Phase 11B
-
-The Admin suite now also verifies synthetic onboarding, login normalization, duplicate rejection, profile email, multiple plants, revoked sessions, inactive plant denial, denied password and role updates, protected global administrator, activity and direct browser access. Run only against the approved retained greenfuel_test fixture. Never use actual employee credentials or enable mail in these tests.
-
-## Phase 11A
-
-After building, run scripts/test-access.ps1 -Suite Admin with the test runtime password. The isolated Vitest suite uses retained synthetic identities, issues short-lived test sessions, starts a loopback Next server and checks Edge at 1280 and 320px. Sessions are revoked in cleanup. Synthetic records and audit history remain. Never rerun the initial empty database test on this fixture.
-
-## Phase 10B
-
-Run npm test for SMTP policy, TLS options, templates, validation and bounded errors. With approval run scripts/test-access.ps1 -Suite Outbox with the test runtime password. It verifies transaction rollback, retained fixture isolation, recipient storage, duplicate event contention, concurrent processing, stale lease fencing, temporary and permanent failures, deactivation and denied deletion. It never calls SMTP. Real SMTP acceptance is a separate interactive procedure in [notifications](NOTIFICATIONS.md).
-
-## Phase 10A
-
-Run npm run verify with PLAYWRIGHT_CHANNEL=msedge. The optional test-access.ps1 -Suite Browser covers the synthetic employee flow with Home and Account, Escape focus return and widths 320, 768 and 1280. It writes ignored private previews and retains disabled test employees. Do not rerun the original empty-database fixture.
-
-## Phase 09B.3
-
-The approved Edge run passed all four desktop/mobile cases in 25.5 seconds. Scope the generic failure assertion to the form because the Next.js route announcer also has the alert role. Both authenticated cases verified the production-build cookie flags, fixed redirect, current plant, refresh, logout, revoked-cookie replay and disabled account denial. Test credentials never come from the development administrator.
-
-The isolated PostgreSQL test passed once against the empty migrated test fixture. It covers bootstrap contention, last-admin refusal, synthetic authentication, session expiry and revocation, deactivation, duplicate grants, plant scope, denied writes and audit rollback. It retains data. Do not rerun on this installation.
-
-Use Edge for the two default desktop/mobile smoke cases. The other two Playwright cases are opt-in through the Browser procedure in [local setup](LOCAL_POSTGRES.md). They use random synthetic credentials, no tracing or screenshots, and deactivate the fixture without deleting it. Unauthenticated smoke tests check keyboard navigation, visibility controls, width and protected redirects. Manual development acceptance must use the operator's own browser without recording credentials.
-
-Run `powershell.exe -NoProfile -NonInteractive -File .\tests\powershell\listener-preflight.test.ps1` from the repository root under Windows PowerShell 5.1. This standalone regression suite uses native child-process fixtures for stdout, stderr and exit status, exercises each SQL flag and tests missing, mixed-owner, busy and non-loopback socket states. It does not authenticate, edit files or restart PostgreSQL. See the [interactive diagnostic](LOCAL_POSTGRES.md) for the live operator check.
-
-Phase 09B.2 passed authenticated loopback verification after restart. Local provisioning committed with exit 0. All four role checks passed and all eight cross-database attempts were rejected. Migration, database suite and credentialed browser checks remain pending. Keep actual administrator credentials outside automation, screenshots and traces.
-
-Phase 09B separates configuration tests in tests/unit/stages.test.ts from the explicitly gated tests/database/employee.test.ts. Playwright forces CRM_ENV=test even when previewing a production-mode build. Vitest cannot select the production datasource. Use the [local acceptance sequence](LOCAL_POSTGRES.md) for real sessions and concurrent writes. The database suite is intentionally single-use on a fresh migrated test installation. Run the complete suite before requesting development approval. Browser smoke tests without credentials do not count as live authentication tests.
-
-Phase 09 runs Vitest unit tests and Playwright browser smoke tests. See [progress](PROGRESS.md) for results. The acceptance matrix below remains a plan. Mocked service cases do not verify SQL or live login. Use synthetic records and the [isolated test database](LOCAL_POSTGRES.md) only after migration approval. Never test against production customer data.
+Never use real people, customers or credentials. Never enable live mail in a suite.
 
 ## Test layers
 Unit (pure SLA, validation, workflow guards, authorization policy), integration (database transactions, uniqueness, scope, API and files), e2e (representative browser flows on desktop/mobile), UAT with GreenFuel process owners, deployment smoke/backup restore. CI should run lint, formatting check, typecheck, unit/integration and build; e2e on appropriate environment.

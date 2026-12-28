@@ -9,6 +9,7 @@ import {
 } from "@/features/admin/components/directory";
 import { AdminForm } from "@/features/admin/components/form";
 import { saveEmployee } from "@/app/administration/employees/actions";
+import { mailReasons } from "../passwords/schemas";
 import { Access, RoleFields, type Records } from "./access";
 const path = "/administration/employees";
 export function EmployeeView({
@@ -19,7 +20,8 @@ export function EmployeeView({
   filters,
   rows,
   count,
-}: Records) {
+  invited,
+}: Records & { invited?: string }) {
   if (filters.id && !e) notFound();
   if (!e && !filters.new)
     return (
@@ -97,6 +99,20 @@ export function EmployeeView({
             </h2>
             {e && <Status active={e.active} />}
           </div>
+          {e && invited === "sent" && (
+            <p role="status" className="rounded-xl bg-tint p-4 text-sm">
+              Added. An invitation was sent to {e.email}.
+            </p>
+          )}
+          {e && invited && Object.hasOwn(mailReasons, invited) && (
+            <p
+              role="status"
+              className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+            >
+              Added. {mailReasons[invited as keyof typeof mailReasons]} Use “Get
+              a link to share” under Password and pass it on.
+            </p>
+          )}
           {e && e.assignedJobs.length > 0 && (
             <section className="grid gap-2 rounded-lg bg-amber-50 p-4">
               <strong>Outstanding complaints</strong>
@@ -124,7 +140,7 @@ export function EmployeeView({
           ) : (
             <AdminForm
               key={e?.id ?? "create"}
-              label={e ? "Save profile" : "Create employee"}
+              label={e ? "Save profile" : "Add employee and invite"}
               action={saveEmployee}
             >
               <input type="hidden" name="kind" value={e ? "edit" : "create"} />
@@ -159,7 +175,8 @@ export function EmployeeView({
                     defaultValue={e?.email ?? ""}
                   />
                   <span className="hint">
-                    The employee can sign in with this email or their login ID.
+                    Used for invitations and case emails. It also works for
+                    signing in.
                   </span>
                 </label>
               </div>
@@ -167,25 +184,10 @@ export function EmployeeView({
                 <>
                   <RoleFields globalAccess={globalAccess} plants={plants} />
                   <p className="text-sm text-muted-foreground">
-                    Provide an email for assignment notifications. Set a unique
-                    password of at least 15 characters and share it privately.
-                    No email will be sent.
+                    They receive an email with a link to create their own
+                    password. Without an email address you get a link to pass on
+                    yourself.
                   </p>
-                  <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-                    {["password", "repeat"].map((name, i) => (
-                      <label key={name}>
-                        {i ? "Confirm password" : "Initial password"}
-                        <input
-                          type="password"
-                          name={name}
-                          minLength={15}
-                          maxLength={256}
-                          required
-                          autoComplete="new-password"
-                        />
-                      </label>
-                    ))}
-                  </div>
                 </>
               )}
             </AdminForm>

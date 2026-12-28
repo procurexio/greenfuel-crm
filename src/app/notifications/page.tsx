@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Workspace } from "@/components/layout/workspace";
 import { adminToken } from "@/features/admin/server";
+import { Badge } from "@/components/ui/badge";
+import { Fold, Notice } from "@/components/ui/panel";
 import { AdminForm } from "@/features/admin/components/form";
 import type { Params } from "@/features/admin/schemas";
 import {
@@ -10,6 +12,8 @@ import {
 } from "@/features/notifications/server/management";
 import { policy } from "@/features/notifications/server/registry";
 import { update } from "./actions";
+import { mailReasons, type MailOutcome } from "@/features/passwords/schemas";
+import { mailState, passwordMails } from "@/features/passwords/service";
 import { stamp } from "@/lib/time";
 const date = (time: Date | null) => (time ? stamp(time) : "—");
 export default async function Page({
@@ -17,10 +21,13 @@ export default async function Page({
 }: {
   searchParams: Promise<Params>;
 }) {
+  const token = await adminToken("complaints.read");
   const { global, f, policies, rows, more, invalidFilters } = await deliveries(
-    await adminToken("complaints.read"),
+    token,
     await searchParams,
   );
+  const passwords = await passwordMails(token);
+  const state = mailState();
   const link = (page: number) =>
     "/notifications?" + new URLSearchParams({ ...f, page: String(page) });
   return (
@@ -31,6 +38,49 @@ export default async function Page({
         </h2>
         <p>SMTP acceptance does not confirm inbox delivery.</p>
       </section>
+      {state !== "ready" && (
+        <Notice>
+          <strong>
+            {state === "off"
+              ? "Email is switched off."
+              : "The mail settings are incomplete."}
+          </strong>{" "}
+          Nothing is sent until IT{" "}
+          {state === "off"
+            ? "sets EMAIL_NOTIFICATIONS_ENABLED=true and restarts the CRM."
+            : "corrects the mail settings and restarts the CRM."}{" "}
+          Invitations and password resets still work with a link to share.
+        </Notice>
+      )}
+      <Fold
+        title="Invitations and password resets"
+        note={passwords.length || "None yet"}
+        open={passwords.length > 0}
+      >
+        <ul className="divide-y text-sm">
+          {passwords.map((p) => (
+            <li
+              key={p.id}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3"
+            >
+              <span>
+                <strong>{p.to}</strong> · {p.by}
+                <span className="hint block">
+                  {p.outcome === "sent"
+                    ? "Accepted by the mail server."
+                    : mailReasons[p.outcome as Exclude<MailOutcome, "sent">]}
+                </span>
+              </span>
+              <span className="flex items-center gap-3">
+                {stamp(p.at)}
+                <Badge tone={p.outcome === "sent" ? "good" : "bad"}>
+                  {p.outcome === "sent" ? "Sent" : "Not sent"}
+                </Badge>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Fold>
       <details className="rounded-xl border bg-white p-5">
         <summary className="cursor-pointer font-semibold">
           Event policies · {policies.filter((p) => p.on).length} enabled

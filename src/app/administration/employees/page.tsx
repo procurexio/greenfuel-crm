@@ -9,10 +9,11 @@ export default async function Employees({
   searchParams: Promise<Params>;
 }) {
   const token = await adminToken("staff.manage");
-  const data = await employees(token, await searchParams);
+  const { invited, ...filters } = await searchParams;
+  const data = await employees(token, filters);
   return (
     <Workspace page="Employees">
-      <EmployeeView {...data} />
+      <EmployeeView {...data} invited={String(invited ?? "")} />
     </Workspace>
   );
 }

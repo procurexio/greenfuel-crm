@@ -43,3 +43,6 @@ playwright/.auth/
 *.backup
 
 # Keep reviewed Prisma migrations, package lockfiles and .env.example tracked.
+
+# Files an assistant hands over
+/Claude outputs/

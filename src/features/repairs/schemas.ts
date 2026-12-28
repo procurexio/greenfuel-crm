@@ -129,4 +129,3 @@ export const command = z.discriminatedUnion("kind", [
     reason: text,
   }),
 ]);
-export type RepairCommand = z.infer<typeof command>;

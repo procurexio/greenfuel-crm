@@ -14,6 +14,7 @@ import { ActionPicker } from "@/components/ui/action-picker";
 import { Empty, Facts, Fold, Panel, Timeline } from "@/components/ui/panel";
 import { Pager, SearchBar } from "@/components/ui/list";
 import { dateLabel, plantDay, plantMinute, stamp } from "@/lib/time";
+import { CaseRoom } from "../cases/room";
 import { CaseHeader } from "../journey/case-header";
 import { NextPanel } from "../journey/progress";
 import { Task } from "../journey/board";
@@ -179,6 +180,7 @@ function Case({ data, incoming }: { data: Data; incoming: boolean }) {
           }}
         />
       </Panel>
+      {data.room && <CaseRoom room={data.room} />}
       {shipping && dc && (
         <Fold
           title="Shipment"

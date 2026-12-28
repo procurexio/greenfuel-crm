@@ -61,6 +61,10 @@ export async function employeeRecords(
         where: { ...allowed, id },
         select: {
           ...profile,
+          passwordLinks: {
+            orderBy: { createdAt: "desc" },
+            select: { purpose: true, createdAt: true, usedAt: true },
+          },
           assignedJobs: {
             where: {
               endedAt: null,

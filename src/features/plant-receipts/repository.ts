@@ -13,6 +13,7 @@ import { permits, requireAccess } from "../auth/server/policy";
 import { productHistory } from "../field-visits/repository";
 import { size } from "../admin/schemas";
 import { journeys } from "../journey/repository";
+import { room } from "../cases/service";
 import { choices, stages } from "./schemas";
 export async function operator(
   tx: Transaction,
@@ -259,6 +260,7 @@ export function returns(token: string, input: unknown, incoming = false) {
       manage,
       team: await staff(false),
       brc: await staff(true),
+      room: c ? await room(tx, actor, c.id) : null,
       previous: c && incoming ? await productHistory(tx, c) : [],
     };
   });

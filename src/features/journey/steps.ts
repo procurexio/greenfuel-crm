@@ -1,17 +1,10 @@
-import type { Grant } from "../auth/identity";
 // The single answer to "what happens next, and who does it?" for every screen, list and role.
 export type Owner = "Admin" | "Engineer" | "Team" | "BRC";
-export const ownerRole: Record<Owner, Grant["role"]> = {
-  Admin: "PLANT_ADMIN",
-  Engineer: "FIELD_ENGINEER",
-  Team: "PLANT_TEAM",
-  BRC: "BRC",
-};
 export const ownerName: Record<Owner, string> = {
   Admin: "Plant Admin",
   Engineer: "Field Engineer",
   Team: "Plant Team",
-  BRC: "Repair Centre (BRC)",
+  BRC: "Repair Centre",
 };
 export type Facts = {
   status: string;

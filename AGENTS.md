@@ -1,7 +1,7 @@
-# GreenFuel CRM — Codex instructions
+# GreenFuel CRM — agent instructions
 
 ## Read before changing anything
-Read this file, README.md, docs/REQUIREMENTS.md, docs/PROGRESS.md and docs/DECISIONS.md. Read the relevant architecture, database, permissions, workflow, API, testing and coding standards documents before touching a module. Inspect the actual Git working tree and installed dependencies; never assume a previous chat reflects the repository.
+Read this file, docs/HANDOFF.md (map of the code and the rules that are easy to break), docs/PROGRESS.md, docs/REQUIREMENTS.md and docs/DECISIONS.md. Read the relevant architecture, database, permissions, workflow, API, testing and coding standards documents before touching a module. Inspect the actual Git working tree and installed dependencies; never assume a previous chat reflects the repository.
 
 ## Product baseline
 GreenFuel CRM is a responsive Next.js web application for after-sales complaint handling. Field engineers use mobile browsers. Native apps are out of scope. The authoritative implementation baseline is docs/REQUIREMENTS.md and confirmed entries in docs/DECISIONS.md; older scope/SRS documents are historical. If documents conflict or a requirement is unclear, stop the affected design decision and ask Aman. Do not invent approvals, business rules, or integration commitments.
@@ -18,6 +18,20 @@ GreenFuel CRM is a responsive Next.js web application for after-sales complaint 
 
 ## Environment and deployment
 Develop and test on the local Windows PC only. Use greenfuel_test for authorized database tests before separately approved greenfuel_dev migrations. Keep production secrets out of local processes. Production uses isolated supervised Next.js behind Nginx with win-acme and PostgreSQL. Follow docs/DEPLOYMENT.md and obtain explicit authorization before any host changes.
+
+## Conventions in this codebase
+- `src/app` stays thin. Rules live in `src/features/<area>/service.ts`, reads in `repository.ts`, input in `schemas.ts`. Reuse `src/components/ui` before adding a component.
+- `src/features/journey/steps.ts` decides who acts next. A new stage or exception starts there, and its test fails when a stage has no owner.
+- `src/features/cases/access.ts` decides which cases a person may open. Use it for anything new that shows case data.
+- One entry in `src/features/notifications/server/registry.ts` defines an event for the bell and the email.
+- `deployment/windows/grants.sql` is the only list of runtime database rights. History, notes and photo records stay append-only and `password_hash` stays unwritable.
+- Employees choose their own password from a one-time link. Never add a way for someone else to type or see it.
+- Files go through `src/lib/server/storage.ts`. Dates go through `src/lib/time.ts` (India time).
+- Words on screen are plain: Plant repair, Repair Centre, case. Keep RTP and BRC for code.
+- New migration: add the folder, update the pinned name and count in `deployment/windows/{migrate.ps1,grants.sql}`, `scripts/{production-target,bootstrap-production}.mts` and their test. `scripts/migrate-local.ps1` needs no change.
+
+## Commands
+`npm run dev`, `npm run verify` (format, lint, types, unit tests, build), `scripts/migrate-local.ps1 -Stage test|development -Operation Migrate|Verify`, `scripts/test-access.ps1 -Suite <name>`. The scripts ask for passwords and are run by the operator, not by an agent.
 
 ## End of each task
 Summarize changes and affected files, assumptions/decisions, verification commands and outcomes, risks and next task. Update docs/PROGRESS.md with status, current branch/commit if known, tests and next action; update relevant docs/DECISIONS.md, WORKFLOW.md, PERMISSIONS.md, API.md, DATABASE.md or CHANGELOG.md when behavior changes. Mark unimplemented design proposals honestly. Do not mark a feature complete solely because code exists.

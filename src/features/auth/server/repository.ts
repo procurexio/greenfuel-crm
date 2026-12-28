@@ -196,6 +196,32 @@ export async function replacePassword(
   >`SELECT change_own_password(${digest},${current},${next}) AS changed`;
   return row.changed;
 }
+const openLink = { voidedAt: null, usedAt: null };
+export function voidLinks(tx: Transaction, userId: string) {
+  return tx.passwordLink.updateMany({
+    where: { userId, ...openLink },
+    data: { voidedAt: new Date() },
+  });
+}
+export async function newLink(
+  tx: Transaction,
+  data: Prisma.PasswordLinkUncheckedCreateInput,
+) {
+  // Only the newest link works.
+  await voidLinks(tx, data.userId);
+  return tx.passwordLink.create({ data, select: { id: true } });
+}
+// Runs as the table owner. Spends the link and saves the password in one step.
+export async function redeemLink(
+  tx: Transaction,
+  digest: string,
+  verifier: string,
+) {
+  const [row] = await tx.$queryRaw<
+    { id: string | null }[]
+  >`SELECT redeem_password_link(${digest},${verifier}) AS id`;
+  return row.id;
+}
 export function ownProfile(tx: Transaction, id: string) {
   return tx.appUser.findUniqueOrThrow({
     where: { id },

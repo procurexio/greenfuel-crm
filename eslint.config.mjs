@@ -17,5 +17,8 @@ export default defineConfig([
     "coverage/**",
     "playwright-report/**",
     "test-results/**",
+    // Private scratch files stay on this computer.
+    "private/**",
+    "private-storage/**",
   ]),
 ]);

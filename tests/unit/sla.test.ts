@@ -62,11 +62,3 @@ it("measures a contiguous stage independently of registration, reassignment and 
   expect(ageBand(registeredAt, now).days).toBe(10);
   expect(ageBand(new Date(now), now).days).toBe(0);
 });
-
-import { slaMailPolicy } from "@/features/sla/mail-policy";
-it("keeps every proposed escalation event disabled", () => {
-  expect(Object.values(slaMailPolicy).every((event) => !event.enabled)).toBe(
-    true,
-  );
-  expect(slaMailPolicy.SLA_REMINDER.interval).toBeNull();
-});

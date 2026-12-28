@@ -1,5 +1,17 @@
 # API design — proposed contracts
 
+## Phase 25C
+
+| Endpoint | Purpose |
+|---|---|
+| GET /search?q= | Up to 8 cases the person can open, with the page for their role. From 2 characters |
+| GET /alerts, POST /alerts | Bell content. POST marks one (`id`) or all as read |
+| POST /photos?complaint=&kind= | One JPEG body, at most 900 KB, same origin |
+| GET /photos/{id} | The picture, after an access check. Private cache for 5 minutes |
+| /set-password?token=, /forgot-password | Public pages for password links |
+
+All answer 401 without a session, 403 without access and 409 with a message for a business rule. Server actions: saveNote, passwordLink, savePassword, requestLink.
+
 ## Phase 25B
 
 The complaint save action also accepts confirm, link, repair, return, again, cancel and settle, each with id, version and reason. link adds mode, serial and modelId. cancel and settle add remarks as the category. The shipping action accepts kind problem with the dispatch id, complaint version and reason. Write conflicts are retried up to three times before an error is shown.

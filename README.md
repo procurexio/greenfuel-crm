@@ -1,59 +1,43 @@
 # GreenFuel CRM
 
-## Registration history
+After-sales complaint and repair management for GreenFuel. A complaint moves from registration through site visit, plant repair and delivery to closure, and each person sees only their own next step. Field engineers use it in a mobile browser.
 
-Open a customer or dealer to see authorized initial registrations. Follow a serial to see its registered plant and history. These associations do not establish current ownership. See the [Phase 13 design handoff](docs/PHASE_13_HANDOFF.md).
+| Role | Does |
+|---|---|
+| Plant Admin | Verifies, assigns, approves plant repair, decides, closes. Manages customers, dealers and staff of the plant |
+| Field Engineer | Visits, records the result, asks for plant repair |
+| Plant Team | Collects, receives, enters GRN, hands over |
+| Repair Centre | Diagnoses, repairs, checks quality, sends back |
+| Application Administrator (IT) | Plants, zones, states, product models, Plant Admins, oversight |
 
-## Product Units
+Dealers register complaints through a QR code without an account.
 
-Plant Admins register verified units against an active model and authorized plant. Check capitalization and leading zeros before confirming. Customer reference, dealer code and purchase information are optional. IT has global read-only access.
+## Documents
 
-## Product Models
+Start with [AGENTS.md](AGENTS.md), [the handoff](docs/HANDOFF.md) and [progress](docs/PROGRESS.md).
 
-Open [Product Models](http://127.0.0.1:3000/administration/models) after migration 0005. IT maintains one catalog across all plants. Plant Admins can search and view details. Send missing model codes and names to IT through the existing internal channel.
-
-## Who manages what
-
-The Application Administrator is IT. Use Employees to onboard a Plant Admin and assign active plants. Plant Admins use Employees, Customers and Dealers for daily operations. For cross-plant matches or shared corrections, provide a reference through the existing authorized IT channel. See [current permissions](docs/PERMISSIONS.md).
-
-The Customers and Dealers directories require migration 0004 and its runtime grants. Select linked plants when a customer should be visible to Plant Admins. A dealer must have one routing plant. Plant Admins manage operational staff and contacts at their authorized plants. IT manages Plant Admin accounts, shared corrections and dealer transfers.
-
-Global administrators can maintain [Zones](http://127.0.0.1:3000/administration/zones) and [States](http://127.0.0.1:3000/administration/states) after the geographic audit migration and runtime grants. Verify codes before saving. They remain fixed.
-
-Phase 11B adds the Application Administrator's [employee directory](http://127.0.0.1:3000/administration/employees). Create an active plant before onboarding. Use individual credentials and never share development secrets.
-
-Phase 11A adds [Plant administration](http://127.0.0.1:3000/administration/plants) for the Application Administrator. Use the private local environment and the approved runtime grants.
-
-Phase 10B adds employee email storage and the [notification outbox](docs/NOTIFICATIONS.md). Mail is disabled by default. Follow the isolated operator procedures before any test or delivery.
-
-Phase 10A replaces the previous landing redirect. Sign-in opens the protected Home at `/`. `/account` displays the employee's current grants. Both routes support sign-out.
-
-Responsive complaint management and product repair workflow for GreenFuel. Field engineers access the web application through mobile browsers. The future shared host is reported to run Windows 11 Pro. Production suitability and database TLS remain open.
-
-## Current stage
-Phase 09B.3 uses PostgreSQL-backed employee sign-in. Both local databases have the [first migration](prisma/migrations/0001_employee_access/migration.sql). Run `npm run dev` and open [sign-in](http://127.0.0.1:3000/login). The protected /account page displays your active roles and offers sign-out. No default account, public registration, complaint features or deployment. See [desktop](docs/login-desktop.png) and [mobile](docs/login-mobile.png).
-
-## Start here
-1. Read [AGENTS.md](AGENTS.md) and [requirements](docs/REQUIREMENTS.md).
-2. Read [progress](docs/PROGRESS.md), [decisions](docs/DECISIONS.md) and [roadmap](docs/ROADMAP.md).
-3. Review the [permissions](docs/PERMISSIONS.md), [workflow](docs/WORKFLOW.md), [architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md) and [API](docs/API.md).
-4. Follow [coding standards](docs/CODING_STANDARDS.md), [design system](docs/DESIGN_SYSTEM.md), [testing](docs/TESTING.md) and [deployment](docs/DEPLOYMENT.md).
-
-## Stack
-See the [architecture](docs/ARCHITECTURE.md), [local compatibility decisions](docs/DECISIONS.md) and [read-only host checklist](docs/DEPLOYMENT.md).
-
-## Using Codex
-Open this repository in Codex. Start a new task by asking it to read AGENTS.md and docs/PROGRESS.md, inspect the repository, and complete only the next agreed task. Keep all business decisions in Git. Review diffs and verification before approving any commit. Do not upload real customer records or production credentials into chat.
+| For | Read |
+|---|---|
+| Using the app | [User guide](docs/USER_GUIDE.md) |
+| What was agreed | [Requirements](docs/REQUIREMENTS.md), [decisions](docs/DECISIONS.md), [roadmap](docs/ROADMAP.md) |
+| How it works | [Workflow](docs/WORKFLOW.md), [permissions](docs/PERMISSIONS.md), [notifications](docs/NOTIFICATIONS.md), [reporting](docs/REPORTING.md) |
+| How it is built | [Architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md), [design system](docs/DESIGN_SYSTEM.md), [coding standards](docs/CODING_STANDARDS.md) |
+| Testing | [Testing](docs/TESTING.md), [acceptance plan](docs/UAT.md), [feedback](docs/UAT_FEEDBACK.md) |
+| Going live | [Readiness](docs/PRODUCTION_READINESS.md), [deployment](docs/DEPLOYMENT.md), [runbook](docs/PRODUCTION_RUNBOOK.md) |
 
 ## Local setup
-Use Node 24 (.nvmrc) and npm 11. From the repository root run
 
-```sh
+Node 24 (.nvmrc), npm 11 and PostgreSQL 17 on Windows. Prepare the databases once with [this guide](docs/LOCAL_POSTGRES.md).
+
+```powershell
 npm ci
+scripts\migrate-local.ps1 -Stage development -Operation Migrate
 npm run dev
 ```
 
-Open http://127.0.0.1:3000 or /login. Leave database variables unset for the unconfigured shell. See [local PostgreSQL setup](docs/LOCAL_POSTGRES.md) for isolated development and test roles, environment rules and pending approvals. Never supply production values. Use `npm run prisma:generate` after installation for IDE types. Development, type checking and builds generate the local client automatically.
+Open http://127.0.0.1:3000. Run the migration script again whenever `prisma/migrations` has something new, on test before development.
+
+Photos are kept in `private-storage`, which Git ignores. `CRM_STORAGE_DIR` moves them elsewhere and is required in production.
 
 ## Environment selection
 
@@ -77,5 +61,3 @@ Use `npx playwright install chromium` once for Playwright's managed browser. Alt
 | `npm run build` | Build locally in production mode |
 | `npm run test:smoke` | After build, start a temporary server at 127.0.0.1:3187 and test desktop and mobile layouts |
 | `npm start` | Preview the existing build on loopback |
-
-Keep [the full design draft](docs/greenfuel.draft.prisma) unchanged. The [executable schema](prisma/schema.prisma) includes only organization and employee access. Verification does not apply migrations or exercise database-backed login.

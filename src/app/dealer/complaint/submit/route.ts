@@ -1,3 +1,4 @@
+import { readBody } from "@/lib/server/body";
 import { allowance, register } from "@/features/dealer-intake/service";
 import { registrationUrl } from "@/features/dealer-intake/credential";
 const headers = {
@@ -5,24 +6,10 @@ const headers = {
   "Referrer-Policy": "no-referrer",
 };
 async function body(request: Request) {
-  const max = 32768;
-  if (!request.body || Number(request.headers.get("content-length")) > max)
-    throw Error();
-  const reader = request.body.getReader(),
-    buffer = new Uint8Array(max);
-  let used = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (used + value.length > max) {
-      await reader.cancel();
-      throw Error();
-    }
-    buffer.set(value, used);
-    used += value.length;
-  }
   return JSON.parse(
-    new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, used)),
+    new TextDecoder("utf-8", { fatal: true }).decode(
+      await readBody(request, 32768),
+    ),
   );
 }
 export async function POST(request: Request) {

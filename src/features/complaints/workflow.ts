@@ -64,7 +64,7 @@ export function transitionRtp(
   action: "submit" | "approve" | "reject",
 ) {
   if (row.status !== (action === "submit" ? "RTP_RECOMMENDED" : "RTP_PENDING"))
-    throw new RuleError("Refresh to review the current RTP state.");
+    throw new RuleError("Refresh to review the current plant repair request.");
   return transition(
     tx,
     row,

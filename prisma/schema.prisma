@@ -1,4 +1,4 @@
-// Phase 09. Full relational design remains in docs/greenfuel.draft.prisma.
+// The database as it is. Checks, triggers and functions are in prisma/migrations.
 generator client {
   provider            = "prisma-client"
   importFileExtension = "ts"
@@ -59,6 +59,11 @@ model State {
 }
 
 model AppUser {
+  notices             Notice[]
+  notes               CaseNote[]
+  photos              CasePhoto[]
+  passwordLinks       PasswordLink[]         @relation("linkOwner")
+  issuedLinks         PasswordLink[]         @relation("linkIssuer")
   decisions           ComplaintDecision[]
   escalations         EscalationEvent[]
   confirmedDeliveries Delivery[]
@@ -327,6 +332,9 @@ model CustomerPlant {
 }
 
 model Complaint {
+  notices        Notice[]
+  notes          CaseNote[]
+  photos         CasePhoto[]
   decisions      ComplaintDecision[]
   deliveries     EmailDelivery[]
   escalations    EscalationEvent[]
@@ -675,4 +683,71 @@ model ComplaintDecision {
   @@index([actorId])
   @@index([unitId])
   @@map("complaint_decision")
+}
+
+model Notice {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  user        AppUser   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  complaintId String    @map("complaint_id") @db.Uuid
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  eventType   String    @map("event_type")
+  eventId     String    @map("event_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+
+  @@unique([userId, eventType, eventId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([complaintId])
+  @@map("notice")
+}
+
+model CaseNote {
+  id          String    @id @default(uuid()) @db.Uuid
+  complaintId String    @map("complaint_id") @db.Uuid
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  authorId    String    @map("author_id") @db.Uuid
+  author      AppUser   @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  body        String
+  recordedAt  DateTime  @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@index([complaintId, recordedAt])
+  @@index([authorId])
+  @@map("case_note")
+}
+
+model CasePhoto {
+  id          String    @id @default(uuid()) @db.Uuid
+  complaintId String    @map("complaint_id") @db.Uuid
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  authorId    String    @map("author_id") @db.Uuid
+  author      AppUser   @relation(fields: [authorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  kind        String
+  sequence    Int
+  file        String    @unique
+  size        Int
+  sha256      String
+  recordedAt  DateTime  @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@unique([complaintId, sequence])
+  @@index([authorId])
+  @@map("case_photo")
+}
+
+model PasswordLink {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  user        AppUser   @relation("linkOwner", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy   String?   @map("created_by") @db.Uuid
+  issuer      AppUser?  @relation("linkIssuer", fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  purpose     String
+  tokenDigest String    @unique @map("token_digest")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt      DateTime? @map("used_at") @db.Timestamptz(3)
+  voidedAt    DateTime? @map("voided_at") @db.Timestamptz(3)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([createdBy])
+  @@map("password_link")
 }

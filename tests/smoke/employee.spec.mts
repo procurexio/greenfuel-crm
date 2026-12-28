@@ -86,10 +86,8 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
           { times: 1 },
         );
         try {
-          await page.getByRole("navigation").getByText("Account").click();
-          await expect(
-            page.getByRole("navigation").getByRole("status"),
-          ).toBeVisible();
+          await page.getByRole("button", { name: /^Profile menu/ }).click();
+          await page.getByRole("link", { name: "Profile" }).click();
           await expect(page.getByText("Your access")).toBeVisible();
           await expect(page.getByText(/Loading GreenFuel CRM/i)).toHaveCount(0);
         } finally {

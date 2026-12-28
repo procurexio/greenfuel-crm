@@ -1,4 +1,3 @@
-import { rtpMailPolicy } from "@/features/notifications/schemas";
 import { it, expect } from "vitest";
 import { command } from "@/features/rtp/schemas";
 import { canSchedule } from "@/features/field-visits/schemas";
@@ -34,9 +33,4 @@ it("only rejection restores scheduling", () => {
   expect(canSchedule("RTP_PENDING")).toBe(false);
   expect(canSchedule("RTP_APPROVED")).toBe(false);
   expect(canSchedule("FOLLOW_UP")).toBe(true);
-});
-it("keeps all proposed RTP delivery routes disabled", () => {
-  expect(Object.values(rtpMailPolicy).every((route) => !route.enabled)).toBe(
-    true,
-  );
 });

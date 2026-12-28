@@ -3,6 +3,9 @@ src/generated/
 AGENTS.md
 README.md
 .next/
+private/
+private-storage/
+Claude outputs/
 package-lock.json
 next-env.d.ts
 test-results/

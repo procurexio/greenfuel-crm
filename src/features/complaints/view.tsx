@@ -15,6 +15,7 @@ import { cancellable, identityStates } from "./identity";
 import { assignedStates, labels } from "../field-visits/schemas";
 import { VisitHistory } from "../field-visits/history";
 import { AssignForm, MailRetry } from "../assignments/panel";
+import { CaseRoom } from "../cases/room";
 import { CaseHeader } from "../journey/case-header";
 import { NextPanel } from "../journey/progress";
 import { ownerName } from "../journey/steps";
@@ -471,6 +472,7 @@ function Case({ data, row: r }: { data: Listing; row: Row }) {
           }}
         />
       </Panel>
+      {data.room && <CaseRoom room={data.room} />}
       {other.length > 0 && (
         <Fold title="Other actions" key={"other" + r.version}>
           {other.length === 1 && (

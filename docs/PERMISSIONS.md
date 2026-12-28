@@ -4,6 +4,17 @@
 
 Every employee can view their own profile and access, change their own password after entering the current one, and end their own other sign-ins. Name, email and login ID stay with administrators.
 
+## Password links, photos, notes, search and bell
+
+| Action | IT | Plant Admin | Engineer | Plant Team | Repair Centre |
+|---|---|---|---|---|---|
+| Send a password link | Everyone except Application Administrators | Operational staff who work only in one of their plants | | | |
+| Find and open a case | All | Own plants | Assigned to them | Own plants, after repair approval | Own plants, after handover |
+| Read photos and notes | Same as opening the case | Same | Same | Same | Same |
+| Add notes and photos | No | Any kind | Fault, serial plate, other | On arrival, serial plate, other | Fault, finished repair, other |
+
+The rules are in src/features/cases/access.ts and requireWholeAccount in src/features/employees/service.ts. tests/admin/cases.test.ts and passwords.test.ts check who is refused.
+
 ## Phase 25B
 
 Serial decisions, repair decisions and another-visit requests need complaints.assign at the owning plant. Cancellation and settlement need complaints.close. BRC reports delivery problems with delivery.record. IT keeps read-only oversight and cannot record any of them. The My work list uses the same grants and shows only cases the signed-in person may open.
