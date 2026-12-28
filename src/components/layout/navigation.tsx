@@ -27,6 +27,8 @@ const icons: Record<string, string> = {
   Complaints: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   "Pending Complaints": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2",
   "RTP Approvals": "M5 3h14v18H5zM8 12l3 3 5-6",
+  "Visit Calendar": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  "Activity Log": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
   Reports: "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
   "Email Notifications": "M3 6h18v12H3zM3 7l9 6 9-6",
   "Product Models": "M12 2l8 4.5v9L12 20l-8-4.5v-9zM4 6.5l8 4.5 8-4.5M12 11v9",
@@ -50,6 +52,7 @@ const groups: [string, string[]][] = [
       "BRC Incoming",
       "Complaints",
       "Pending Complaints",
+      "Visit Calendar",
       "RTP Approvals",
       "Reports",
     ],
@@ -58,7 +61,10 @@ const groups: [string, string[]][] = [
     "Records",
     ["Customers", "Dealers", "Product Units", "Product Models", "Employees"],
   ],
-  ["Setup", ["Plants", "Zones", "States", "Email Notifications"]],
+  [
+    "Setup",
+    ["Plants", "Zones", "States", "Email Notifications", "Activity Log"],
+  ],
 ];
 export function Navigation({
   items,

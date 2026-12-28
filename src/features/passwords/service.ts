@@ -3,6 +3,7 @@ import { z } from "zod";
 import { mailConfig } from "@/lib/server/email/config";
 import { smtp } from "@/lib/server/email/transport";
 import { allowance } from "@/lib/server/allowance";
+import { limit } from "@/lib/server/limit";
 import { database } from "@/lib/server/database";
 import { RuleError } from "../admin/schemas";
 import { loginSchema } from "../auth/schemas";
@@ -102,6 +103,7 @@ export async function sendPasswordLink(
   const { id, share } = z
     .object({ id: z.uuid(), share: z.boolean().default(false) })
     .parse(input);
+  await limit("link", token, 15);
   const made = await transaction(async (tx) => {
     const { actor, user, plantId } = await requireWholeAccount(tx, token, id);
     const links = await tx.passwordLink.findMany({
@@ -241,6 +243,8 @@ const expired = "This link has expired or was already used. Ask for a new one.";
 export async function choosePassword(input: unknown) {
   const { token, password, repeat } = choice.parse(input);
   if (password !== repeat) throw new RuleError("The passwords do not match.");
+  await limit("choose", token, 10);
+  await limit("choose", "everyone", 120);
   // Check the link before the costly hash.
   if (!(await linkOwner(token))) throw new RuleError(expired);
   const verifier = await hashPassword(password);

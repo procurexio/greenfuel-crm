@@ -208,6 +208,14 @@ const definitions = {
     copy: "A closed complaint is open again.",
     todo: "Open the case to see what is needed next.",
   },
+  "rating.low": {
+    type: "rating.low",
+    title: "Unhappy customer",
+    roles: ["Admin"],
+    tone: "action",
+    copy: "The customer gave a low rating after the complaint was closed.",
+    todo: "Read the rating, call the customer and reopen the case if the problem is still there.",
+  },
   SLA_OVERDUE: {
     type: "SLA_OVERDUE",
     title: "Case overdue",

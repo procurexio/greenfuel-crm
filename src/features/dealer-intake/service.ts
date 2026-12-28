@@ -6,6 +6,7 @@ import { transaction } from "../auth/server/repository";
 import { initialStatus } from "../complaints/schemas";
 import { complaintReference } from "../complaints/reference";
 import { plantDay } from "@/lib/time";
+import { publicPath } from "../tracking/token";
 import { digest } from "./credential";
 import { submission } from "./schema";
 
@@ -44,7 +45,7 @@ export async function register(input: unknown) {
       },
       select: { id: true, code: true, plantId: true },
     });
-    const ack = { reference: true, registeredAt: true };
+    const ack = { id: true, reference: true, registeredAt: true };
     const existing = await tx.complaint.findUnique({
       where: { requestId },
       select: { ...ack, submissionHash: true, dealerId: true },
@@ -55,6 +56,7 @@ export async function register(input: unknown) {
       return {
         reference: existing.reference,
         registeredAt: existing.registeredAt,
+        tracking: publicPath("track", existing),
       };
     }
     const [{ now }] = await tx.$queryRaw<
@@ -92,7 +94,7 @@ export async function register(input: unknown) {
           method: qr ? "QR" : "Dealer code",
         },
       },
-      select: { id: true, ...ack },
+      select: { ...ack },
     });
     await tx.complaintStatusEvent.create({
       data: { complaintId: row.id, status },
@@ -105,6 +107,10 @@ export async function register(input: unknown) {
         action: "dealer.submit",
       },
     });
-    return { reference: row.reference, registeredAt: row.registeredAt };
+    return {
+      reference: row.reference,
+      registeredAt: row.registeredAt,
+      tracking: publicPath("track", row),
+    };
   });
 }

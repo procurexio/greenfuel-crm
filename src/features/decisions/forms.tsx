@@ -1,3 +1,4 @@
+import { Scan } from "@/components/ui/scan";
 import type { ReactNode } from "react";
 import { AdminForm } from "../admin/components/form";
 import { save } from "@/app/complaints/actions";
@@ -64,6 +65,7 @@ export function IdentityForms({
         autoComplete="off"
         spellCheck={false}
       />
+      {!seen && <Scan />}
     </label>
   );
   const options = [

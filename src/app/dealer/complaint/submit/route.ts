@@ -1,3 +1,4 @@
+import { drainLater } from "@/features/tracking/service";
 import { readBody } from "@/lib/server/body";
 import { allowance, register } from "@/features/dealer-intake/service";
 import { registrationUrl } from "@/features/dealer-intake/credential";
@@ -21,7 +22,9 @@ export async function POST(request: Request) {
       throw Error();
     if (!(await allowance("portal", 120)))
       return new Response(null, { status: 429, headers });
-    return Response.json(await register(await body(request)), { headers });
+    const result = await register(await body(request));
+    drainLater();
+    return Response.json(result, { headers });
   } catch {
     console.warn("Dealer submission rejected");
     return new Response(null, { status: 400, headers });

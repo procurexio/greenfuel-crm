@@ -3,11 +3,14 @@ import { cookieName } from "@/features/auth/server/config";
 import { report, ExportLimit } from "@/features/reports/service";
 import { workbook } from "@/features/reports/workbook";
 import { ZodError } from "zod";
+import { RuleError } from "@/features/admin/schemas";
+import { limit } from "@/lib/server/limit";
 export async function GET(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };
   try {
     const token = (await cookies()).get(cookieName)?.value;
     if (!token) return new Response("Sign in first.", { status: 401, headers });
+    await limit("export", token, 10);
     const result = await report(
       token,
       Object.fromEntries(new URL(request.url).searchParams),
@@ -29,6 +32,8 @@ export async function GET(request: Request) {
         status: 413,
         headers,
       });
+    if (e instanceof RuleError)
+      return new Response(e.message, { status: 429, headers });
     if (e instanceof ZodError)
       return new Response("Check report filters.", { status: 400, headers });
     if (e instanceof Error && e.message === "Access denied")

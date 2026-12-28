@@ -223,6 +223,8 @@ model AuditEvent {
   @@index([stateId, occurredAt])
   @@index([actorId, occurredAt])
   @@index([subjectId, occurredAt])
+  @@index([occurredAt(sort: Desc), id(sort: Desc)])
+  @@index([plantId, occurredAt(sort: Desc), id(sort: Desc)])
   @@map("audit_event")
 }
 
@@ -332,6 +334,8 @@ model CustomerPlant {
 }
 
 model Complaint {
+  messages       CustomerMessage[]
+  rating         ComplaintRating?
   notices        Notice[]
   notes          CaseNote[]
   photos         CasePhoto[]
@@ -443,6 +447,8 @@ model FieldVisit {
 
   @@unique([assignmentId, version])
   @@index([verification])
+  @@index([plannedDate])
+  @@index([actualDate])
   @@map("field_visit")
 }
 
@@ -750,4 +756,35 @@ model PasswordLink {
   @@index([userId, createdAt(sort: Desc)])
   @@index([createdBy])
   @@map("password_link")
+}
+
+model CustomerMessage {
+  id            String    @id @default(uuid()) @db.Uuid
+  complaintId   String    @map("complaint_id") @db.Uuid
+  complaint     Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  eventId       String    @map("event_id") @db.Uuid
+  kind          String
+  audience      String
+  address       String    @db.VarChar(254)
+  status        String    @default("PENDING")
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz(3)
+  lastError     String?   @map("last_error")
+
+  @@unique([eventId, kind, address])
+  @@index([complaintId, createdAt(sort: Desc)])
+  @@map("customer_message")
+}
+
+model ComplaintRating {
+  complaintId String    @id @map("complaint_id") @db.Uuid
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  score       Int
+  comment     String?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc)])
+  @@map("complaint_rating")
 }

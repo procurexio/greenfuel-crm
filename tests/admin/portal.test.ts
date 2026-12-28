@@ -10,6 +10,7 @@ import { changePlant } from "@/features/plants/service";
 import { changeModel } from "@/features/products/service";
 import { managePortal } from "@/features/dealer-intake/manage";
 import { allowance, register } from "@/features/dealer-intake/service";
+import { track } from "@/features/tracking/service";
 import { verifyIntake } from "@/features/dealer-intake/review";
 import { complaints, lookup } from "@/features/complaints/repository";
 import { POST } from "@/app/dealer/complaint/submit/route";
@@ -71,7 +72,15 @@ it("routes public submissions and restricts credential and master verification",
       );
       expect(response.status).toBe(200);
       const ack = await response.json();
-      expect(Object.keys(ack).sort()).toEqual(["reference", "registeredAt"]);
+      expect(Object.keys(ack).sort()).toEqual([
+        "reference",
+        "registeredAt",
+        "tracking",
+      ]);
+      expect(await track(ack.tracking.slice(7))).toMatchObject({
+        reference: ack.reference,
+        title: "We have received your complaint",
+      });
       expect((await register(input)).reference).toBe(ack.reference);
       await expect(register({ ...input, name: "Other" })).rejects.toThrow();
       const row = await db.complaint.findUniqueOrThrow({

@@ -1,4 +1,5 @@
 import { scan } from "../src/features/notifications/server/scheduler.ts";
+import { sendCustomerMail } from "../src/features/tracking/messages.ts";
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -41,6 +42,11 @@ async function main() {
         );
         if (!processed) break;
       }
+      await sendCustomerMail(
+        db,
+        (to, id, message) => client.send(to, id, message),
+        { origin: config.APP_URL, max: 25 },
+      );
     } finally {
       await db.$disconnect();
     }

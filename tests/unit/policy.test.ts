@@ -90,8 +90,10 @@ it("limits navigation to live employee pages", () => {
             "/complaints",
             "/complaints/pending",
             "/complaints/rtp",
+            "/calendar",
             "/reports",
             "/notifications",
+            "/activity",
             "/administration/models",
             "/administration/units",
             "/administration/customers",
@@ -109,8 +111,10 @@ it("limits navigation to live employee pages", () => {
               "/complaints",
               "/complaints/pending",
               "/complaints/rtp",
+              "/calendar",
               "/reports",
               "/notifications",
+              "/activity",
               "/administration/models",
               "/administration/units",
               "/administration/customers",
@@ -118,7 +122,7 @@ it("limits navigation to live employee pages", () => {
               "/administration/employees",
             ]
           : u.grants[0].role === "FIELD_ENGINEER"
-            ? ["/", "/account", "/my-complaints"]
+            ? ["/", "/account", "/my-complaints", "/calendar"]
             : [
                 "/",
                 "/account",

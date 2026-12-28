@@ -1,3 +1,4 @@
+import { Scan } from "@/components/ui/scan";
 import type { ReactNode } from "react";
 import type { Listing } from "../complaints/repository";
 import { save } from "@/app/complaints/actions";
@@ -111,6 +112,7 @@ export function VerifyProduct({
         autoComplete="off"
         spellCheck={false}
       />
+      {!observed && <Scan />}
     </label>
   );
   const check = "I checked that this serial number belongs to the customer";

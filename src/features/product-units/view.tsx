@@ -1,3 +1,4 @@
+import { Scan } from "@/components/ui/scan";
 import { stamp } from "@/lib/time";
 import Link from "next/link";
 import { HistoryPages } from "./registered-units";
@@ -132,6 +133,7 @@ export function Registry({
                       autoComplete="off"
                       spellCheck={false}
                     />
+                    <Scan />
                     <span className="text-xs text-muted-foreground">
                       Case-sensitive. Keep leading zeros and internal spaces. Up
                       to 128 printable ASCII characters.

@@ -99,17 +99,76 @@ function layout(m: Section): Message {
       .join(""),
   };
 }
-export function acknowledgment(kind: "Customer" | "Dealer", reference: string) {
-  return layout({
+const moments: Record<
+  string,
+  { title: string; subject: string; copy: string; button: string }
+> = {
+  registered: {
     title: "We have received your complaint",
-    subject: subject("Complaint received", reference),
-    copy: "Thank you for contacting GreenFuel. Our service team will review your complaint and call you to arrange the next step.",
-    facts: [["Complaint number", reference]],
-    note: "Please keep this number. You will need it when you contact us about this complaint.",
-    reason:
-      kind === "Dealer"
-        ? "You received this because you registered a complaint as a GreenFuel dealer."
-        : "You received this because a complaint was registered with your contact details.",
+    subject: "Complaint received",
+    copy: "Thank you for contacting GreenFuel. Our service team will review your complaint and arrange the next step.",
+    button: "Follow your complaint",
+  },
+  link: {
+    title: "Follow your complaint",
+    subject: "Your complaint status",
+    copy: "Use this link at any time to see where your complaint stands. You do not need an account.",
+    button: "See the status",
+  },
+  visit: {
+    title: "Your engineer visit is booked",
+    subject: "Engineer visit booked",
+    copy: "Our engineer will visit you on the date below. Please keep the product and its papers ready.",
+    button: "See the status",
+  },
+  repair: {
+    title: "Your product will be repaired at our plant",
+    subject: "Repair at our plant",
+    copy: "Our engineer recommends a repair at our plant. Our team will contact you about the collection or drop-off.",
+    button: "See the status",
+  },
+  dispatched: {
+    title: "Your product is on its way",
+    subject: "Your product is on its way",
+    copy: "Your product has left our plant with the courier.",
+    button: "Follow the delivery",
+  },
+  closed: {
+    title: "Your complaint is completed",
+    subject: "How did we do?",
+    copy: "We have finished working on your complaint. Please take a moment to rate our service. It helps us improve.",
+    button: "Rate our service",
+  },
+};
+export function customerMail(m: {
+  kind: string;
+  dealer: boolean;
+  reference: string;
+  product: string;
+  visit?: string;
+  courier?: string;
+  tracking?: string;
+  expected?: string;
+  link: string;
+}): Message {
+  const text = moments[m.kind];
+  return layout({
+    title: text.title,
+    subject: "GreenFuel: " + text.subject + " (" + m.reference + ")",
+    copy: text.copy,
+    facts: [
+      ["Complaint number", m.reference],
+      ["Product", m.product],
+      ["Visit", (m.kind === "visit" && m.visit) || ""],
+      ["Courier", (m.kind === "dispatched" && m.courier) || ""],
+      ["Tracking number", (m.kind === "dispatched" && m.tracking) || ""],
+      ["Expected", (m.kind === "dispatched" && m.expected) || ""],
+    ],
+    button: { label: text.button, link: m.link },
+    note: "Anyone with this link can see the status, so share it only with people you trust.",
+    reason: m.dealer
+      ? "You received this because the complaint was registered through you as a GreenFuel dealer."
+      : "You received this because a complaint was registered with your email address.",
   });
 }
 export function passwordMail(m: {

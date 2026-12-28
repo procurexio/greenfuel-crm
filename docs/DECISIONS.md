@@ -1,5 +1,15 @@
 # Decision log
 
+## Phase 25D, 29 December 2026
+
+Requested by the project requester. GreenFuel confirmation is open as D8 in UAT_FEEDBACK.md.
+
+- The tracking link is public and read only. Rating is a separate link, because a page that is passed around must not change anything.
+- Links are signed, not stored. A forged link is refused before any query. They cannot be withdrawn one by one: only closing plus 60 days, or a new DEALER_QR_KEY, ends them. That is acceptable because the page shows no personal data.
+- Customer emails are approved for five moments and the tracking link. Outside production they reach only EMAIL_TEST_RECIPIENT.
+- The delivery challan says it is not a tax invoice. SAP stays the only source of invoices.
+- Plant Admins see the activity log of their own plants, IT sees all of it.
+
 ## Phase 25C people, photos and messages, 29 December 2026
 
 Requested by the project requester. GreenFuel still confirms D6 and D7 in UAT_FEEDBACK.md.

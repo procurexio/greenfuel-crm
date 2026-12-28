@@ -1,4 +1,5 @@
 "use client";
+import { Scan } from "@/components/ui/scan";
 import { useState } from "react";
 import { AdminForm } from "../admin/components/form";
 import { submitVisit } from "@/app/my-complaints/actions";
@@ -188,6 +189,7 @@ export function Report({
                         value={serial}
                         onChange={(e) => setSerial(e.target.value)}
                       />
+                      <Scan />
                     </label>
                     {differs && (
                       <Notice>

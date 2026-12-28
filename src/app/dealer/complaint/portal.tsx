@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { submission } from "@/features/dealer-intake/schema";
+import { Scan } from "@/components/ui/scan";
 import { Wizard } from "@/components/ui/wizard";
 const names: Record<string, string> = {
   credential: "dealer code",
@@ -18,6 +19,7 @@ function Field({
   type = "text",
   wide = false,
   hint,
+  scan = false,
 }: {
   name: string;
   label: string;
@@ -26,6 +28,7 @@ function Field({
   type?: string;
   wide?: boolean;
   hint?: string;
+  scan?: boolean;
 }) {
   const props = { name, maxLength: max, required: !optional };
   return (
@@ -37,6 +40,7 @@ function Field({
       ) : (
         <input type={type} {...props} />
       )}
+      {scan && <Scan />}
     </label>
   );
 }
@@ -44,7 +48,11 @@ const grid = "grid gap-4 sm:grid-cols-2";
 export function Portal() {
   const [qr, setQr] = useState(""),
     [copied, setCopied] = useState(""),
-    [ack, setAck] = useState<{ reference: string; registeredAt: string }>();
+    [ack, setAck] = useState<{
+      reference: string;
+      registeredAt: string;
+      tracking: string | null;
+    }>();
   const request = useRef("");
   useEffect(() => {
     const hash = location.hash.slice(1);
@@ -102,9 +110,35 @@ export function Portal() {
         <strong className="rounded-xl bg-tint px-4 py-3 text-xl break-all">
           {ack.reference}
         </strong>
+        {ack.tracking && (
+          <p>
+            Follow this complaint at any time, or pass the link to the customer:{" "}
+            <a
+              className="font-semibold break-all text-primary underline"
+              href={ack.tracking}
+              target="_blank"
+              rel="noreferrer"
+            >
+              tracking page
+            </a>
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
+          {ack.tracking && (
+            <button
+              className="primary"
+              onClick={() =>
+                navigator.clipboard
+                  ?.writeText(location.origin + ack.tracking)
+                  .then(() => setCopied("Link copied"))
+                  .catch(() => setCopied("Open the tracking page to copy it."))
+              }
+            >
+              Copy tracking link
+            </button>
+          )}
           <button
-            className="primary"
+            className="secondary"
             onClick={() =>
               navigator.clipboard
                 ?.writeText(ack.reference)
@@ -210,6 +244,7 @@ export function Portal() {
                     max={128}
                     optional
                     hint="Printed on the product label."
+                    scan
                     wide
                   />
                   <Field name="model" label="Model" max={180} optional wide />

@@ -2,30 +2,31 @@
 
 Read this first for what works today and what is next. Older phase logs are in Git (`git show 3bbb771:docs/PROGRESS.md`).
 
-## Now: Phase 25C, 29 December 2026
+## Now: Phase 25D, 29 December 2026
 
-On main from 2c82d0a. Built, not yet accepted by GreenFuel.
+On main after 9d8f8a1, not committed. Built, not yet accepted by GreenFuel.
 
-- Profile menu with profile, password, sign-ins, settings and sign-out. Account is no longer in the sidebar.
-- Employees choose their own password from an emailed one-time link (invitation, reset, forgot password). Without email the administrator gets a link to pass on.
-- Notification bell, search from any page, photos and notes on every case.
-- All emails rewritten in plain words with one layout.
-- One script, `scripts/migrate-local.ps1`, replaces the seventeen per-migration scripts. Dead code and outdated documents removed.
+- Job sheet, GRN and delivery challan as A4 pages for print or PDF.
+- Visit calendar for engineers, Plant Admins and IT.
+- Public read-only tracking page, emails to customer and dealer, one rating per closed case.
+- Serial number scanning where the browser has a barcode reader (Chrome on Android).
+- Activity log for IT and, for their own plants, Plant Admins.
+- Security headers, limits per person, new Nginx limits.
 
-Migrations 0020_own_password and 0021_case_tools are needed. The app does not work without 0021.
+Migration 0022_customer_care is needed. The app does not work without it.
 
 ### Checks run
 
-On an isolated PostgreSQL 16 copy with all 21 migrations and the restricted grants: the Decisions, Complaints, Assignments, Visits, Rtp, Returns, Portal, Sla, Reports, Mail, Throttle, Signin and Cases database suites, and a click-through in Chromium of invitation, first password, sign-in, photo upload, notes, bell and search at phone and desktop width. In the project folder: Prettier, ESLint and strict TypeScript.
+On an isolated PostgreSQL 16 copy with all 22 migrations and the restricted grants: every database suite except the browser part of Admin, the unit tests that need no module mocks, and a click-through in Chromium of a complaint from dealer form to closure, the new pages at phone and desktop width, the three papers as PDF, and scanning with a simulated camera. In the project folder: Prettier, ESLint and strict TypeScript. On the running development server: the public pages, the security headers, and that signed-out visitors are sent away from the new pages.
 
-Not run: `next build`, the real Vitest and Playwright runners (a stand-in ran the suites), the PowerShell scripts, and live email.
+Not run: `next build`, the real Vitest and Playwright runners (a stand-in ran the suites), the PowerShell scripts, the Nginx template, live email, and scanning on a real phone.
 
 ### Next action
 
-1. `scripts/migrate-local.ps1 -Stage test -Operation Migrate`, then the Signin and Cases suites in `scripts/test-access.ps1`.
+1. `scripts/migrate-local.ps1 -Stage test -Operation Migrate`, then the Signin, Cases and Customer suites in `scripts/test-access.ps1`.
 2. The same script with `-Stage development`. Restart `npm run dev`.
 3. `npm run verify`.
-4. Turn on email locally for one approved address and check an invitation. See NOTIFICATIONS.md.
+4. Set DEALER_QR_KEY and EMAIL_TEST_RECIPIENT in .env.local, then check a tracking email.
 5. Collect GreenFuel's answers to the open rules in UAT_FEEDBACK.md.
 
 ## Delivered so far
@@ -43,11 +44,12 @@ Not run: `next build`, the real Vitest and Playwright runners (a stand-in ran th
 | 24 | Notification registry, outbox worker, application review |
 | 25 | U25 demonstration data, unknown-serial inspection |
 | 25B | No dead ends in the workflow, one next step per person, new interface, India time fix |
+| 25C | Bell, search, photos, notes, password links, clearer emails, one migration script |
 | 26A | Production preparation: Windows templates, target checks, shared login limit. No production operation has been performed |
 
 ## Open
 
-- GreenFuel confirmation of the 25B and 25C rules (UAT_FEEDBACK.md D2 to D7).
+- GreenFuel confirmation of the 25B to 25D rules (UAT_FEEDBACK.md D2 to D8).
 - Warranty and paid repairs, ownership transfer, holidays and SLA holds, a second dispatch, spare parts stock.
 - ExcelJS dependency chain: two high and one moderate audit finding (PRODUCTION_READINESS.md).
 - `npm run build` ran out of memory on the development PC in Phase 26A. `npm run build -- --webpack` passed.

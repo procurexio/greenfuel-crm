@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import { Empty, Facts, Fold, Panel } from "@/components/ui/panel";
 import { Pager, SearchBar } from "@/components/ui/list";
 import { CaseRoom } from "../cases/room";
+import { Papers } from "../print/links";
 import { CaseHeader } from "../journey/case-header";
 import { NextPanel } from "../journey/progress";
 import { Task } from "../journey/board";
@@ -127,6 +128,7 @@ function Case({
         />
       </Panel>
       <CaseRoom room={visits.room} />
+      <Papers id={r.id} kinds={["job"]} />
       <Fold title="Visit history" note={visits.history.length || "None yet"}>
         <VisitHistory events={visits.history} />
       </Fold>

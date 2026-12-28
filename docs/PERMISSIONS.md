@@ -15,6 +15,19 @@ Every employee can view their own profile and access, change their own password 
 
 The rules are in src/features/cases/access.ts and requireWholeAccount in src/features/employees/service.ts. tests/admin/cases.test.ts and passwords.test.ts check who is refused.
 
+## Calendar, activity log, papers and customer links
+
+| Action | IT | Plant Admin | Engineer | Plant Team | Repair Centre |
+|---|---|---|---|---|---|
+| Visit calendar | All plants | Own plants, every engineer | Own visits | | |
+| Activity log | Everything | Events of own plants | | | |
+| Job sheet | Same as opening the case | Same | Same | Same | Same, without address and phone |
+| GRN and challan | Yes | Own plants | | Own plants | Own plants, after handover |
+| Copy the tracking link, read the rating | Yes | Own plants | | | |
+| Email the tracking link | No | Own plants | | | |
+
+Anyone holding a tracking link can read the status of that one complaint, without a sign-in and without changing anything. It shows the number, product, stage, visit date and courier. It never shows a name, address, phone or serial number. tests/admin/customer.test.ts checks this.
+
 ## Phase 25B
 
 Serial decisions, repair decisions and another-visit requests need complaints.assign at the owning plant. Cancellation and settlement need complaints.close. BRC reports delivery problems with delivery.record. IT keeps read-only oversight and cannot record any of them. The My work list uses the same grants and shows only cases the signed-in person may open.

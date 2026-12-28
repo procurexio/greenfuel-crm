@@ -13,7 +13,11 @@ const basePages = [
 export function navigation(user: Identity | null) {
   if (!hasAccountAccess(user)) return [];
   const personal = engineerPlants(user).length
-    ? [...basePages, { title: "My Complaints", href: "/my-complaints" }]
+    ? [
+        ...basePages,
+        { title: "My Complaints", href: "/my-complaints" },
+        { title: "Visit Calendar", href: "/calendar" },
+      ]
     : basePages;
   const pages = [
     ...personal,
@@ -41,8 +45,12 @@ export function navigation(user: Identity | null) {
               { title: "Complaints", href: "/complaints" },
               { title: "Pending Complaints", href: "/complaints/pending" },
               { title: "RTP Approvals", href: "/complaints/rtp" },
+              ...(engineerPlants(user).length
+                ? []
+                : [{ title: "Visit Calendar", href: "/calendar" }]),
               { title: "Reports", href: "/reports" },
               { title: "Email Notifications", href: "/notifications" },
+              { title: "Activity Log", href: "/activity" },
             ]
           : []),
         ...catalog,

@@ -1,3 +1,4 @@
+import { Scan } from "@/components/ui/scan";
 import type { returns } from "../plant-receipts/repository";
 import { source, clearance } from "./schemas";
 import { AdminForm } from "../admin/components/form";
@@ -236,6 +237,7 @@ export function ShippingActions({
         <label>
           Type the serial number on the product
           <input required autoComplete="off" name="serial" spellCheck={false} />
+          <Scan />
         </label>
         <label>
           When did the courier take it?

@@ -19,6 +19,7 @@ scripts\test-access.ps1 -Suite Cases
 | Mail, Outbox | Email routing, delivery, retries. Mock transport only |
 | Throttle, Signin | Login limit, login ID or email, password change, invitation and reset links, own sessions |
 | Cases | Photos, notes, search and bell: who may see and add, file names, limits, changed files |
+| Customer | Tracking and rating links, customer emails, calendar, activity log, printed papers |
 | Admin | All of the above plus the administration screens in Edge. Build first |
 | Browser | Sign-in, menu and sign-out in Edge |
 | Database | Single use on a fresh, empty test database. Never run it on the retained one |
@@ -67,4 +68,4 @@ Run npm.cmd run lint, format:check, typecheck (includes client generation), pris
 
 Full and omit-dev npm audit both reported six high and one moderate package findings. Prisma and @prisma/config bring effect and mysql2. ExcelJS brings unzipper and uuid. The app uses PostgreSQL and writes workbooks without importing archives. This limits exposure but does not clear advisories. Track GHSA-7589-6fvf-x4pw, GHSA-f763-mv98-7rv9, GHSA-2756-j7rr-9464 and GHSA-w5hq-g745-h8pq. Review patched dependency compatibility and rerun audit before deployment. Forced Prisma major upgrade and ExcelJS downgrade were rejected. ExcelJS archive dependencies also pull legacy glob, inflight, fstream and rimraf. Deprecation alone is not a vulnerability.
 
-Before production test shared login throttling or enforce an equivalent gateway limit. Current throttle is process-local. Validate proxy, TLS, backups, restoration, restricted roles and worker supervision. Profile deep pagination, full model/dealer option lists, report count plus data queries and per-case recipient queries in bounded SLA batches with representative volumes. No production load test performed.
+Login throttling is shared through PostgreSQL since Phase 26A. Before production validate proxy, TLS, backups, restoration, restricted roles and worker supervision. Profile deep pagination, full model/dealer option lists, report count plus data queries and per-case recipient queries in bounded SLA batches with representative volumes. No production load test performed.

@@ -24,6 +24,10 @@ Identity must be settled before handover to the Repair Centre and before closure
 
 At every open stage, everyone who can open the case and works on it can add photos and notes. Engineers add the fault and serial plate, the Plant Team the arrival, the Repair Centre the fault and the finished repair, the Plant Admin any kind. Closed cases are read-only.
 
+## The customer's side
+
+The customer or dealer follows the case on a read-only page (features/tracking/schemas.ts holds the wording). After a normal closure they can rate it once, through a link of its own. Cancelled and settled cases have no rating. Both links stop 60 days after closure.
+
 ## People
 
 1. An administrator adds an employee with name, login ID, email, role and plant. No password.

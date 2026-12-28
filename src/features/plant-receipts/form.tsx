@@ -1,3 +1,4 @@
+import { Scan } from "@/components/ui/scan";
 import { AdminForm } from "../admin/components/form";
 import { saveMovement } from "@/app/returns/actions";
 import { actions } from "./schemas";
@@ -170,6 +171,7 @@ export function MovementForm({
               autoComplete="off"
               spellCheck={false}
             />
+            <Scan />
           </label>
         </>
       )}

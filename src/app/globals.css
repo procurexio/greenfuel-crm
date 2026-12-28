@@ -121,3 +121,17 @@
     scrollbar-width: none;
   }
 }
+/* Job sheet, GRN and delivery challan. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  body {
+    background: #fff;
+  }
+  .paper {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

@@ -13,6 +13,8 @@ export type Page =
   | "Pending Complaints"
   | "RTP Approvals"
   | "Reports"
+  | "Visit Calendar"
+  | "Activity Log"
   | "Email Notifications"
   | "Home"
   | "Account"

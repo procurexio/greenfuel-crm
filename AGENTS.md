@@ -26,6 +26,9 @@ Develop and test on the local Windows PC only. Use greenfuel_test for authorized
 - One entry in `src/features/notifications/server/registry.ts` defines an event for the bell and the email.
 - `deployment/windows/grants.sql` is the only list of runtime database rights. History, notes and photo records stay append-only and `password_hash` stays unwritable.
 - Employees choose their own password from a one-time link. Never add a way for someone else to type or see it.
+- `/track` is public and read only: no forms, server actions or personal data. Rating has its own signed link.
+- Security headers live in `next.config.ts`. New costly or public entry points call `limit()` from `src/lib/server/limit.ts`. New lists are paginated or bounded with `take`.
+- A new audit action gets a sentence in `src/features/activity/schemas.ts`.
 - Files go through `src/lib/server/storage.ts`. Dates go through `src/lib/time.ts` (India time).
 - Words on screen are plain: Plant repair, Repair Centre, case. Keep RTP and BRC for code.
 - New migration: add the folder, update the pinned name and count in `deployment/windows/{migrate.ps1,grants.sql}`, `scripts/{production-target,bootstrap-production}.mts` and their test. `scripts/migrate-local.ps1` needs no change.

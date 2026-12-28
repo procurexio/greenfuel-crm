@@ -51,9 +51,12 @@ export async function eligibleDelivery(
   if (type === "complaint.close" && status !== "CLOSED") return null;
   if (
     status === "CLOSED" &&
-    !["complaint.close", "escalation.closure", "escalation.resolve"].includes(
-      type,
-    )
+    ![
+      "rating.low",
+      "complaint.close",
+      "escalation.closure",
+      "escalation.resolve",
+    ].includes(type)
   )
     return null;
   return { email: target.emailSnapshot, content: { type, reference, path } };

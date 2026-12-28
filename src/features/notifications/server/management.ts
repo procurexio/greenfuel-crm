@@ -6,6 +6,7 @@ import { requireAccess } from "../../auth/server/policy";
 import { eligibleDelivery } from "./eligibility";
 import { policy, events } from "./registry";
 import { address } from "../schemas";
+import { updates } from "../../tracking/messages";
 export const statuses = ["PENDING", "PROCESSING", "SKIPPED", "SENT", "FAILED"];
 export const display = (status: string) =>
   status === "SENT" ? "SMTP accepted" : status;
@@ -69,6 +70,7 @@ export function deliveries(token: string, input: unknown) {
         name: recipient.displayName,
         missing: !address.safeParse(recipient.email).success,
       })),
+      customers: settings.some((s) => s.eventType === updates),
       policies: events.map((e) => ({
         ...e,
         on: settings.some((s) => s.eventType === e.type),
@@ -123,7 +125,10 @@ export function changeMail(token: string, input: unknown) {
       });
     } else {
       const eventType = command.type;
-      requireAccess(policy(eventType) && eventType !== "escalation.raise");
+      requireAccess(
+        eventType === updates ||
+          (policy(eventType) && eventType !== "escalation.raise"),
+      );
       const on = command.action === "enable";
       const previous = await tx.mailPolicy.findUnique({ where: { eventType } });
       requireAccess((previous?.enabled ?? false) !== on);

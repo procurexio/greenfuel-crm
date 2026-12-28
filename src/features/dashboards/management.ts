@@ -30,14 +30,15 @@ count(*) FILTER(WHERE status<>'CLOSED' AND ${activeEscalation})::int "Active esc
 count(*) FILTER(WHERE previous_id IS NOT NULL)::int "Repeats",
 count(*) FILTER(WHERE status<>'CLOSED' AND engineer_id IS NULL)::int "Unassigned",
 count(*) FILTER(WHERE status<>'CLOSED' AND engineer_id IS NOT NULL)::int "Assigned",
-count(*) FILTER(WHERE status='RTP_PENDING')::int "RTP approvals",
+count(*) FILTER(WHERE status='RTP_PENDING')::int "Plant repair approvals",
 count(*) FILTER(WHERE status='PICKUP_PENDING')::int "Awaiting collection",
 count(*) FILTER(WHERE status IN ('HANDED_OVER','DIAGNOSIS'))::int "Awaiting repair",
 count(*) FILTER(WHERE status='WAITING_PARTS')::int "Waiting for parts",
 count(*) FILTER(WHERE status='QC_PENDING')::int "Pending QC",
 count(*) FILTER(WHERE status='READY_DISPATCH')::int "Ready to dispatch",
 count(*) FILTER(WHERE status='DISPATCHED')::int "Pending delivery",
-count(*) FILTER(WHERE status IN ('DELIVERED','RESOLVED_SITE'))::int "Closure review"
+count(*) FILTER(WHERE status IN ('DELIVERED','RESOLVED_SITE'))::int "Closure review",
+coalesce((SELECT round(avg(r.score),1)::text||' of 5' FROM complaint_rating r JOIN cases c ON c.id=r.complaint_id WHERE ${scoped}),'None yet') "Customer rating"
 FROM cases c WHERE ${scoped}`);
   const recent = (critical: boolean) =>
     all(

@@ -1,4 +1,5 @@
 "use server";
+import { RuleError } from "@/features/admin/schemas";
 import { adminToken, submit } from "@/features/admin/server";
 import { changeEmployee } from "@/features/employees/service";
 import type { LinkResult } from "@/features/passwords/schemas";
@@ -21,7 +22,8 @@ export async function passwordLink(
   const token = await adminToken("staff.manage");
   try {
     return await sendPasswordLink(token, { id, share });
-  } catch {
+  } catch (error) {
+    if (error instanceof RuleError) return { error: error.message };
     return { error: "No link was made. Refresh the page and try again." };
   }
 }

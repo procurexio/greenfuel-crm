@@ -16,8 +16,11 @@ Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4, Prisma 7 on Post
 | `src/features/<area>` | One folder per business area: `schemas.ts` (Zod), `service.ts` (rules and transactions), `repository.ts` (reads), `*.tsx` (screens) |
 | `src/features/journey/steps.ts` | Who owns each stage and what they do next. Every screen follows it |
 | `src/features/auth/server/policy.ts` | What each role may do |
-| `src/features/cases/access.ts` | Which cases a person may open, and where. Used by search, bell, photos and notes |
+| `src/features/cases/access.ts` | Which cases a person may open, and where. Used by search, bell, photos, notes and papers |
 | `src/features/notifications/server/registry.ts` | Every event with its title, text, tone and audience, for bell and email |
+| `src/features/tracking` | The customer's side: signed links, read-only page, rating, emails |
+| `src/features/calendar`, `activity`, `print` | Read-only views over existing records |
+| `next.config.ts`, `src/lib/server/limit.ts` | Security headers and limits per person |
 | `src/features/passwords` | Invitation, reset and forgot-password links |
 | `src/components/ui`, `src/components/layout` | Shared building blocks, top bar, sidebar, logo |
 | `src/lib` | Time (India), database, storage, email transport, request helpers |
@@ -33,6 +36,8 @@ Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4, Prisma 7 on Post
 - Use `plantDay`, `stamp` and the other helpers in `src/lib/time.ts` for dates. Never the server's own timezone.
 - Screens say Plant repair and Repair Centre. RTP and BRC are names in code only.
 - A new event needs one entry in the registry. Bell and email follow from it.
+- The tracking page is public and read only. Never add a form, a name or a contact detail to it.
+- A new public or costly entry point needs `limit()` before its transaction, and its path in the Nginx template if it is public.
 - Files go through `src/lib/server/storage.ts` only, and are served only after an access check.
 
 ## Working locally

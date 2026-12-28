@@ -16,6 +16,8 @@ import { assignedStates, labels } from "../field-visits/schemas";
 import { VisitHistory } from "../field-visits/history";
 import { AssignForm, MailRetry } from "../assignments/panel";
 import { CaseRoom } from "../cases/room";
+import { Papers } from "../print/links";
+import { CustomerPanel } from "../tracking/panel";
 import { CaseHeader } from "../journey/case-header";
 import { NextPanel } from "../journey/progress";
 import { ownerName } from "../journey/steps";
@@ -472,7 +474,18 @@ function Case({ data, row: r }: { data: Listing; row: Row }) {
           }}
         />
       </Panel>
+      {data.customer && (
+        <CustomerPanel id={r.id} data={data.customer} canSend={!global} />
+      )}
       {data.room && <CaseRoom room={data.room} />}
+      <Papers
+        id={r.id}
+        kinds={[
+          "job",
+          ...(work.facts.grn ? (["grn"] as const) : []),
+          ...(work.facts.dc ? (["challan"] as const) : []),
+        ]}
+      />
       {other.length > 0 && (
         <Fold title="Other actions" key={"other" + r.version}>
           {other.length === 1 && (

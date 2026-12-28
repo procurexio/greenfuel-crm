@@ -10,7 +10,7 @@ After-sales complaint and repair management for GreenFuel. A complaint moves fro
 | Repair Centre | Diagnoses, repairs, checks quality, sends back |
 | Application Administrator (IT) | Plants, zones, states, product models, Plant Admins, oversight |
 
-Dealers register complaints through a QR code without an account.
+Dealers register complaints through a QR code without an account. Customers and dealers follow a complaint on a public, read-only tracking page.
 
 ## Documents
 

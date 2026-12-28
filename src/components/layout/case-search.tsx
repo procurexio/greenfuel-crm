@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Hit } from "@/features/cases/schemas";
 import { Badge } from "@/components/ui/badge";
+import { Scan } from "@/components/ui/scan";
 export function CaseSearch() {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -89,8 +90,8 @@ export function CaseSearch() {
         }}
         className="mx-auto mt-[8dvh] w-[calc(100vw-2rem)] max-w-xl rounded-2xl bg-white p-0 text-foreground shadow-[0_24px_80px_#123c2c40] backdrop:bg-brand/40"
       >
-        <div className="grid max-h-[80dvh] grid-rows-[auto_minmax(0,1fr)]">
-          <div className="flex items-center gap-2 border-b p-3">
+        <div className="grid max-h-[80dvh] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]">
+          <div data-scan className="flex items-center gap-2 border-b p-3">
             <input
               ref={field}
               type="search"
@@ -115,6 +116,7 @@ export function CaseSearch() {
               }}
               className="min-h-12 min-w-0 flex-1 rounded-lg px-3 text-base outline-none"
             />
+            <Scan compact />
             <button type="button" className="secondary" onClick={close}>
               Close
             </button>

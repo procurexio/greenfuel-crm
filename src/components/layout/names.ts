@@ -8,6 +8,8 @@ const names: Record<string, string> = {
   "Plant Operations": "Returns",
   "BRC Incoming": "Repair jobs",
   "Email Notifications": "Email notifications",
+  "Visit Calendar": "Visit calendar",
+  "Activity Log": "Activity log",
   "Product Models": "Product models",
   "Product Units": "Product units",
 };

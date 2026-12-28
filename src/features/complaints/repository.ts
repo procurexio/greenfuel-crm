@@ -13,6 +13,7 @@ import { size } from "../admin/schemas";
 import { identities } from "./identity-repository";
 import { journeys } from "../journey/repository";
 import { room } from "../cases/service";
+import { customerSide } from "../tracking/service";
 import { plantDay } from "@/lib/time";
 import { z } from "zod";
 export function lookup(
@@ -242,6 +243,7 @@ export function complaints(token: string, input: unknown) {
         record && !record.creatorId ? await tx.state.findMany(options) : [],
       requests: record ? await rtpHistory(tx, record.id) : [],
       visits: record ? await adminVisits(tx, record) : [],
+      customer: record ? await customerSide(tx, record) : null,
       room: record ? await room(tx, actor, record.id) : null,
       panel:
         record &&

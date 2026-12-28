@@ -1,5 +1,18 @@
 # Notifications and email
 
+## Phase 25D: customers and dealers
+
+The customer and the dealer of a complaint get an email if an address is on the case: complaint received, visit booked, plant repair approved, product sent, complaint closed. Each has the tracking link. The closing one has the rating link instead. A Plant Admin can send the tracking link again from the case.
+
+- Messages wait in customer_message and are written with the event. They go out from the web process when a signed-in page asks for alerts, right after a dealer submission, and from the worker. Each is claimed first, so none is sent twice by two senders.
+- Outside production only EMAIL_TEST_RECIPIENT receives them. Every other address is recorded as not sent, with the reason on the case.
+- A message is dropped when it is older than a day or no longer true, for example a booked visit that already took place.
+- Five attempts, then failed. IT can switch all of them off under Email notifications (policy customer.updates).
+
+A rating of 1 or 2 stars puts "Unhappy customer" under the bell of the Plant Admin.
+
+This is the requester's approval of external recipients for these five moments and the tracking link only. It replaces the earlier rule that no setting authorizes an external recipient.
+
 ## Phase 25C: bell, password email and wording
 
 **Bell.** Every event in the registry creates a notice for its audience, whether or not its email is switched on. The person who caused it is left out. Approval of a plant repair also reaches the whole Plant Team of the plant. New notes reach the people working on the case, its engineer and everyone who wrote before. Overdue and critical cases are noticed when the Plant Admin or engineer next opens the app, so no worker is needed. A notice disappears for someone who loses access to the case. The bell asks once a minute while the page is visible and shows 30 days.

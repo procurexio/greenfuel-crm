@@ -1,5 +1,13 @@
 # System architecture
 
+## Phase 25D
+
+`features/tracking` holds everything the customer touches: `token.ts` signs the links, `service.ts` reads the status and takes the rating, `messages.ts` queues and sends. `messages.ts` also runs in the worker, so it uses relative `.ts` imports. `features/print`, `features/calendar` and `features/activity` only read.
+
+Papers are normal pages with print styles. The browser makes the PDF, so no PDF library is needed. Scanning uses the browser's own BarcodeDetector and the picture never leaves the phone.
+
+Security headers come from `next.config.ts` for every answer: the content policy allows only this site, no framing, camera for this site only, HTTPS only in production. `lib/server/limit.ts` counts requests per session in PostgreSQL. Nginx adds limits per address: strict for public pages, wider for staff.
+
 ## Phase 25C
 
 The top bar is the same on every page: search, bell and profile menu. Search and bell use small GET endpoints, so they do not use up the write limit in Nginx. `cases/access.ts` answers which cases a person may open and is shared by search, bell, photos and notes. `notifications/server/notices.ts` writes bell notices in the same transaction as the event.

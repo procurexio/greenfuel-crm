@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Workspace } from "@/components/layout/workspace";
 import { adminToken } from "@/features/admin/server";
 import { Badge } from "@/components/ui/badge";
-import { Fold, Notice } from "@/components/ui/panel";
+import { updates } from "@/features/tracking/messages";
+import { Fold, Notice, Panel } from "@/components/ui/panel";
 import { AdminForm } from "@/features/admin/components/form";
 import type { Params } from "@/features/admin/schemas";
 import {
@@ -22,10 +23,8 @@ export default async function Page({
   searchParams: Promise<Params>;
 }) {
   const token = await adminToken("complaints.read");
-  const { global, f, policies, rows, more, invalidFilters } = await deliveries(
-    token,
-    await searchParams,
-  );
+  const { global, f, policies, customers, rows, more, invalidFilters } =
+    await deliveries(token, await searchParams);
   const passwords = await passwordMails(token);
   const state = mailState();
   const link = (page: number) =>
@@ -81,6 +80,37 @@ export default async function Page({
           ))}
         </ul>
       </Fold>
+      <Panel title="Emails to customers and dealers">
+        <p className="text-sm">
+          {customers
+            ? "On. They get an email with a tracking link when a case is registered, a visit is booked, plant repair is approved, the product is sent and the case is closed."
+            : "Off. A Plant Admin can still email the tracking link from a case."}
+        </p>
+        {!process.env.CRM_ENV?.startsWith("prod") && (
+          <p className="hint">
+            This is not the live system, so only EMAIL_TEST_RECIPIENT receives
+            them.
+          </p>
+        )}
+        {global && (
+          <AdminForm
+            action={update}
+            label={customers ? "Switch off" : "Switch on"}
+            confirm={
+              customers
+                ? "Stop these emails for every plant?"
+                : "Start these emails for every plant?"
+            }
+          >
+            <input
+              type="hidden"
+              name="action"
+              value={customers ? "disable" : "enable"}
+            />
+            <input type="hidden" name="type" value={updates} />
+          </AdminForm>
+        )}
+      </Panel>
       <details className="rounded-xl border bg-white p-5">
         <summary className="cursor-pointer font-semibold">
           Event policies · {policies.filter((p) => p.on).length} enabled

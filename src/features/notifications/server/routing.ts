@@ -3,6 +3,7 @@ import type { Prisma } from "../../../generated/prisma/client.ts";
 import { address } from "../schemas.ts";
 import { announce } from "./notices.ts";
 import { policy } from "./registry.ts";
+import { queueUpdate } from "../../tracking/messages.ts";
 type Db = Prisma.TransactionClient;
 export async function recipients(
   tx: Db,
@@ -186,6 +187,7 @@ export async function workflowAudit(
   const audit = await tx.auditEvent.create(args);
   const { complaintId: id, actorId, action } = audit;
   if (!id) return;
+  await queueUpdate(tx, id, audit.id, action);
   let type = action;
   if (action === "complaint.create") {
     const c = await tx.complaint.findUniqueOrThrow({

@@ -1,4 +1,5 @@
 "use client";
+import { Scan } from "@/components/ui/scan";
 import { useState, useTransition } from "react";
 import { Choice } from "@/components/ui/choice";
 import { Wizard } from "@/components/ui/wizard";
@@ -328,6 +329,7 @@ export function Register({
                     setUnit(undefined);
                   }}
                 />
+                <Scan />
               </label>
               {mode === "existing" && (
                 <button

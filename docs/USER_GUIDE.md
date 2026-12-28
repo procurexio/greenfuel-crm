@@ -13,7 +13,10 @@ At the top of every page:
 On every case:
 
 - **Photos:** choose what the photo shows, then take or pick it. Up to 15 MB each and 40 per case. They cannot be removed, so check before you add one.
+- **Print or save as PDF:** job sheet, GRN and delivery challan, once they exist. For a PDF choose "Save as PDF" as the printer.
 - **Notes:** a message to everyone working on the case. They see it under the bell.
+
+**Scan** next to a serial number reads its barcode or QR code with the camera. It appears in Chrome on Android. On an iPhone or a PC, type the number.
 
 Never share your password, password links or dealer QR links.
 
@@ -30,6 +33,12 @@ My work is sorted into groups. Work from top to bottom.
 5. **Decide on a repair.** Repair it, return it without repair, or settle and close.
 6. **Review and close.** Close the case, or send the engineer again.
 
+**Visit calendar** shows the week of every engineer and who is free. It knows only visits in this CRM, not leave.
+
+**Customer updates** on a case shows which emails the customer and dealer got. Copy the tracking link to send it on WhatsApp. It shows only the status and needs no sign-in. After closing, the rating link and the rating are in the same place.
+
+**Activity log** shows who changed what in your plants.
+
 Register a complaint from **All complaints**. Use **Other actions** on a case to change the engineer, escalate, cancel, reopen or register a repeat. **Open and overdue** shows the oldest cases first. The Overview tab has the numbers.
 
 ## Field Engineer
@@ -37,7 +46,9 @@ Register a complaint from **All complaints**. Use **Other actions** on a case to
 1. **Visits to arrange.** Call the customer and save the date.
 2. **Visits to record.** Answer the questions, check your answers, then save. You cannot change a saved visit.
 
-Type the serial number exactly as printed. If you choose “Must be repaired at the plant”, the request goes to the Plant Admin automatically.
+**Visit calendar** shows your week.
+
+Type the serial number exactly as printed, or scan it. If you choose “Must be repaired at the plant”, the request goes to the Plant Admin automatically.
 
 ## Plant Team
 
@@ -61,9 +72,15 @@ If a product should not be repaired, choose “Ask the Plant Admin to decide”.
 
 My work lists complaints whose product model is missing. Add the model under Product models, then choose it on the complaint. Plants, Zones, States and Employees are in the menu. You can view every case but not change it.
 
+**Activity log** shows every change by every person, with filters. **Email notifications** switches customer emails on or off.
+
 ## Dealer
 
-Open the QR link or enter your dealer code. Fill in the customer, the product if known, and the problem. Keep the reference number.
+Open the QR link or enter your dealer code. Fill in the customer, the product if known, and the problem. Keep the reference number. The confirmation has a tracking link. Open it at any time or pass it to the customer.
+
+## Customer
+
+Open the tracking link to see the stage, the visit date and the courier. After the case is finished an email asks for a rating.
 
 ## Report a problem
 
