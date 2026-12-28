@@ -20,7 +20,7 @@ it("administers employees with real sessions, protected grants, history and resp
       password,
       repeat: password,
       displayName: "Synthetic service technician",
-      email: "Example@Example.invalid",
+      email: q.toUpperCase() + "@Example.invalid",
       role: "FIELD_ENGINEER",
       plantId,
     };
@@ -38,13 +38,13 @@ it("administers employees with real sessions, protected grants, history and resp
     ).rejects.toThrow("Access denied");
     const id = await changeEmployee(token, data);
     const record = async () => (await employees(token, { id })).employee!;
-    expect((await record()).email).toBe("example@example.invalid");
+    expect((await record()).email).toBe(q + "@example.invalid");
     expect(
       (await employees(token, { q, role: "FIELD_ENGINEER", sort: "login" }))
         .count,
     ).toBe(1);
     await expect(
-      changeEmployee(token, { ...data, loginKey: q.toUpperCase() }),
+      changeEmployee(token, { ...data, email: "", loginKey: q.toUpperCase() }),
     ).rejects.toMatchObject({ code: "P2002" });
     const grant = { kind: "grant", id, role: "FIELD_ENGINEER", plantId };
     await expect(changeEmployee(token, grant)).rejects.toMatchObject({
@@ -69,9 +69,9 @@ it("administers employees with real sessions, protected grants, history and resp
       id,
       displayName: "Synthetic operator",
       loginKey,
-      email: "New@example.invalid",
+      email: q + ".New@example.invalid",
     });
-    expect((await record()).email).toBe("new@example.invalid");
+    expect((await record()).email).toBe(q + ".new@example.invalid");
     async function login() {
       const result = await authenticate({ loginKey, password });
       if (!result) throw Error("Login failed");
@@ -121,7 +121,9 @@ it("administers employees with real sessions, protected grants, history and resp
         await capture(page, "onboarding");
         await page.getByLabel("Display name").fill("Synthetic engineer");
         await page.getByLabel("Login ID").fill(q + "." + width);
-        await page.getByLabel("Email address").fill("qa@example.invalid");
+        await page
+          .getByLabel("Email address")
+          .fill(q + "." + width + "@example.invalid");
         await page.locator("select[name=role]").selectOption("FIELD_ENGINEER");
         await page.locator("select[name=plantId]").selectOption(plantId);
         const secret = randomUUID();

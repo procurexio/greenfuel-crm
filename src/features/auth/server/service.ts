@@ -16,6 +16,8 @@ import { allowance } from "@/lib/server/allowance";
 import { createHash } from "node:crypto";
 import { reserveAttempt } from "./throttle";
 
+const bucket = (key: string) =>
+  "login-" + createHash("sha256").update(key).digest("hex").slice(0, 5);
 export async function authenticate(input: unknown) {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return null;
@@ -23,13 +25,15 @@ export async function authenticate(input: unknown) {
   const release = reserveAttempt(loginKey);
   if (!release) return null;
   try {
-    const bucket = createHash("sha256")
-      .update(loginKey)
-      .digest("hex")
-      .slice(0, 5);
-    if (!(await allowance("login-" + bucket, 5))) return null;
+    if (!(await allowance(bucket(loginKey), 5))) return null;
     const account = await repo.credentials(loginKey);
-    const matches = await verifyPassword(password, account?.passwordHash);
+    // Email and login ID share one budget, so using both gives no extra guesses.
+    const permitted =
+      !account ||
+      account.loginKey === loginKey ||
+      (await allowance(bucket(account.loginKey), 5));
+    const matches =
+      (await verifyPassword(password, account?.passwordHash)) && permitted;
     const session = issueSession();
     return await repo.transaction(async (tx) => {
       if (
@@ -94,6 +98,7 @@ export async function provisionEmployee(token: string, input: unknown) {
     requireAccess(allowGrant(scope, role, plantId));
     if (!(await repo.activePlant(tx, plantId)))
       throw new Error("Plant unavailable");
+    await repo.requireOwnSignIn(tx, details);
     const employee = await repo.newEmployee(tx, {
       ...details,
       passwordHash,

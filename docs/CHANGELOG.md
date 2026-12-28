@@ -4,6 +4,8 @@
 
 Fixed workflow dead ends for unknown, mismatched and unlinked serials, repair review, reopened site repairs and failed deliveries. Added cancellation and settlement. Fixed database times shifted by 5 hours 30 minutes on servers set to Asia/Calcutta. Added automatic retry for write conflicts. Rebuilt the interface for all roles around My work and a single next step. Requires migration 0019_decisions.
 
+Employees can sign in with a login ID or an email address. Emails must be unique among active employees. Added the CRM logo and browser icons. No migration for these two changes.
+
 **[Phase 26A](PRODUCTION_RUNBOOK.md)** Added Windows operations templates, stricter production environment checks and a shared PostgreSQL login budget. No migration required.
 
 ## U25 demonstration

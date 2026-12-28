@@ -49,11 +49,47 @@ const identityFields = {
   },
 } as const;
 
-export function credentials(loginKey: string) {
-  return database().appUser.findUnique({
-    where: { loginKey },
-    select: { id: true, passwordHash: true },
+// Accepts a login ID or an email address. A login ID always wins. An email counts only
+// when exactly one active account holds it, so it can never lead to the wrong person.
+export async function credentials(identifier: string) {
+  const matches = await database().appUser.findMany({
+    where: {
+      OR: [{ loginKey: identifier }, { email: identifier, active: true }],
+    },
+    select: { id: true, loginKey: true, passwordHash: true },
+    take: 3,
   });
+  return (
+    matches.find((m) => m.loginKey === identifier) ??
+    (matches.length === 1 ? matches[0] : null)
+  );
+}
+// Every way of signing in must point to one person. Run inside a Serializable transaction.
+export async function requireOwnSignIn(
+  tx: Transaction,
+  { loginKey, email }: { loginKey: string; email?: string | null },
+  id?: string,
+) {
+  const other = { active: true, id: { not: id } };
+  if (
+    email &&
+    (await tx.appUser.findFirst({
+      where: { ...other, OR: [{ email }, { loginKey: email }] },
+      select: { id: true },
+    }))
+  )
+    throw new RuleError(
+      "Another active employee already uses this email address. Each employee needs their own.",
+    );
+  if (
+    await tx.appUser.findFirst({
+      where: { ...other, email: loginKey },
+      select: { id: true },
+    })
+  )
+    throw new RuleError(
+      "This login ID is another employee's email address. Choose a different one.",
+    );
 }
 export async function sessionOwner(
   digest: string,
@@ -93,7 +129,7 @@ export function audit(
 export async function persistSession(
   tx: Transaction,
   userId: string,
-  loginKey: string,
+  identifier: string,
   passwordHash: string,
   tokenDigest: string,
   expiresAt: Date,
@@ -107,7 +143,7 @@ export async function persistSession(
     where: {
       id: userId,
       active: true,
-      loginKey,
+      OR: [{ loginKey: identifier }, { email: identifier }],
       passwordHash,
       memberships: {
         some: {

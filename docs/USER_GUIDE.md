@@ -1,6 +1,6 @@
 # GreenFuel CRM quick guide
 
-Sign in with your own account. **My work** lists what needs you now. Open a case and follow the green **Your next step** panel. When the panel says someone else has the case, there is nothing for you to do. Never share passwords or dealer QR links.
+Sign in with your own login ID or email address and your password. **My work** lists what needs you now. Open a case and follow the green **Your next step** panel. When the panel says someone else has the case, there is nothing for you to do. Never share passwords or dealer QR links.
 
 ## Plant Admin
 

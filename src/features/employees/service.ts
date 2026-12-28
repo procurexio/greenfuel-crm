@@ -4,6 +4,7 @@ import {
   provisionEmployee,
 } from "@/features/auth/server/service";
 import {
+  requireOwnSignIn,
   requireTransferred,
   disableAccount,
   transaction,
@@ -88,6 +89,11 @@ export async function changeEmployee(token: string, input: unknown) {
     switch (data.kind) {
       case "edit": {
         const email = data.email ?? null;
+        if (
+          user.active &&
+          (email !== user.email || data.loginKey !== user.loginKey)
+        )
+          await requireOwnSignIn(tx, { loginKey: data.loginKey, email }, id);
         await tx.appUser.update({
           where: { id },
           data: {
@@ -112,6 +118,7 @@ export async function changeEmployee(token: string, input: unknown) {
           throw new RuleError(
             "Activation requires an inactive account with an active plant grant.",
           );
+        await requireOwnSignIn(tx, user, id);
         await tx.appUser.update({
           where: { id, active: false },
           data: { active: true },

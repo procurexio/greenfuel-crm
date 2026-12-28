@@ -5,11 +5,13 @@ const loginKey = z
   .trim()
   .toLowerCase()
   .regex(/^[a-z0-9][a-z0-9._@-]{0,127}$/);
+// Employees sign in with either their login ID or their email address.
 export const loginSchema = z.strictObject({
-  loginKey,
+  loginKey: z.union([loginKey, address]),
   password: z.string().min(1).max(256),
 });
 export const employeeSchema = loginSchema.extend({
+  loginKey,
   email: address.optional(),
   displayName: z.string().trim().min(1).max(150),
   password: z

@@ -25,15 +25,15 @@ export function LoginForm({
       >
         <input name="next" type="hidden" value={next ?? "/"} />
         <label>
-          Login ID
+          Login ID or email
           <input
             required
             name="loginKey"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            maxLength={128}
-            placeholder="Enter your login ID"
+            maxLength={254}
+            placeholder="Enter your login ID or email"
             className={field}
           />
         </label>

@@ -158,6 +158,9 @@ export function EmployeeView({
                     maxLength={254}
                     defaultValue={e?.email ?? ""}
                   />
+                  <span className="hint">
+                    The employee can sign in with this email or their login ID.
+                  </span>
                 </label>
               </div>
               {!e && (

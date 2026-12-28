@@ -65,6 +65,7 @@ it("checks storage again after logout and passes only the digest", async () => {
 it("denies an account disabled between password verification and session creation", async () => {
   vi.mocked(repo.credentials).mockResolvedValueOnce({
     id,
+    loginKey: "operator",
     passwordHash: "test-verifier",
   });
   vi.mocked(repo.persistSession).mockResolvedValueOnce(false);
@@ -80,6 +81,17 @@ it("denies an account disabled between password verification and session creatio
     expect.any(Date),
   );
   expect(repo.audit).toHaveBeenCalledWith({}, "session.denied", undefined, id);
+});
+it("shares one login budget between an email and its login ID", async () => {
+  const account = { id, loginKey: "operator", passwordHash: "test-verifier" };
+  vi.mocked(repo.credentials).mockResolvedValue(account);
+  vi.mocked(repo.persistSession).mockResolvedValue(true);
+  const input = { loginKey: "Operator@Example.com", password: "synthetic" };
+  expect(await authenticate(input)).toEqual(expect.any(String));
+  expect(repo.credentials).toHaveBeenCalledWith("operator@example.com");
+  expect(allowance).toHaveBeenCalledTimes(2);
+  vi.mocked(allowance).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+  expect(await authenticate(input)).toBeNull();
 });
 it("refuses privilege escalation by a Plant Admin", async () => {
   vi.mocked(repo.sessionOwner).mockResolvedValueOnce({

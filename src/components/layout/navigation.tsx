@@ -1,6 +1,7 @@
 "use client";
 import Link, { useLinkStatus } from "next/link";
 import { useState } from "react";
+import { Logo } from "./logo";
 import { pageName } from "./names";
 
 function NavigationHint() {
@@ -82,15 +83,7 @@ export function Navigation({
       }}
     >
       <div className="flex h-16 shrink-0 items-center justify-between px-4 md:h-20 md:px-6">
-        <span className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-          <svg aria-hidden width="26" height="26" viewBox="0 0 36 36">
-            <path
-              fill="#bef08d"
-              d="M2 29C-1 12 10 4 33 3C32 23 22 36 7 31L25 11Z"
-            />
-          </svg>
-          GreenFuel CRM
-        </span>
+        <Logo onDark />
         <button
           id="menu"
           aria-expanded={open}

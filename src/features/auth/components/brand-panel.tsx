@@ -1,15 +1,8 @@
+import { Logo } from "@/components/layout/logo";
 export function BrandPanel() {
   return (
     <div className="relative overflow-hidden bg-[#123c2c] px-6 py-7 text-white md:p-10 lg:p-14">
-      <div className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
-        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36">
-          <path
-            fill="#bef08d"
-            d="M2 29C-1 12 10 4 33 3C32 23 22 36 7 31L25 11Z"
-          />
-        </svg>
-        GreenFuel CRM
-      </div>
+      <Logo onDark large />
       <p className="relative z-10 mt-2 text-sm text-[#d5ecde] md:mt-16 md:text-4xl md:leading-[1.15] md:font-semibold md:tracking-tight md:text-white lg:text-[44px]">
         Customer Service <br className="hidden md:block" />
         Management

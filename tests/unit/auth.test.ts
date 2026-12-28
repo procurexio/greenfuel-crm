@@ -25,6 +25,9 @@ it("normalizes the login key only", () => {
   expect(
     loginSchema.parse({ loginKey: " Alex.1 ", password: " secret " }),
   ).toEqual({ loginKey: "alex.1", password: " secret " });
+  expect(
+    loginSchema.parse({ loginKey: " A+B@Example.com ", password: "p" }),
+  ).toEqual({ loginKey: "a+b@example.com", password: "p" });
 });
 it("never accepts global grants or injected actor IDs on provisioning", () => {
   const employee = {

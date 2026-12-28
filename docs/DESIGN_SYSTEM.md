@@ -53,9 +53,9 @@ Use the shared dark brand and focus tokens, existing Card, responsive sidebar an
 
 ## Phase 09B.3 login
 
-Provisional colors are #166534 for actions, #123C2C for the brand panel, #F5F7F5 for the background and #18251E for text. The text wordmark, leaf and landscape are original placeholders. Desktop pairs a green illustration panel with a white form. Narrow layouts collapse to a compact header. Use persistent labels, 52px targets, 16px input text, focus outlines, an accessible visibility toggle and announced errors. Empty Edge captures show [desktop](login-desktop.png) and [mobile](login-mobile.png). The 320px check allows vertical scrolling without horizontal overflow.
+Provisional colors are #166534 for actions, #123C2C for the brand panel, #F5F7F5 for the background and #18251E for text. The landscape is an original placeholder. The CRM has its own mark, separate from the GreenFuel company logo: a service loop around a power bolt, ending in a leaf. src/components/layout/logo.tsx draws it in the sidebar, sign-in and dealer pages. icon.svg, favicon.ico and apple-icon.png in src/app are the browser and phone icons. Change them together. Desktop pairs a green illustration panel with a white form. Narrow layouts collapse to a compact header. Use persistent labels, 52px targets, 16px input text, focus outlines, an accessible visibility toggle and announced errors. Empty Edge captures show [desktop](login-desktop.png) and [mobile](login-mobile.png). The 320px check allows vertical scrolling without horizontal overflow.
 
-Responsive web only. Branding/logo/colors await company assets; no invented brand identity. Build accessible components and coherent navigation.
+Responsive web only. The company logo is not reproduced. Final colors await company assets. Build accessible components and coherent navigation.
 
 ## Shared UI
 - Desktop: sidebar/navigation, top bar with account/notifications, filtered data tables, clear detail pages and event history.

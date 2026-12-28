@@ -9,12 +9,12 @@ export async function signIn(_: string, form: FormData) {
   const loginKey = form.get("loginKey"),
     password = form.get("password");
   if (typeof loginKey !== "string" || !loginKey.trim())
-    return "Enter your login ID.";
+    return "Enter your login ID or email.";
   if (!password) return "Enter your password.";
   try {
     const token = await authenticate({ loginKey, password });
     if (!token)
-      return "Sign-in failed. Check your login ID and password or try again later.";
+      return "Sign-in failed. Check your login ID or email and your password, or try again later.";
     (await cookies()).set(cookieName, token, cookieOptions);
   } catch {
     return "Sign-in is temporarily unavailable. Please try again later.";
