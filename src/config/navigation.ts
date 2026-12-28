@@ -1,18 +1,11 @@
 import "server-only";
-import type { Identity, Grant } from "@/features/auth/identity";
+import type { Identity } from "@/features/auth/identity";
 import {
   engineerPlants,
   hasAccountAccess,
   permits,
   directoryScope,
 } from "@/features/auth/server/policy";
-export const roles: Record<Grant["role"], string> = {
-  APPLICATION_ADMIN: "Application Administrator",
-  PLANT_ADMIN: "Plant Admin",
-  FIELD_ENGINEER: "Field Engineer",
-  PLANT_TEAM: "Plant Team",
-  BRC: "BRC",
-};
 const basePages = [
   { title: "Home", href: "/" },
   { title: "Account", href: "/account" },

@@ -1,5 +1,6 @@
 import "server-only";
-import { loginSchema, employeeSchema } from "../schemas";
+import { RuleError } from "@/features/admin/schemas";
+import { loginSchema, employeeSchema, passwordSchema } from "../schemas";
 import { z } from "zod";
 import { digestToken, issueSession } from "./session";
 import { hashPassword, verifyPassword } from "./password";
@@ -68,6 +69,52 @@ export async function logout(token?: string) {
   if (digest) await repo.revokeSession(digest);
 }
 
+// Returns the token of a fresh session. Every earlier session of this person ends.
+export async function changeOwnPassword(token: string, input: unknown) {
+  const user = await currentEmployee(token);
+  if (!user) throw new RuleError("Sign in again to change your password.");
+  const { current, password, repeat } = passwordSchema.parse(input);
+  if (password !== repeat)
+    throw new RuleError("The new passwords do not match.");
+  if (password === current)
+    throw new RuleError("Choose a password you are not using now.");
+  const account = await repo.ownCredentials(user.id);
+  const release = reserveAttempt(account.loginKey);
+  if (!release)
+    throw new RuleError("Too many attempts. Wait a minute and try again.");
+  try {
+    // Guessing here counts against the same budget as signing in.
+    if (!(await allowance(bucket(account.loginKey), 5)))
+      throw new RuleError("Too many attempts. Wait a minute and try again.");
+    if (!(await verifyPassword(current, account.passwordHash)))
+      throw new RuleError("Your current password is not correct.");
+    const verifier = await hashPassword(password);
+    const session = issueSession();
+    return await repo.transaction(async (tx) => {
+      if (
+        !(await repo.replacePassword(
+          tx,
+          digestToken(token)!,
+          account.passwordHash,
+          verifier,
+        )) ||
+        !(await repo.persistSession(
+          tx,
+          user.id,
+          account.loginKey,
+          verifier,
+          session.tokenDigest,
+          session.expiresAt,
+        ))
+      )
+        throw new RuleError("Sign in again to change your password.");
+      await repo.audit(tx, "employee.password.changed", user.id, user.id);
+      return session.token;
+    });
+  } finally {
+    release();
+  }
+}
 export async function administrator(token: string, tx?: repo.Transaction) {
   const digest = digestToken(token);
   const actor = digest ? await repo.sessionOwner(digest, tx) : null;

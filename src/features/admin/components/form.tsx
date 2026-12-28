@@ -78,7 +78,7 @@ export function AdminForm({
             key="submit"
             type="submit"
             disabled={pending}
-            className={tone === "danger" ? "danger" : "primary"}
+            className={confirm && tone === "secondary" ? "primary" : tone}
           >
             {pending
               ? "Saving…"

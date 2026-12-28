@@ -1,6 +1,6 @@
 # GreenFuel CRM handoff
 
-**Phase 25B** The workflow has no dead ends and the interface is task based. Apply 0019_decisions before running the app. Start with WORKFLOW.md and DESIGN_SYSTEM.md. The next action for every stage is defined in src/features/journey/steps.ts.
+**Phase 25B** The workflow has no dead ends and the interface is task based. Apply 0019_decisions and 0020_own_password before running the app. scripts/migrate-decisions.ps1 applies both. Start with WORKFLOW.md and DESIGN_SYSTEM.md. The next action for every stage is defined in src/features/journey/steps.ts.
 
 **[Phase 26A](PRODUCTION_RUNBOOK.md)** Phase 25 acceptance remains operator-led. Collect sanitized discovery next. Phase 26B requires separate authorization. No production operations performed.
 

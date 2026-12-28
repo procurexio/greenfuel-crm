@@ -178,6 +178,45 @@ export async function revokeSession(tokenDigest: string) {
     if (result.count) await audit(tx, "session.logout", session.userId);
   });
 }
+export function ownCredentials(id: string) {
+  return database().appUser.findUniqueOrThrow({
+    where: { id },
+    select: { loginKey: true, passwordHash: true },
+  });
+}
+// Runs as the table owner. The application role itself cannot write a password.
+export async function replacePassword(
+  tx: Transaction,
+  digest: string,
+  current: string,
+  next: string,
+) {
+  const [row] = await tx.$queryRaw<
+    { changed: boolean }[]
+  >`SELECT change_own_password(${digest},${current},${next}) AS changed`;
+  return row.changed;
+}
+export function ownProfile(tx: Transaction, id: string) {
+  return tx.appUser.findUniqueOrThrow({
+    where: { id },
+    select: { loginKey: true, email: true, createdAt: true },
+  });
+}
+export function liveSessions(tx: Transaction, userId: string) {
+  return tx.authSession.findMany({
+    where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+    select: { id: true, tokenDigest: true, createdAt: true, expiresAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+export function endSessions(
+  tx: Transaction,
+  userId: string,
+  keep: string,
+  id: string | null = null,
+) {
+  return tx.$executeRaw`UPDATE auth_session SET revoked_at=greatest(clock_timestamp(),created_at) WHERE user_id=${userId}::uuid AND token_digest<>${keep} AND revoked_at IS NULL AND (${id}::uuid IS NULL OR id=${id}::uuid)`;
+}
 export function newEmployee(tx: Transaction, data: Prisma.AppUserCreateInput) {
   return tx.appUser.create({ data, select: { id: true } });
 }

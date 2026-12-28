@@ -1,4 +1,4 @@
-import { roles } from "@/config/navigation";
+import { roleNames as roles } from "@/config/roles";
 import { AdminForm } from "@/features/admin/components/form";
 import { Card } from "@/components/ui/card";
 import { saveEmployee } from "@/app/administration/employees/actions";

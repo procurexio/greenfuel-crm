@@ -27,6 +27,13 @@
   --radius: 0.625rem;
 }
 @layer base {
+  /* Text size chosen in Settings. Everything is sized in rem, so spacing follows. */
+  html:has([data-text="large"]) {
+    font-size: 112.5%;
+  }
+  html:has([data-text="largest"]) {
+    font-size: 125%;
+  }
   * {
     @apply border-border;
   }

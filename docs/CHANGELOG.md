@@ -6,6 +6,8 @@ Fixed workflow dead ends for unknown, mismatched and unlinked serials, repair re
 
 Employees can sign in with a login ID or an email address. Emails must be unique among active employees. Added the CRM logo and browser icons. No migration for these two changes.
 
+Added the profile menu with profile, password change, sign-ins and settings. Moved Sign out into it. Requires migration 0020_own_password. Queries inside a transaction now run in order, which removes the pg client.query() deprecation warning.
+
 **[Phase 26A](PRODUCTION_RUNBOOK.md)** Added Windows operations templates, stricter production environment checks and a shared PostgreSQL login budget. No migration required.
 
 ## U25 demonstration

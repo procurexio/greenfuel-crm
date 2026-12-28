@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { roles } from "@/config/navigation";
+import { roleNames as roles } from "@/config/roles";
 import {
   Directory,
   History,

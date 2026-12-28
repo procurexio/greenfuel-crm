@@ -11,6 +11,13 @@ const names: Record<string, string> = {
   "Product Models": "Product models",
   "Product Units": "Product units",
 };
+export function initials(name: string) {
+  const words = name.split(/\s+/).filter(Boolean);
+  return [words[0], words.length > 1 ? words[words.length - 1] : ""]
+    .map((w) => Array.from(w ?? "")[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
 export function pageName(page: string) {
   return names[page] ?? page;
 }

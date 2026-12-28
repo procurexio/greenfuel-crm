@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Workspace } from "@/components/layout/workspace";
+import { Tabs } from "@/components/ui/tabs";
 import { cookieName } from "@/features/auth/server/config";
 import { directoryScope } from "@/features/auth/server/policy";
 import { viewer } from "@/features/auth/server/viewer";
@@ -10,25 +11,6 @@ import { dashboard } from "@/features/dashboards/service";
 import { Dashboard } from "@/features/dashboards/view";
 import { work } from "@/features/journey/repository";
 import { Board } from "@/features/journey/board";
-function Tab({
-  href,
-  current,
-  children,
-}: {
-  href: string;
-  current: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={current ? "page" : undefined}
-      className="flex min-h-11 items-center border-b-2 border-transparent px-1 font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
-    >
-      {children}
-    </Link>
-  );
-}
 export default async function Home({
   searchParams,
 }: {
@@ -49,14 +31,13 @@ export default async function Home({
   return (
     <Workspace page="Home">
       {oversees && (
-        <nav aria-label="Home" className="flex gap-6 border-b">
-          <Tab href="/" current={!overview}>
-            To do
-          </Tab>
-          <Tab href="/?view=overview" current={overview}>
-            Overview
-          </Tab>
-        </nav>
+        <Tabs
+          label="Home"
+          items={[
+            { title: "To do", href: "/", current: !overview },
+            { title: "Overview", href: "/?view=overview", current: overview },
+          ]}
+        />
       )}
       {tasks ? (
         <Board data={tasks} />

@@ -67,7 +67,7 @@ $argsDb=@{DbHost=$dns;Commit=$commit;Psql=$psql}
 .\deployment\windows\migrate.ps1 @argsDb -Operation status
 ~~~
 
-Initial status may exit nonzero. Investigate and confirm only expected pending migrations 0001 through 0019. Review SQL and checksums against release. After separate approval run the deploy line once. Require successful status and compare all migration names, hashes, completion and rollback flags before grants. The wrapper clears PGSSL variables.
+Initial status may exit nonzero. Investigate and confirm only expected pending migrations 0001 through 0020. Review SQL and checksums against release. After separate approval run the deploy line once. Require successful status and compare all migration names, hashes, completion and rollback flags before grants. The wrapper clears PGSSL variables.
 
 ~~~powershell
 .\deployment\windows\migrate.ps1 @argsDb -Operation deploy

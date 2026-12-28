@@ -22,3 +22,8 @@ export const employeeSchema = loginSchema.extend({
   role: z.enum(["PLANT_ADMIN", "FIELD_ENGINEER", "PLANT_TEAM", "BRC"]),
   plantId: z.uuid(),
 });
+export const passwordSchema = z.object({
+  current: z.string().min(1).max(256),
+  password: employeeSchema.shape.password,
+  repeat: z.string().max(256),
+});

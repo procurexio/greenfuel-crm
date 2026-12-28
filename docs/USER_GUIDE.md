@@ -2,6 +2,8 @@
 
 Sign in with your own login ID or email address and your password. **My work** lists what needs you now. Open a case and follow the green **Your next step** panel. When the panel says someone else has the case, there is nothing for you to do. Never share passwords or dealer QR links.
 
+Open the menu at the top right for your profile, password, sign-ins, settings and **Sign out**. Change the first password you are given. Changing it signs out your other devices. Settings holds the text size and the page that opens after you sign in. They are kept on that device.
+
 ## Plant Admin
 
 My work is sorted into groups. Work from top to bottom.

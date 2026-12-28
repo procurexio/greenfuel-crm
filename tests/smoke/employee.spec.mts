@@ -99,7 +99,10 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
         await expect(
           page.getByRole("heading", { name: "Account" }),
         ).toBeVisible();
-        if (w === 320) await expect(page.getByRole("navigation")).toBeHidden();
+        if (w === 320)
+          await expect(
+            page.getByRole("navigation", { name: "Workspace" }),
+          ).toBeHidden();
         await page.goto("/");
       } else await expect(page.getByRole("navigation")).toBeVisible();
     }
@@ -113,6 +116,7 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
     ).toBe(true);
     await page.goto("/login");
     await expect(page).toHaveURL("http://127.0.0.1:3187/");
+    await page.getByRole("button", { name: /^Profile menu/ }).click();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login$/);
     if (cookie) await context.addCookies([cookie]);

@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Own account
+
+Every employee can view their own profile and access, change their own password after entering the current one, and end their own other sign-ins. Name, email and login ID stay with administrators.
+
 ## Phase 25B
 
 Serial decisions, repair decisions and another-visit requests need complaints.assign at the owning plant. Cancellation and settlement need complaints.close. BRC reports delivery problems with delivery.record. IT keeps read-only oversight and cannot record any of them. The My work list uses the same grants and shows only cases the signed-in person may open.

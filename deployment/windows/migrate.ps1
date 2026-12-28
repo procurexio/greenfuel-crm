@@ -11,9 +11,9 @@ if($LASTEXITCODE -or $head -cne $Commit){throw 'Release mismatch'}
 $dirty=git status --porcelain
 if($LASTEXITCODE -or $dirty -or (Get-ChildItem -Force -Filter '.env*' | Where-Object Name -NotMatch '\.example$')){throw 'Require clean release without dotenv files'}
 $files=@(Get-ChildItem prisma/migrations -Directory | Sort-Object Name)
-if($files.Count -ne 19 -or $files[-1].Name -cne '0019_decisions'){throw 'Unapproved history'}
+if($files.Count -ne 20 -or $files[-1].Name -cne '0020_own_password'){throw 'Unapproved history'}
 $role='greenfuel_prod_migrator'
-$target="$Operation@$DbHost/greenfuel_prod/0019_decisions"
+$target="$Operation@$DbHost/greenfuel_prod/0020_own_password"
 if((Read-Host "After authorization and recovery review type $target") -cne $target){throw 'Cancelled'}
 try{
  $env:PGSSLMODE='verify-full'

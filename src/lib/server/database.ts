@@ -1,5 +1,5 @@
 import "server-only";
-import { PrismaPg } from "@prisma/adapter-pg";
+import { OrderedPg } from "./ordered-adapter";
 import { PrismaClient } from "@/generated/prisma/client";
 import { runtimeDatabase, connectionOptions } from "@/config/environment";
 
@@ -12,7 +12,7 @@ export function database() {
   if (local.greenfuelDb && local.greenfuelDb.address !== address)
     throw new Error("Database configuration changed. Restart required.");
   if (!local.greenfuelDb) {
-    const adapter = new PrismaPg(
+    const adapter = new OrderedPg(
       connectionOptions(address, process.env.CRM_ENV === "production"),
     );
     local.greenfuelDb = { address, client: new PrismaClient({ adapter }) };
