@@ -4,7 +4,7 @@ Read this first for what works today and what is next. Older phase logs are in G
 
 ## Now: Phase 25D, 29 December 2026
 
-On main after 9d8f8a1, not committed. Built, not yet accepted by GreenFuel.
+On main after 8040d4b. Paging is not committed yet. Built, not yet accepted by GreenFuel.
 
 - Job sheet, GRN and delivery challan as A4 pages for print or PDF.
 - Visit calendar for engineers, Plant Admins and IT.
@@ -12,6 +12,7 @@ On main after 9d8f8a1, not committed. Built, not yet accepted by GreenFuel.
 - Serial number scanning where the browser has a barcode reader (Chrome on Android).
 - Activity log for IT and, for their own plants, Plant Admins.
 - Security headers, limits per person, new Nginx limits.
+- Paging on every list, with two shared components.
 
 Migration 0022_customer_care is needed. The app does not work without it.
 

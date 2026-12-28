@@ -19,7 +19,7 @@ scripts\test-access.ps1 -Suite Cases
 | Mail, Outbox | Email routing, delivery, retries. Mock transport only |
 | Throttle, Signin | Login limit, login ID or email, password change, invitation and reset links, own sessions |
 | Cases | Photos, notes, search and bell: who may see and add, file names, limits, changed files |
-| Customer | Tracking and rating links, customer emails, calendar, activity log, printed papers |
+| Customer | Tracking and rating links, customer emails, calendar, activity log, printed papers, paging of long lists |
 | Admin | All of the above plus the administration screens in Edge. Build first |
 | Browser | Sign-in, menu and sign-out in Edge |
 | Database | Single use on a fresh, empty test database. Never run it on the retained one |

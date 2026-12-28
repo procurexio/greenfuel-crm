@@ -2,9 +2,13 @@ import { searchCases } from "@/features/cases/service";
 import { limit } from "@/lib/server/limit";
 import { respond } from "@/lib/server/respond";
 export function GET(request: Request) {
-  const q = new URL(request.url).searchParams.get("q");
+  const { searchParams } = new URL(request.url);
   return respond(async (token) => {
     await limit("search", token, 120);
-    return searchCases(token, q);
+    return searchCases(
+      token,
+      searchParams.get("q"),
+      searchParams.get("page") ?? undefined,
+    );
   });
 }

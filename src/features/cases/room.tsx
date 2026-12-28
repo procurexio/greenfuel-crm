@@ -1,3 +1,4 @@
+import { Paged } from "@/components/ui/paged";
 import { Panel } from "@/components/ui/panel";
 import { stamp } from "@/lib/time";
 import { NoteForm } from "./note-form";
@@ -19,7 +20,11 @@ export function CaseRoom({ room }: { room: Room }) {
         }
       >
         {room.photos.length ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <Paged
+            label="Photos"
+            size={12}
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+          >
             {room.photos.map((p) => {
               const name = photoKinds[p.kind as PhotoKind];
               return (
@@ -50,7 +55,7 @@ export function CaseRoom({ room }: { room: Room }) {
                 </li>
               );
             })}
-          </ul>
+          </Paged>
         ) : (
           <p className="hint">No photos yet.</p>
         )}
@@ -60,7 +65,13 @@ export function CaseRoom({ room }: { room: Room }) {
       </Panel>
       <Panel title="Notes">
         {room.notes.length ? (
-          <ul className="grid gap-3">
+          <Paged
+            // Starts again at the newest note after one is added.
+            key={room.notes.length}
+            latest
+            label="Notes"
+            className="grid gap-3"
+          >
             {room.notes.map((n) => (
               <li
                 key={n.id}
@@ -78,7 +89,7 @@ export function CaseRoom({ room }: { room: Room }) {
                 <p className="mt-1 whitespace-pre-wrap">{n.body}</p>
               </li>
             ))}
-          </ul>
+          </Paged>
         ) : (
           <p className="hint">
             {room.canWrite

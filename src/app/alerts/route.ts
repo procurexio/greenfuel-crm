@@ -2,9 +2,10 @@ import { alerts, markRead } from "@/features/alerts/service";
 import { drainLater } from "@/features/tracking/service";
 import { readBody, sameOrigin } from "@/lib/server/body";
 import { respond } from "@/lib/server/respond";
-export function GET() {
+export function GET(request: Request) {
+  const page = new URL(request.url).searchParams.get("page") ?? undefined;
   return respond(async (token) => {
-    const result = await alerts(token);
+    const result = await alerts(token, page);
     // Someone is signed in, so waiting messages to customers can go out now.
     drainLater();
     return result;

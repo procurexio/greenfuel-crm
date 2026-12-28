@@ -1,21 +1,31 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Alert } from "@/features/alerts/schemas";
+import type { Alerts } from "@/features/alerts/schemas";
 import { stamp } from "@/lib/time";
 const every = 60_000;
 export function AlertBell() {
   const [open, setOpen] = useState(false);
-  const [data, setData] = useState<{ unread: number; items: Alert[] } | null>(
-    null,
-  );
+  const [data, setData] = useState<Alerts | null>(null);
+  // The page the reader is on. The timer keeps it fresh.
+  const page = useRef(1);
+  const list = useRef<HTMLUListElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const refresh = useCallback(async () => {
+    const asked = page.current;
     // Keep the last list if the connection drops for a moment.
-    const answer = await fetch("/alerts").catch(() => null);
-    if (answer?.ok) setData(await answer.json());
+    const answer = await fetch("/alerts?page=" + asked).catch(() => null);
+    if (!answer?.ok) return;
+    const next = await answer.json();
+    // A slow answer for a page that was left does not replace the new one.
+    if (asked === page.current) setData(next);
   }, []);
+  async function go(to: number) {
+    page.current = to;
+    await refresh();
+    list.current?.scrollTo(0, 0);
+  }
   useEffect(() => {
     const look = () => {
       if (document.visibilityState === "visible") void refresh();
@@ -41,6 +51,7 @@ export function AlertBell() {
     setData(
       (d) =>
         d && {
+          ...d,
           unread: id
             ? d.unread - Number(d.items.some((i) => i.id === id && !i.read))
             : 0,
@@ -81,7 +92,7 @@ export function AlertBell() {
         aria-controls="alerts"
         onClick={() => {
           setOpen(!open);
-          if (!open) void refresh();
+          if (!open) void go(1);
         }}
         className="relative grid size-11 cursor-pointer place-items-center rounded-full hover:bg-muted aria-expanded:bg-muted"
       >
@@ -107,7 +118,7 @@ export function AlertBell() {
       {open && (
         <div
           id="alerts"
-          className="absolute top-full right-4 left-4 z-40 mt-2 grid max-h-[min(32rem,75dvh)] grid-rows-[auto_minmax(0,1fr)] rounded-2xl border bg-white shadow-[0_18px_50px_#123c2c26] sm:right-0 sm:left-auto sm:w-96"
+          className="absolute top-full right-4 left-4 z-40 mt-2 grid max-h-[min(32rem,75dvh)] grid-rows-[auto_minmax(0,1fr)_auto] rounded-2xl border bg-white shadow-[0_18px_50px_#123c2c26] sm:right-0 sm:left-auto sm:w-96"
         >
           <div className="flex min-h-14 items-center justify-between gap-3 border-b px-4">
             <p className="font-semibold">Notifications</p>
@@ -122,7 +133,7 @@ export function AlertBell() {
             )}
           </div>
           {data?.items.length ? (
-            <ul className="divide-y overflow-y-auto">
+            <ul ref={list} className="divide-y overflow-y-auto">
               {data.items.map((i) => (
                 <li key={i.id}>
                   <Link
@@ -167,6 +178,30 @@ export function AlertBell() {
             <p className="p-6 text-center text-sm text-muted-foreground">
               {data ? "Nothing new. You are up to date." : "Loading…"}
             </p>
+          )}
+          {data && (data.more || data.page > 1) && (
+            <nav
+              aria-label="Notification pages"
+              className="flex items-center justify-between gap-3 border-t p-3 text-sm"
+            >
+              <button
+                type="button"
+                className="secondary"
+                disabled={data.page === 1}
+                onClick={() => void go(data.page - 1)}
+              >
+                Newer
+              </button>
+              <span aria-live="polite">Page {data.page}</span>
+              <button
+                type="button"
+                className="secondary"
+                disabled={!data.more}
+                onClick={() => void go(data.page + 1)}
+              >
+                Older
+              </button>
+            </nav>
           )}
         </div>
       )}

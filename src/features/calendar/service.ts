@@ -8,6 +8,7 @@ import {
   requireAccess,
 } from "../auth/server/policy";
 import { transaction } from "../auth/server/repository";
+import { size } from "../admin/schemas";
 import { person } from "../cases/service";
 const day = 86_400_000;
 export const shift = (date: string, days: number) =>
@@ -24,6 +25,7 @@ export function calendar(token: string, input: unknown) {
       .object({
         week: z.iso.date().optional().catch(undefined),
         plantId: z.uuid().optional().catch(undefined),
+        page: z.coerce.number().int().min(1).max(1000).catch(1),
       })
       .parse(input);
     const scope = directoryScope(actor, "complaints.read");
@@ -45,7 +47,7 @@ export function calendar(token: string, input: unknown) {
     requireAccess(!f.plantId || plants.some((p) => p.id === f.plantId));
     const plantId = f.plantId ?? plants.at(0)?.id;
     // An administrator sees the engineers of one plant. An engineer sees only their own days.
-    const engineers = scope
+    const found = scope
       ? await tx.appUser.findMany({
           where: {
             active: true,
@@ -54,10 +56,12 @@ export function calendar(token: string, input: unknown) {
             },
           },
           select: { id: true, displayName: true },
-          orderBy: { displayName: "asc" },
-          take: 100,
+          orderBy: [{ displayName: "asc" }, { id: "asc" }],
+          skip: (f.page - 1) * size,
+          take: size + 1,
         })
       : [{ id: actor.id, displayName: actor.displayName }];
+    const engineers = found.slice(0, size);
     const range = { gte: new Date(days[0]), lte: new Date(days[6]) };
     const visits = await tx.fieldVisit.findMany({
       where: {
@@ -127,12 +131,12 @@ export function calendar(token: string, input: unknown) {
             ? null
             : "/my-complaints?id=" + c.id,
       };
-      const found = [];
+      const items = [];
       const on = (date: Date | null) => date?.toISOString().slice(0, 10) ?? "";
       if (v.kind !== "report") {
         // An earlier date that was moved is no longer a visit.
         if (latest)
-          found.push({
+          items.push({
             ...common,
             key: v.id,
             date: on(v.plannedDate),
@@ -141,7 +145,7 @@ export function calendar(token: string, input: unknown) {
           });
       } else {
         if (days.includes(on(v.actualDate)))
-          found.push({
+          items.push({
             ...common,
             key: v.id,
             date: on(v.actualDate),
@@ -154,7 +158,7 @@ export function calendar(token: string, input: unknown) {
           c.status === "FOLLOW_UP" &&
           days.includes(on(v.followUp))
         )
-          found.push({
+          items.push({
             ...common,
             key: v.id + "-next",
             date: on(v.followUp),
@@ -162,7 +166,7 @@ export function calendar(token: string, input: unknown) {
             state: "planned" as const,
           });
       }
-      return found;
+      return items;
     });
     return {
       today,
@@ -172,6 +176,8 @@ export function calendar(token: string, input: unknown) {
       plants,
       plantId,
       oversees: !!scope,
+      page: f.page,
+      more: found.length > size,
       engineers,
       entries,
       full: visits.length === limit,

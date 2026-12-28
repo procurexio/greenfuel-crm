@@ -11,8 +11,14 @@ import {
 } from "../auth/server/policy";
 import { identities } from "../complaints/identity-repository";
 import { plantDay } from "@/lib/time";
-import { nextStep, type Facts, type Owner, type Step } from "./steps";
-const limit = 200;
+import { z } from "zod";
+import {
+  batchSize,
+  nextStep,
+  type Facts,
+  type Owner,
+  type Step,
+} from "./steps";
 const select = {
   id: true,
   reference: true,
@@ -175,7 +181,9 @@ const stages: Record<Owner, string[]> = {
     "REPAIR_REVIEW",
   ],
 };
-export function work(token: string) {
+export function work(token: string, input?: unknown) {
+  const batch = z.coerce.number().int().min(1).max(1000).catch(1).parse(input);
+  const skip = (batch - 1) * batchSize;
   return transaction(async (tx) => {
     const digest = digestToken(token);
     const actor = digest ? await sessionOwner(digest, tx) : null;
@@ -208,15 +216,16 @@ export function work(token: string) {
           }),
         },
         orderBy: [{ registeredAt: "asc" }, { id: "asc" }],
-        take: limit + 1,
+        skip,
+        take: batchSize + 1,
         select: { id: true },
       });
-      const list = rows.slice(0, limit).map((r) => r.id);
+      const list = rows.slice(0, batchSize).map((r) => r.id);
       const known = await journeys(tx, list);
       const items = list.map((id) => known.get(id)!);
       desks.push({
         owner,
-        more: rows.length > limit,
+        more: rows.length > batchSize,
         mine: items.filter((i) => i.step?.owner === owner),
         waiting: items.filter(
           (i) => i.step && i.step.owner !== owner && owner !== "Admin",
@@ -226,8 +235,9 @@ export function work(token: string) {
     const catalog = scope?.global
       ? await tx.complaint.findMany({
           where: { identification: "Pending model", status: { not: "CLOSED" } },
-          orderBy: { registeredAt: "asc" },
-          take: 50,
+          orderBy: [{ registeredAt: "asc" }, { id: "asc" }],
+          skip,
+          take: batchSize + 1,
           select: {
             id: true,
             reference: true,
@@ -242,8 +252,10 @@ export function work(token: string) {
       name: actor.displayName,
       now: now.getTime(),
       today: plantDay(now),
+      batch,
       desks,
-      catalog,
+      moreCatalog: (catalog?.length ?? 0) > batchSize,
+      catalog: catalog?.slice(0, batchSize) ?? null,
     };
   });
 }

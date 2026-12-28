@@ -5,7 +5,7 @@ import { smtp } from "@/lib/server/email/transport";
 import { allowance } from "@/lib/server/allowance";
 import { limit } from "@/lib/server/limit";
 import { database } from "@/lib/server/database";
-import { RuleError } from "../admin/schemas";
+import { RuleError, size } from "../admin/schemas";
 import { loginSchema } from "../auth/schemas";
 import { hashPassword } from "../auth/server/password";
 import {
@@ -212,7 +212,8 @@ export async function linkOwner(token: unknown) {
   return link && { ...link.user, invited: link.purpose === "invite" };
 }
 // For the notifications page: what happened to recent password emails.
-export function passwordMails(token: string) {
+export function passwordMails(token: string, input?: unknown) {
+  const page = z.coerce.number().int().min(1).max(10000).catch(1).parse(input);
   return transaction(async (tx) => {
     const { scope } = await directoryActor(token, "complaints.read", tx);
     const rows = await tx.auditEvent.findMany({
@@ -221,7 +222,8 @@ export function passwordMails(token: string) {
         ...(!scope.global && { plantId: { in: scope.ids } }),
       },
       orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
-      take: 20,
+      skip: (page - 1) * size,
+      take: size + 1,
       select: {
         id: true,
         action: true,
@@ -230,13 +232,17 @@ export function passwordMails(token: string) {
         actor: { select: { displayName: true } },
       },
     });
-    return rows.map((r) => ({
-      id: r.id,
-      at: r.occurredAt,
-      to: r.subject?.displayName,
-      by: r.actor?.displayName ?? "Forgot password page",
-      outcome: r.action.slice(mailAudit.length) as MailOutcome,
-    }));
+    return {
+      page,
+      more: rows.length > size,
+      rows: rows.slice(0, size).map((r) => ({
+        id: r.id,
+        at: r.occurredAt,
+        to: r.subject?.displayName,
+        by: r.actor?.displayName ?? "Forgot password page",
+        outcome: r.action.slice(mailAudit.length) as MailOutcome,
+      })),
+    };
   });
 }
 const expired = "This link has expired or was already used. Ask for a new one.";

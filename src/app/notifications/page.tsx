@@ -1,3 +1,5 @@
+import { Pager } from "@/components/ui/list";
+import { Paged } from "@/components/ui/paged";
 import Link from "next/link";
 import { Workspace } from "@/components/layout/workspace";
 import { adminToken } from "@/features/admin/server";
@@ -22,10 +24,11 @@ export default async function Page({
 }: {
   searchParams: Promise<Params>;
 }) {
+  const params = await searchParams;
   const token = await adminToken("complaints.read");
   const { global, f, policies, customers, rows, more, invalidFilters } =
-    await deliveries(token, await searchParams);
-  const passwords = await passwordMails(token);
+    await deliveries(token, params);
+  const passwords = await passwordMails(token, params.mails);
   const state = mailState();
   const link = (page: number) =>
     "/notifications?" + new URLSearchParams({ ...f, page: String(page) });
@@ -53,11 +56,11 @@ export default async function Page({
       )}
       <Fold
         title="Invitations and password resets"
-        note={passwords.length || "None yet"}
-        open={passwords.length > 0}
+        note={passwords.rows.length ? undefined : "None yet"}
+        open={passwords.rows.length > 0}
       >
         <ul className="divide-y text-sm">
-          {passwords.map((p) => (
+          {passwords.rows.map((p) => (
             <li
               key={p.id}
               className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3"
@@ -79,6 +82,13 @@ export default async function Page({
             </li>
           ))}
         </ul>
+        <Pager
+          stay
+          label="Password email pages"
+          page={passwords.page}
+          more={passwords.more}
+          link={(n) => link(f.page) + "&mails=" + n}
+        />
       </Fold>
       <Panel title="Emails to customers and dealers">
         <p className="text-sm">
@@ -119,34 +129,36 @@ export default async function Page({
           Sending also requires a separately enabled worker. New routes need
           business approval before activation.
         </p>
-        {policies.map((e) => (
-          <div
-            className="flex flex-wrap items-center justify-between gap-3 border-t py-3"
-            key={e.type}
-          >
-            <div>
-              <strong>{e.title}</strong>
-              <p className="text-sm">
-                {e.roles.join(", ")} · {e.on ? "Enabled" : "Disabled"}
-              </p>
-              <p className="text-sm text-muted-foreground">{e.copy}</p>
+        <Paged as="div" label="Event policies">
+          {policies.map((e) => (
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 border-t py-3"
+              key={e.type}
+            >
+              <div>
+                <strong>{e.title}</strong>
+                <p className="text-sm">
+                  {e.roles.join(", ")} · {e.on ? "Enabled" : "Disabled"}
+                </p>
+                <p className="text-sm text-muted-foreground">{e.copy}</p>
+              </div>
+              {global && e.type !== "escalation.raise" && (
+                <AdminForm
+                  action={update}
+                  label={e.on ? "Disable" : "Enable"}
+                  confirm={"Confirm policy change for " + e.title + "?"}
+                >
+                  <input
+                    type="hidden"
+                    name="action"
+                    value={e.on ? "disable" : "enable"}
+                  />
+                  <input type="hidden" name="type" value={e.type} />
+                </AdminForm>
+              )}
             </div>
-            {global && e.type !== "escalation.raise" && (
-              <AdminForm
-                action={update}
-                label={e.on ? "Disable" : "Enable"}
-                confirm={"Confirm policy change for " + e.title + "?"}
-              >
-                <input
-                  type="hidden"
-                  name="action"
-                  value={e.on ? "disable" : "enable"}
-                />
-                <input type="hidden" name="type" value={e.type} />
-              </AdminForm>
-            )}
-          </div>
-        ))}
+          ))}
+        </Paged>
       </details>
       {invalidFilters && (
         <p role="alert">
@@ -236,10 +248,7 @@ export default async function Page({
           </article>
         ))}
       </div>
-      <div className="flex gap-4">
-        {f.page > 1 && <Link href={link(f.page - 1)}>Previous</Link>} Page{" "}
-        {f.page} {more && <Link href={link(f.page + 1)}>Next</Link>}
-      </div>
+      <Pager page={f.page} more={more} link={link} />
     </Workspace>
   );
 }

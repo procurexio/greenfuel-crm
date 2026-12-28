@@ -150,7 +150,13 @@ export function Catalog({
           </>
         )}
       </Card>
-      {manage && model && <History events={events} />}
+      {manage && model && (
+        <History
+          events={events}
+          page={filters.log}
+          path={path + "?id=" + model.id}
+        />
+      )}
     </>
   );
 }

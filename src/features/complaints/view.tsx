@@ -1,3 +1,4 @@
+import { Paged } from "@/components/ui/paged";
 import type { ReactNode } from "react";
 import { activeKinds, delayed } from "../sla/clock";
 import { VerifyCustomer, VerifyProduct } from "../dealer-intake/verification";
@@ -529,15 +530,19 @@ function Case({ data, row: r }: { data: Listing; row: Row }) {
           />
         </Fold>
       )}
-      {r.repeats.map((child) => (
-        <Link
-          className="font-semibold text-primary hover:underline"
-          href={"/complaints?id=" + child.id}
-          key={child.id}
-        >
-          Repeat complaint {child.reference}
-        </Link>
-      ))}
+      {r.repeats.length > 0 && (
+        <Paged as="div" label="Repeat complaints" className="grid gap-2">
+          {r.repeats.map((child) => (
+            <Link
+              className="font-semibold text-primary hover:underline"
+              href={"/complaints?id=" + child.id}
+              key={child.id}
+            >
+              Repeat complaint {child.reference}
+            </Link>
+          ))}
+        </Paged>
+      )}
       {!global &&
         engineer?.mail &&
         ["SKIPPED", "FAILED"].includes(engineer.mail.status) && (

@@ -19,14 +19,14 @@ export default async function Home({
   const token = (await cookies()).get(cookieName)?.value;
   const user = await viewer();
   if (!token || !user) redirect("/login");
-  const { view, ...filters } = await searchParams;
+  const { view, batch, ...filters } = await searchParams;
   // Numbers and charts are for people who oversee a plant. Everyone else sees only their work.
   const oversees = !!directoryScope(user, "complaints.read");
   const overview =
     oversees && (view === "overview" || Object.keys(filters).length > 0);
   const [data, tasks] = await Promise.all([
     overview ? dashboard(token, filters).catch(() => null) : null,
-    overview ? null : work(token).catch(() => null),
+    overview ? null : work(token, batch).catch(() => null),
   ]);
   return (
     <Workspace page="Home">

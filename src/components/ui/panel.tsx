@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Paged } from "./paged";
 import { cn } from "@/lib/utils";
 export function Panel({
   title,
@@ -145,7 +146,7 @@ export type Event = {
 export function Timeline({ events }: { events: Event[] }) {
   if (!events.length) return <p className="hint">Nothing recorded yet.</p>;
   return (
-    <ol className="grid min-w-0">
+    <Paged as="ol" label="History" className="grid min-w-0">
       {[...events]
         .sort((a, b) => b.at.getTime() - a.at.getTime())
         .map((e) => (
@@ -164,6 +165,6 @@ export function Timeline({ events }: { events: Event[] }) {
             {e.body}
           </li>
         ))}
-    </ol>
+    </Paged>
   );
 }

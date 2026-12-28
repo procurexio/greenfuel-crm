@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Pager } from "@/components/ui/list";
+import { describe } from "@/features/activity/schemas";
 import { size } from "../schemas";
 import { stamp } from "@/lib/time";
 export function Status({ active }: { active: boolean }) {
@@ -105,21 +107,9 @@ export function Directory({
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
           <span>
-            {count} {count === 1 ? "record" : "records"} · Page {page} of{" "}
-            {pages}
+            {count} {count === 1 ? "record" : "records"}
           </span>
-          <div className="flex gap-2">
-            {page > 1 && (
-              <Link className="secondary" href={href(page - 1)}>
-                Previous
-              </Link>
-            )}
-            {page < pages && (
-              <Link className="secondary" href={href(page + 1)}>
-                Next
-              </Link>
-            )}
-          </div>
+          <Pager page={page} total={pages} more={page < pages} link={href} />
         </div>
       </div>
     </section>
@@ -127,8 +117,13 @@ export function Directory({
 }
 export function History({
   events,
+  page,
+  path,
   title = "Recent activity",
 }: {
+  page: number;
+  // Address of the record, ending where the page number goes.
+  path: string;
   title?: string;
   events: {
     id: string;
@@ -142,18 +137,25 @@ export function History({
       <h2 className="mb-3 font-semibold">{title}</h2>
       {!events.length && <p>No activity recorded.</p>}
       <ol className="divide-y">
-        {events.map((e) => (
+        {events.slice(0, size).map((e) => (
           <li
             key={e.id}
             className="flex flex-wrap justify-between gap-2 py-3 text-sm"
           >
-            <span className="capitalize">{e.action.replaceAll(".", " ")}</span>
+            <span>{describe(e.action)}</span>
             <span className="text-muted-foreground">
               {e.actor?.displayName} · {stamp(e.occurredAt)}
             </span>
           </li>
         ))}
       </ol>
+      <Pager
+        stay
+        label={title + " pages"}
+        page={page}
+        more={events.length > size}
+        link={(n) => path + "&log=" + n}
+      />
     </section>
   );
 }

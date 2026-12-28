@@ -17,10 +17,11 @@ export async function search(
   plant: string,
   kind: "customer" | "unit",
   value: string,
+  page = 1,
 ) {
   const token = await adminToken("complaints.read");
   try {
-    return await lookup(token, plant, kind, value);
+    return await lookup(token, plant, kind, value, page);
   } catch {
     return null;
   }

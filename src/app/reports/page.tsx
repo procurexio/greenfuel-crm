@@ -1,3 +1,4 @@
+import { Pager } from "@/components/ui/list";
 import Link from "next/link";
 import { Workspace } from "@/components/layout/workspace";
 import { adminToken } from "@/features/admin/server";
@@ -82,20 +83,13 @@ export default async function Page({
         {f.report === "monthly" && (
           <Chart data={rows.slice().reverse()} trend />
         )}
-        <Table data={rows} title={title} />
-        <div className="flex items-center gap-4">
-          {f.page > 1 && (
-            <Link className="secondary" href={url(f, { page: f.page - 1 })}>
-              Previous
-            </Link>
-          )}
-          Page {f.page}
-          {f.page * pageSize < total && (
-            <Link className="secondary" href={url(f, { page: f.page + 1 })}>
-              Next
-            </Link>
-          )}
-        </div>
+        <Table data={rows} title={title} size={pageSize} />
+        <Pager
+          page={f.page}
+          total={Math.ceil(total / pageSize)}
+          more={f.page * pageSize < total}
+          link={(page) => url(f, { page })}
+        />
       </section>
     </Workspace>
   );

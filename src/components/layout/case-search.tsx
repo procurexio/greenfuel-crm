@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { Hit } from "@/features/cases/schemas";
+import type { Hits } from "@/features/cases/schemas";
 import { Badge } from "@/components/ui/badge";
 import { Scan } from "@/components/ui/scan";
 export function CaseSearch() {
@@ -11,26 +11,28 @@ export function CaseSearch() {
   const field = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
-  const [found, setFound] = useState<{ q: string; hits: Hit[] | null }>({
-    q: "",
-    hits: [],
+  const [page, setPage] = useState(1);
+  const [found, setFound] = useState<{ key: string; result: Hits | null }>({
+    key: "",
+    result: null,
   });
   const term = q.trim();
-  const ready = found.q === term;
-  const hits = (ready && found.hits) || [];
+  const key = term + "\n" + page;
+  const ready = found.key === key;
+  const hits = (ready && found.result?.hits) || [];
   function show() {
     dialog.current?.showModal();
     field.current?.select();
   }
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
+    const press = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         show();
       }
     };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
+    document.addEventListener("keydown", press);
+    return () => document.removeEventListener("keydown", press);
   }, []);
   useEffect(() => {
     if (term.length < 2) return;
@@ -38,22 +40,22 @@ export function CaseSearch() {
     const timer = setTimeout(async () => {
       try {
         const answer = await fetch(
-          "/search?" + new URLSearchParams({ q: term }),
+          "/search?" + new URLSearchParams({ q: term, page: String(page) }),
           {
             signal: stop.signal,
           },
         );
-        setFound({ q: term, hits: answer.ok ? await answer.json() : null });
+        setFound({ key, result: answer.ok ? await answer.json() : null });
         setActive(0);
       } catch {
-        if (!stop.signal.aborted) setFound({ q: term, hits: null });
+        if (!stop.signal.aborted) setFound({ key, result: null });
       }
     }, 250);
     return () => {
       clearTimeout(timer);
       stop.abort();
     };
-  }, [term]);
+  }, [term, page, key]);
   const close = () => dialog.current?.close();
   return (
     <>
@@ -100,7 +102,10 @@ export function CaseSearch() {
               placeholder="Customer, phone, serial or complaint number"
               value={q}
               maxLength={100}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setPage(1);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                   e.preventDefault();
@@ -129,7 +134,7 @@ export function CaseSearch() {
               </p>
             ) : !ready ? (
               <p className="hint p-5">Searching…</p>
-            ) : !found.hits ? (
+            ) : !found.result ? (
               <p role="alert" className="p-5 text-sm text-red-800">
                 Search did not work. Check your connection and try again.
               </p>
@@ -169,6 +174,30 @@ export function CaseSearch() {
                   </li>
                 ))}
               </ul>
+            )}
+            {ready && found.result && (page > 1 || found.result.more) && (
+              <nav
+                aria-label="Search result pages"
+                className="flex items-center justify-between gap-3 border-t p-3 text-sm"
+              >
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={page === 1}
+                  onClick={() => setPage(page - 1)}
+                >
+                  Previous
+                </button>
+                <span aria-live="polite">Page {page}</span>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={!found.result.more}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Next
+                </button>
+              </nav>
             )}
           </div>
         </div>

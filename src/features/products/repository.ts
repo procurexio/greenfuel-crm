@@ -20,7 +20,7 @@ export async function catalog(
   const events =
     manage && model
       ? await tx.auditEvent.findMany({
-          ...history,
+          ...history(filters.log),
           where: { productModelId: model.id },
         })
       : [];

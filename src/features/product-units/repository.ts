@@ -57,9 +57,7 @@ export async function registry(
     : null;
   const events = record
     ? await tx.auditEvent.findMany({
-        ...history,
-        skip: (page - 1) * size,
-        take: size + 1,
+        ...history(filters.log),
         where: { unitId: record.id, ...allowed },
       })
     : [];
@@ -104,8 +102,7 @@ export async function registry(
   return {
     filters,
     record,
-    events: events.slice(0, size),
-    moreEvents: events.length > size,
+    events,
     customer,
     dealer,
     plants,

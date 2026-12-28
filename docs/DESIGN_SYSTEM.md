@@ -72,3 +72,12 @@ Responsive web only. The company logo is not reproduced. Final colors await comp
 - Dealer: code/QR intake, complaint form and minimal acknowledgement. No internal read/list.
 
 Design wireframes for complaint list/detail and mobile visit first, then validate representative workflows before implementing. Use synthetic records in prototypes.
+
+## Long lists
+
+| Component | Use |
+|---|---|
+| `Pager` (ui/list.tsx) | The server reads one page at a time. The page number is in the address. `stay` keeps the scroll position |
+| `Paged` (ui/paged.tsx) | The rows are already loaded because they belong to one case or person. `latest` opens on the last page, for notes |
+
+Lists show 10 rows (reports 25, photos 12, search 8, sign-ins, emails and earlier service 5). The controls disappear when one page is enough. Never page form fields: a hidden checkbox is not sent. Printed papers are never paged by these components.

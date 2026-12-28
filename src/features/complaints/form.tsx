@@ -104,6 +104,8 @@ export function Register({
   const [source, setSource] = useState<(typeof sources)[number] | "">("");
   const [term, setTerm] = useState("");
   const [customers, setCustomers] = useState<Result["customers"]>();
+  // The words that were searched, so paging ignores later typing.
+  const [listed, setListed] = useState({ term: "", page: 1, more: false });
   const [customer, setCustomer] = useState("");
   const [mode, setMode] = useState<Mode | "">("");
   const [serial, setSerial] = useState("");
@@ -118,10 +120,11 @@ export function Register({
     setCustomer("");
     setUnit(undefined);
   }
-  const findCustomer = () =>
+  const findCustomer = (words: string, page: number) =>
     start(async () => {
-      const result = await search(plant, "customer", term);
+      const result = await search(plant, "customer", words, page);
       setCustomers(result?.customers ?? []);
+      setListed({ term: words, page, more: result?.more ?? false });
       setCustomer("");
     });
   const findUnit = () =>
@@ -190,7 +193,7 @@ export function Register({
                 onKeyDown={(e) => {
                   if (e.key !== "Enter") return;
                   e.preventDefault();
-                  if (term.trim()) findCustomer();
+                  if (term.trim()) findCustomer(term, 1);
                 }}
               />
             </label>
@@ -198,7 +201,7 @@ export function Register({
               type="button"
               className="secondary"
               disabled={!term.trim() || busy}
-              onClick={findCustomer}
+              onClick={() => findCustomer(term, 1)}
             >
               {busy ? "Searching…" : "Search"}
             </button>
@@ -226,6 +229,30 @@ export function Register({
               },
             ]}
           />
+          {customers && (listed.page > 1 || listed.more) && (
+            <nav
+              aria-label="Customer pages"
+              className="flex flex-wrap items-center gap-3 text-sm"
+            >
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy || listed.page === 1}
+                onClick={() => findCustomer(listed.term, listed.page - 1)}
+              >
+                Previous
+              </button>
+              <span aria-live="polite">Page {listed.page}</span>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy || !listed.more}
+                onClick={() => findCustomer(listed.term, listed.page + 1)}
+              >
+                Next
+              </button>
+            </nav>
+          )}
           {customer === "new" && (
             <>
               <div className="grid gap-4 sm:grid-cols-2">

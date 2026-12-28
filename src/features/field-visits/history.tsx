@@ -1,3 +1,4 @@
+import { Paged } from "@/components/ui/paged";
 import { names, type Action } from "../repairs/schemas";
 import type { Timeline as Visits, productHistory } from "./repository";
 import { labels } from "./schemas";
@@ -67,57 +68,61 @@ export function PreviousService({
 }: {
   cases: Awaited<ReturnType<typeof productHistory>>;
 }) {
-  return cases.map((c) => (
-    <section
-      className="grid gap-2 border-t pt-4 text-sm first:border-0 first:pt-0"
-      key={c.reference}
-    >
-      <strong className="text-base">{c.issue}</strong>
-      <p className="text-muted-foreground">
-        {c.reference}
-        {c.previous && " · repeat of " + c.previous}
-        {c.closures
-          .slice(-1)
-          .map(
-            (e) =>
-              (e.reopened ? " · reopened " : " · closed ") +
-              stamp(e.recordedAt),
-          )}
-      </p>
-      <ul className="grid gap-2">
-        {c.visits.map((v) => (
-          <li key={v.version}>
-            <span className="font-medium">
-              {v.actualDate && dateLabel(v.actualDate)}:{" "}
-              {v.outcome && labels[v.outcome]}
-            </span>
-            <br />
-            {[v.findings, v.repair, v.resolution, v.remarks]
-              .filter(Boolean)
-              .join(". ")}
-          </li>
-        ))}
-        {c.returns.flatMap((r, index) => [
-          ...r.repairs.map((e, i) => (
-            <li key={index + "-" + i}>
-              <span className="font-medium">
-                {dateLabel(e.date)}: {names[e.kind as Action]}
-              </span>
-              <br />
-              {e.summary}
-            </li>
-          )),
-          r.challan?.plan?.dispatch && (
-            <li key={index + "-sent"}>
-              <span className="font-medium">
-                Sent on {stamp(r.challan.plan.dispatch.dispatchedAt)}
-              </span>
-              <br />
-              {r.challan.plan.courier}, {r.challan.plan.tracking}
-            </li>
-          ),
-        ])}
-      </ul>
-    </section>
-  ));
+  return (
+    <Paged as="div" label="Earlier service" size={5} className="grid gap-4">
+      {cases.map((c) => (
+        <section
+          className="grid gap-2 border-t pt-4 text-sm first:border-0 first:pt-0"
+          key={c.reference}
+        >
+          <strong className="text-base">{c.issue}</strong>
+          <p className="text-muted-foreground">
+            {c.reference}
+            {c.previous && " · repeat of " + c.previous}
+            {c.closures
+              .slice(-1)
+              .map(
+                (e) =>
+                  (e.reopened ? " · reopened " : " · closed ") +
+                  stamp(e.recordedAt),
+              )}
+          </p>
+          <ul className="grid gap-2">
+            {c.visits.map((v) => (
+              <li key={v.version}>
+                <span className="font-medium">
+                  {v.actualDate && dateLabel(v.actualDate)}:{" "}
+                  {v.outcome && labels[v.outcome]}
+                </span>
+                <br />
+                {[v.findings, v.repair, v.resolution, v.remarks]
+                  .filter(Boolean)
+                  .join(". ")}
+              </li>
+            ))}
+            {c.returns.flatMap((r, index) => [
+              ...r.repairs.map((e, i) => (
+                <li key={index + "-" + i}>
+                  <span className="font-medium">
+                    {dateLabel(e.date)}: {names[e.kind as Action]}
+                  </span>
+                  <br />
+                  {e.summary}
+                </li>
+              )),
+              r.challan?.plan?.dispatch && (
+                <li key={index + "-sent"}>
+                  <span className="font-medium">
+                    Sent on {stamp(r.challan.plan.dispatch.dispatchedAt)}
+                  </span>
+                  <br />
+                  {r.challan.plan.courier}, {r.challan.plan.tracking}
+                </li>
+              ),
+            ])}
+          </ul>
+        </section>
+      ))}
+    </Paged>
+  );
 }

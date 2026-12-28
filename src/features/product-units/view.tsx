@@ -1,7 +1,6 @@
 import { Scan } from "@/components/ui/scan";
 import { stamp } from "@/lib/time";
 import Link from "next/link";
-import { HistoryPages } from "./registered-units";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { AdminForm } from "@/features/admin/components/form";
@@ -18,7 +17,6 @@ export function Registry({
   plants,
   models,
   events,
-  moreEvents,
   rows,
   count,
 }: Awaited<ReturnType<typeof units>>) {
@@ -207,6 +205,8 @@ export function Registry({
         <>
           <History
             title="Registration history"
+            page={filters.log}
+            path={path + "?id=" + r.id}
             events={events.map((e) => ({
               ...e,
               action:
@@ -216,11 +216,6 @@ export function Registry({
                     ? "Registration details edited"
                     : e.action,
             }))}
-          />
-          <HistoryPages
-            page={filters.page}
-            more={moreEvents}
-            path={path + "?id=" + r.id}
           />
         </>
       )}

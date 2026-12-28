@@ -1,3 +1,4 @@
+import { Paged } from "@/components/ui/paged";
 import { FilterForm } from "./filter-form";
 import Link from "next/link";
 import { dateLabel } from "@/lib/time";
@@ -135,10 +136,12 @@ export function Table({
   data,
   path,
   title,
+  size = 10,
 }: {
   data: Row[];
   path?: string;
   title: string;
+  size?: number;
 }) {
   if (!data.length)
     return (
@@ -152,51 +155,62 @@ export function Table({
       role="region"
       aria-label={title}
     >
-      <table className="w-full text-left text-sm tabular-nums">
-        <caption className="sr-only">{title}</caption>
-        <thead className="sticky top-0 bg-[#e5f2ea] text-brand">
-          <tr>
-            {keys.map((k) => (
-              <th scope="col" className="px-4 py-3 whitespace-nowrap" key={k}>
-                {k}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((raw, i) => {
-            const r = pretty(raw);
-            return (
-              <tr key={i} className="border-t bg-white even:bg-muted/40">
-                {keys.map((k) => {
-                  const v = r[k];
-                  return (
-                    <td key={k} className="max-w-72 px-4 py-3 align-top">
-                      {k === "Complaint" && path && raw.id ? (
-                        <Link
-                          className="font-semibold whitespace-nowrap text-primary underline"
-                          href={path + "?id=" + raw.id}
-                        >
-                          {String(v)}
-                        </Link>
-                      ) : (
-                        <span className="inline-block w-max max-w-64">
-                          {v instanceof Date
-                            ? dateLabel(v) +
-                              (dateColumns.has(k)
-                                ? ""
-                                : ", " + v.toISOString().slice(11, 16))
-                            : (v ?? "—")}
-                        </span>
-                      )}
-                    </td>
-                  );
-                })}
+      <Paged
+        as="table"
+        size={size}
+        label={title}
+        className="w-full text-left text-sm tabular-nums"
+        head={
+          <>
+            <caption className="sr-only">{title}</caption>
+            <thead className="sticky top-0 bg-[#e5f2ea] text-brand">
+              <tr>
+                {keys.map((k) => (
+                  <th
+                    scope="col"
+                    className="px-4 py-3 whitespace-nowrap"
+                    key={k}
+                  >
+                    {k}
+                  </th>
+                ))}
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            </thead>
+          </>
+        }
+      >
+        {data.map((raw, i) => {
+          const r = pretty(raw);
+          return (
+            <tr key={i} className="border-t bg-white even:bg-muted/40">
+              {keys.map((k) => {
+                const v = r[k];
+                return (
+                  <td key={k} className="max-w-72 px-4 py-3 align-top">
+                    {k === "Complaint" && path && raw.id ? (
+                      <Link
+                        className="font-semibold whitespace-nowrap text-primary underline"
+                        href={path + "?id=" + raw.id}
+                      >
+                        {String(v)}
+                      </Link>
+                    ) : (
+                      <span className="inline-block w-max max-w-64">
+                        {v instanceof Date
+                          ? dateLabel(v) +
+                            (dateColumns.has(k)
+                              ? ""
+                              : ", " + v.toISOString().slice(11, 16))
+                          : (v ?? "—")}
+                      </span>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          );
+        })}
+      </Paged>
     </div>
   );
 }

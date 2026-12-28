@@ -1,24 +1,7 @@
 import { stamp } from "@/lib/time";
 import Link from "next/link";
+import { Pager } from "@/components/ui/list";
 type Pages = { path: string; page: number; more: boolean };
-export function HistoryPages({ path, page, more }: Pages) {
-  if (!more && page === 1) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      {page > 1 && (
-        <Link className="secondary" href={path + "&page=" + (page - 1)}>
-          Newer
-        </Link>
-      )}
-      <span>Page {page}</span>
-      {more && (
-        <Link className="secondary" href={path + "&page=" + (page + 1)}>
-          Older
-        </Link>
-      )}
-    </div>
-  );
-}
 type Registration = {
   id: string;
   serialCanonical: string;
@@ -28,7 +11,9 @@ type Registration = {
 };
 export function RegisteredUnits({
   rows,
-  ...pages
+  path,
+  page,
+  more,
 }: Pages & { rows: Registration[] }) {
   return (
     <section className="grid min-w-0 gap-3 rounded-xl border bg-white p-5">
@@ -61,7 +46,13 @@ export function RegisteredUnits({
           ))}
         </ul>
       )}
-      <HistoryPages {...pages} />
+      <Pager
+        stay
+        label="Registered unit pages"
+        page={page}
+        more={more}
+        link={(n) => path + "&page=" + n}
+      />
     </section>
   );
 }

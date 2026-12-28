@@ -312,11 +312,17 @@ export async function ContactPage({
               rows={data.registrations}
               more={data.moreUnits}
               page={filters.page}
-              path={path + "?id=" + r.id}
+              path={path + "?id=" + r.id + "&log=" + filters.log}
             />
           )}
           {r && "tokens" in r && <DealerPortal dealer={r} />}
-          {r && <History events={data.events} />}
+          {r && (
+            <History
+              events={data.events}
+              page={filters.log}
+              path={path + "?id=" + r.id + "&page=" + filters.page}
+            />
+          )}
         </>
       )}
     </Workspace>

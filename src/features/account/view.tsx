@@ -1,3 +1,4 @@
+import { Paged } from "@/components/ui/paged";
 import Link from "next/link";
 import { endSession, savePassword, saveSettings } from "@/app/account/actions";
 import { roleNames } from "@/config/roles";
@@ -131,7 +132,7 @@ function Security({ profile, sessions }: Data) {
           A sign-in ends by itself after 8 hours. If you do not recognise one,
           sign it out and change your password.
         </p>
-        <ul className="divide-y">
+        <Paged label="Sign-ins" size={5} className="divide-y">
           {sessions.map((s) => (
             <li
               key={s.id}
@@ -155,7 +156,7 @@ function Security({ profile, sessions }: Data) {
               )}
             </li>
           ))}
-        </ul>
+        </Paged>
         {others.length > 1 && (
           <AdminForm
             action={endSession}

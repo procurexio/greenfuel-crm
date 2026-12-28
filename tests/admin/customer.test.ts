@@ -167,7 +167,11 @@ it("prints papers, plans visits and shows who changed what", async () => {
     expect(own.entries).toMatchObject([
       { date: today, time: "11:00", state: "booked", customer: t.tag },
     ]);
-    const all = await calendar(local, { week: today, plantId: t.plantId });
+    // The retained test plant has engineers from earlier runs, so look for the right page.
+    const week = { week: today, plantId: t.plantId };
+    let all = await calendar(local, week);
+    while (all.more && !all.engineers.some((e) => e.id === t.engineer.id))
+      all = await calendar(local, { ...week, page: all.page + 1 });
     expect(all.engineers.map((e) => e.id)).toContain(t.engineer.id);
     expect(
       all.entries.filter((e) => e.engineerId === t.engineer.id),

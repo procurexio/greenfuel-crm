@@ -1,10 +1,12 @@
+import { Pager } from "@/components/ui/list";
+import { Paged } from "@/components/ui/paged";
 import Link from "next/link";
 import { Empty, Fold, Notice } from "@/components/ui/panel";
 import { Badge } from "@/components/ui/badge";
 import { dateLabel } from "@/lib/time";
 import { Age } from "../complaints/age";
 import type { work, Work, Desk } from "./repository";
-import type { Owner } from "./steps";
+import { batchSize, type Owner } from "./steps";
 type Data = Awaited<ReturnType<typeof work>>;
 // The order people should work through their queue.
 const groups: Record<Owner, [string, string[]][]> = {
@@ -124,6 +126,26 @@ export function Task({
     </li>
   );
 }
+// Someone with very many open cases goes through them in batches.
+function Batches({ more, batch }: { more: boolean; batch: number }) {
+  if (!more && batch === 1) return null;
+  return (
+    <Notice tone="info">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span>
+          You have many open cases. This is group {batch}, oldest first, with up
+          to {batchSize} cases.
+        </span>
+        <Pager
+          label="Case groups"
+          page={batch}
+          more={more}
+          link={(n) => "/?batch=" + n}
+        />
+      </div>
+    </Notice>
+  );
+}
 function DeskView({ desk, data }: { desk: Desk; data: Data }) {
   const { owner, mine, waiting } = desk;
   const { now, today } = data;
@@ -138,12 +160,7 @@ function DeskView({ desk, data }: { desk: Desk; data: Data }) {
     .filter((s) => s.items.length);
   return (
     <div className="grid min-w-0 gap-6">
-      {desk.more && (
-        <Notice tone="info">
-          Showing your 200 oldest open cases. Finish these and the next ones
-          appear.
-        </Notice>
-      )}
+      <Batches more={desk.more} batch={data.batch} />
       {!sections.length && (
         <Empty title="You are all caught up">
           New work appears here as soon as it is your turn.
@@ -177,7 +194,10 @@ function DeskView({ desk, data }: { desk: Desk; data: Data }) {
               {s.items.length}
             </span>
           </h3>
-          <ul className="min-w-0 divide-y rounded-2xl border bg-card">
+          <Paged
+            label={s.title}
+            className="min-w-0 divide-y rounded-2xl border bg-card"
+          >
             {s.items.map((item) => (
               <Task
                 key={item.id}
@@ -187,7 +207,7 @@ function DeskView({ desk, data }: { desk: Desk; data: Data }) {
                 today={today}
               />
             ))}
-          </ul>
+          </Paged>
         </section>
       ))}
       {waiting.length > 0 && (
@@ -195,7 +215,10 @@ function DeskView({ desk, data }: { desk: Desk; data: Data }) {
           title="Waiting for someone else"
           note={waiting.length + (waiting.length === 1 ? " case" : " cases")}
         >
-          <ul className="-mx-4 min-w-0 divide-y border-t sm:-mx-6">
+          <Paged
+            label="Waiting cases"
+            className="-mx-4 min-w-0 divide-y border-t sm:-mx-6"
+          >
             {waiting.map((item) => (
               <Task
                 key={item.id}
@@ -206,7 +229,7 @@ function DeskView({ desk, data }: { desk: Desk; data: Data }) {
                 mine={false}
               />
             ))}
-          </ul>
+          </Paged>
         </Fold>
       )}
     </div>
@@ -245,7 +268,10 @@ export function Board({ data }: { data: Data }) {
                 {data.catalog.length}
               </span>
             </h3>
-            <ul className="min-w-0 divide-y rounded-2xl border bg-card">
+            <Paged
+              label="Product models to match"
+              className="min-w-0 divide-y rounded-2xl border bg-card"
+            >
               {data.catalog.map((c) => (
                 <li
                   key={c.id}
@@ -264,7 +290,8 @@ export function Board({ data }: { data: Data }) {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </Paged>
+            <Batches more={data.moreCatalog} batch={data.batch} />
           </section>
         ) : (
           <Empty title="You are all caught up">

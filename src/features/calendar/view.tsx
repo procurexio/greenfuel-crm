@@ -1,3 +1,4 @@
+import { Pager } from "@/components/ui/list";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { dateLabel } from "@/lib/time";
@@ -35,10 +36,11 @@ function Visit({ entry: e }: { entry: Entry }) {
   );
 }
 export function CalendarView({ data: d }: { data: Calendar }) {
-  const link = (week: string) =>
+  const link = (week: string, page = d.page) =>
     "/calendar?" +
     new URLSearchParams({
       week,
+      ...(page > 1 && { page: String(page) }),
       ...(d.oversees && d.plantId && { plantId: d.plantId }),
     });
   const on = (engineer: string, date: string) =>
@@ -190,6 +192,12 @@ export function CalendarView({ data: d }: { data: Calendar }) {
               </section>
             ))}
           </div>
+          <Pager
+            label="Engineer pages"
+            page={d.page}
+            more={d.more}
+            link={(n) => link(d.days[0], n)}
+          />
           <p className="hint">
             “Free” means no visit is booked in this CRM. It does not know about
             leave or other work.

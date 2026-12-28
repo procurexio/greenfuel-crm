@@ -8,3 +8,9 @@ export type Alert = {
   at: string;
   read: boolean;
 };
+export type Alerts = {
+  unread: number;
+  page: number;
+  more: boolean;
+  items: Alert[];
+};

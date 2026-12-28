@@ -28,3 +28,4 @@ export type Hit = {
   status: string;
   closed: boolean;
 };
+export type Hits = { page: number; more: boolean; hits: Hit[] };

@@ -1,3 +1,4 @@
+import { Paged } from "@/components/ui/paged";
 import { Badge } from "@/components/ui/badge";
 import { Panel } from "@/components/ui/panel";
 import { Stars } from "@/components/ui/stars";
@@ -56,7 +57,7 @@ export function CustomerPanel({
         </p>
       )}
       {d.messages.length > 0 && (
-        <ul className="divide-y border-t text-sm">
+        <Paged label="Emails" size={5} className="divide-y border-t text-sm">
           {d.messages.map((m) => (
             <li
               key={m.id}
@@ -87,7 +88,7 @@ export function CustomerPanel({
               </Badge>
             </li>
           ))}
-        </ul>
+        </Paged>
       )}
     </Panel>
   );

@@ -1,3 +1,4 @@
+import { Paged } from "@/components/ui/paged";
 import { roleNames as roles } from "@/config/roles";
 import { AdminForm } from "@/features/admin/components/form";
 import { Card } from "@/components/ui/card";
@@ -98,34 +99,36 @@ export function Access({
             saved.
           </p>
         )}
-        {e.memberships.map((m) => (
-          <div
-            className="flex flex-wrap items-center justify-between gap-3 border-b pb-4"
-            key={m.id}
-          >
-            <div>
-              <strong>{roles[m.role]}</strong>
-              <p className="text-sm text-muted-foreground">
-                {m.plant ? m.plant.code + " · " + m.plant.name : "Global"}
-              </p>
+        <Paged as="div" label="Roles" className="grid gap-4">
+          {e.memberships.map((m) => (
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 border-b pb-4"
+              key={m.id}
+            >
+              <div>
+                <strong>{roles[m.role]}</strong>
+                <p className="text-sm text-muted-foreground">
+                  {m.plant ? m.plant.code + " · " + m.plant.name : "Global"}
+                </p>
+              </div>
+              {!global && e._count.memberships > 1 && (
+                <Control
+                  id={e.id}
+                  membershipId={m.id}
+                  kind="end"
+                  label="End role"
+                  description={
+                    "End " +
+                    roles[m.role] +
+                    " at " +
+                    m.plant?.code +
+                    " and sign out this employee?"
+                  }
+                />
+              )}
             </div>
-            {!global && e._count.memberships > 1 && (
-              <Control
-                id={e.id}
-                membershipId={m.id}
-                kind="end"
-                label="End role"
-                description={
-                  "End " +
-                  roles[m.role] +
-                  " at " +
-                  m.plant?.code +
-                  " and sign out this employee?"
-                }
-              />
-            )}
-          </div>
-        ))}
+          ))}
+        </Paged>
         {!global && e.active && plants.length > 0 && (
           <AdminForm
             action={saveEmployee}

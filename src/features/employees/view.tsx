@@ -1,3 +1,4 @@
+import { Paged } from "@/components/ui/paged";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -120,15 +121,21 @@ export function EmployeeView({
                 A Plant Admin must transfer these before removing the relevant
                 engineer access.
               </p>
-              {e.assignedJobs.map(({ complaint: c }) => (
-                <Link
-                  key={c.id}
-                  className="text-primary underline"
-                  href={"/complaints?id=" + c.id}
-                >
-                  {c.reference} · {c.plant.name}
-                </Link>
-              ))}
+              <Paged
+                as="div"
+                label="Outstanding complaints"
+                className="grid gap-2"
+              >
+                {e.assignedJobs.map(({ complaint: c }) => (
+                  <Link
+                    key={c.id}
+                    className="text-primary underline"
+                    href={"/complaints?id=" + c.id}
+                  >
+                    {c.reference} · {c.plant.name}
+                  </Link>
+                ))}
+              </Paged>
             </section>
           )}
           {shared && e ? (
@@ -203,7 +210,11 @@ export function EmployeeView({
             employee={e}
             plants={plants}
           />
-          <History events={e.affected} />
+          <History
+            events={e.affected}
+            page={filters.log}
+            path={path + "?id=" + e.id}
+          />
         </>
       )}
     </>

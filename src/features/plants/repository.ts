@@ -21,7 +21,7 @@ export async function plantRecords(tx: Transaction, input: unknown) {
             select: {
               ...fields,
               events: {
-                ...history,
+                ...history(filters.log),
                 where: { action: { startsWith: "plant." } },
               },
             },

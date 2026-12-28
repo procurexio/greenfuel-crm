@@ -63,7 +63,7 @@ it("shares photos, notes, search and alerts only with the people on a case", asy
       idle = await outsider("FIELD_ENGINEER", t.plantId);
 
     // Nobody but the plant sees it until it is assigned.
-    expect(await searchCases(t.engineer.token, serial)).toEqual([]);
+    expect((await searchCases(t.engineer.token, serial)).hits).toEqual([]);
     await t.assign(id);
     const first = await alerts(t.engineer.token);
     expect(first.items[0]).toMatchObject({
@@ -77,22 +77,22 @@ it("shares photos, notes, search and alerts only with the people on a case", asy
     // Search finds it by serial, name, phone and number. Each person lands on their own page.
     const { reference } = await t.row(id);
     for (const q of [serial.toLowerCase(), t.tag, phone, reference])
-      expect((await searchCases(t.engineer.token, q))[0]).toMatchObject({
+      expect((await searchCases(t.engineer.token, q)).hits[0]).toMatchObject({
         id,
         href: "/my-complaints?id=" + id,
       });
-    expect((await searchCases(local, serial))[0].href).toBe(
+    expect((await searchCases(local, serial)).hits[0].href).toBe(
       "/complaints?id=" + id,
     );
     for (const token of [far, idle, t.team.token, t.brc.token]) {
-      expect(await searchCases(token, serial)).toEqual([]);
+      expect((await searchCases(token, serial)).hits).toEqual([]);
       await expect(see(token, id)).rejects.toThrow("Access denied");
       await expect(addNote(token, { id, body: "x" })).rejects.toThrow();
       await expect(
         addPhoto(token, { complaint: id, kind: "fault" }, phonePhoto),
       ).rejects.toThrow();
     }
-    expect(await searchCases(local, "%")).toEqual([]);
+    expect((await searchCases(local, "%")).hits).toEqual([]);
 
     // Photos become numbered files in the folder of the case, without phone details.
     const add = (token: string, kind: string) =>
@@ -155,15 +155,15 @@ it("shares photos, notes, search and alerts only with the people on a case", asy
 
     // After handover the plant roles see it on their own pages.
     const repair = await toRepair(t, id, serial);
-    expect(await searchCases(t.brc.token, serial)).toEqual([]);
+    expect((await searchCases(t.brc.token, serial)).hits).toEqual([]);
     await repair.handover();
-    expect((await searchCases(t.brc.token, serial))[0].href).toMatch(
+    expect((await searchCases(t.brc.token, serial)).hits[0].href).toMatch(
       /^\/incoming\?id=/,
     );
-    expect((await searchCases(t.team.token, serial))[0].href).toMatch(
+    expect((await searchCases(t.team.token, serial)).hits[0].href).toMatch(
       /^\/returns\?id=/,
     );
-    expect(await searchCases(t.brc.token, phone)).toEqual([]);
+    expect((await searchCases(t.brc.token, phone)).hits).toEqual([]);
     expect((await see(t.brc.token, id)).kinds).toContain("repair");
     await add(t.brc.token, "repair");
     const titles = (list: { items: { title: string }[] }) =>

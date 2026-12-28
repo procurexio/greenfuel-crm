@@ -21,7 +21,9 @@ export function lookup(
   plantId: string,
   kind: "customer" | "unit",
   value: string,
+  page = 1,
 ) {
+  const at = z.number().int().min(1).max(1000).parse(page);
   return transaction(async (tx) => {
     const { scope } = await directoryActor(token, "complaints.read", tx);
     requireAccess(!scope.global && scope.ids.includes(plantId));
@@ -36,38 +38,41 @@ export function lookup(
           purchaseDate: true,
         },
       });
-      return { unit: u, customers: [] };
+      return { unit: u, customers: [], more: false };
     }
     requireAccess(kind === "customer");
     const term = z.string().trim().min(1).max(150).parse(value);
     const match = { contains: term, mode: "insensitive" as const };
+    const customers = await tx.customer.findMany({
+      where: {
+        active: true,
+        links: { some: { plantId, active: true } },
+        OR: [
+          { code: match },
+          { name: match },
+          { phone: match },
+          { email: match },
+        ],
+      },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+      skip: (at - 1) * size,
+      take: size + 1,
+      select: {
+        id: true,
+        name: true,
+        code: true,
+        phone: true,
+        email: true,
+        address: true,
+        city: true,
+        postalCode: true,
+        stateId: true,
+      },
+    });
     return {
       unit: null,
-      customers: await tx.customer.findMany({
-        where: {
-          active: true,
-          links: { some: { plantId, active: true } },
-          OR: [
-            { code: match },
-            { name: match },
-            { phone: match },
-            { email: match },
-          ],
-        },
-        orderBy: [{ name: "asc" }, { id: "asc" }],
-        take: 20,
-        select: {
-          id: true,
-          name: true,
-          code: true,
-          phone: true,
-          email: true,
-          address: true,
-          city: true,
-          postalCode: true,
-          stateId: true,
-        },
-      }),
+      customers: customers.slice(0, size),
+      more: customers.length > size,
     };
   });
 }

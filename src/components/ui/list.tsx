@@ -35,22 +35,36 @@ export function Pager({
   page,
   more,
   link,
+  label = "Pages",
+  total,
+  stay = false,
 }: {
   page: number;
   more: boolean;
   link: (page: number) => string;
+  label?: string;
+  // Number of pages, where the server counted them.
+  total?: number;
+  // Keeps the scroll position, for a list in the middle of a page.
+  stay?: boolean;
 }) {
   if (page === 1 && !more) return null;
   return (
-    <nav aria-label="Pages" className="flex items-center gap-3 text-sm">
+    <nav
+      aria-label={label}
+      className="flex flex-wrap items-center gap-3 text-sm"
+    >
       {page > 1 && (
-        <Link className="secondary" href={link(page - 1)}>
+        <Link className="secondary" scroll={!stay} href={link(page - 1)}>
           Previous
         </Link>
       )}
-      <span>Page {page}</span>
+      <span>
+        Page {page}
+        {total ? " of " + total : ""}
+      </span>
       {more && (
-        <Link className="secondary" href={link(page + 1)}>
+        <Link className="secondary" scroll={!stay} href={link(page + 1)}>
           Next
         </Link>
       )}

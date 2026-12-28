@@ -12,7 +12,10 @@ export async function records(
   const filters = directory.parse(input);
   const { id, page, status, q } = filters;
   if (id || filters.new) {
-    const args = { where: { id }, select: { ...fields, events: history } };
+    const args = {
+      where: { id },
+      select: { ...fields, events: history(filters.log) },
+    };
     const record = !id
       ? null
       : type === "state"

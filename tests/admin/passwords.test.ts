@@ -121,7 +121,7 @@ it("lets only the employee choose the password, through a link that works once",
     expect(await sendPasswordLink(plantAdmin, { id: staff.id })).toMatchObject({
       reason: expect.stringContaining("switched off"),
     });
-    expect((await passwordMails(plantAdmin))[0]).toMatchObject({
+    expect((await passwordMails(plantAdmin)).rows[0]).toMatchObject({
       to: "Synthetic employee",
       outcome: "off",
     });

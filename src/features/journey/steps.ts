@@ -1,4 +1,6 @@
 // The single answer to "what happens next, and who does it?" for every screen, list and role.
+// My work reads this many open cases at a time, oldest first.
+export const batchSize = 200;
 export type Owner = "Admin" | "Engineer" | "Team" | "BRC";
 export const ownerName: Record<Owner, string> = {
   Admin: "Plant Admin",

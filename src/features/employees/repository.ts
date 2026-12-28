@@ -90,7 +90,7 @@ export async function employeeRecords(
             orderBy: { grantedAt: "asc" },
           },
           affected: {
-            ...history,
+            ...history(filters.log),
             where: {
               action: { startsWith: "employee." },
               ...(!scope.global && { plantId: { in: scope.ids } }),

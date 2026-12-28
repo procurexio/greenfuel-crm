@@ -137,7 +137,7 @@ export function readContacts(
       : [];
     const events = record
       ? await tx.auditEvent.findMany({
-          ...history,
+          ...history(filters.log),
           where: {
             ...(type === "customers"
               ? { customerId: record.id }

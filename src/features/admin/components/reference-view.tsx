@@ -106,7 +106,13 @@ export function ReferenceView({
           </AdminForm>
         )}
       </Card>
-      {record && <History events={record.events} />}
+      {record && (
+        <History
+          events={record.events}
+          page={filters.log}
+          path={path + "?id=" + record.id}
+        />
+      )}
     </>
   );
 }

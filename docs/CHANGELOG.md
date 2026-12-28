@@ -4,6 +4,8 @@
 
 Added printable job sheet, GRN and delivery challan, a visit calendar, a read-only tracking page for customers and dealers with emails, customer ratings, serial number scanning and an activity log. Added security headers, limits per person on search, photos, notes, password links and report downloads, and separate Nginx limits for public pages and staff. Dashboard labels no longer use RTP and DC. Removed outdated drafts from DATABASE.md and API.md. Requires migration 0022_customer_care.
 
+Every list is now paged with the same controls: My work, bell, search, case history, notes, photos, emails, visits, activity of a record, roles, sign-ins, customer lookup, calendar engineers and dashboard tables. Search and bell now reach every result, not only the first ones. No migration.
+
 ## Phase 25C
 
 Added the notification bell, search from any page, and photos and notes on cases. Employees now choose their own password from a one-time link for invitations, resets and forgotten passwords. Administrators no longer enter passwords. Rewrote all emails with one clear layout. Removed Account from the sidebar. Screens now say Repair Centre and Plant repair throughout. Requires migration 0021_case_tools and CRM_STORAGE_DIR in production.

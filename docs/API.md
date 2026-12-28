@@ -12,6 +12,8 @@ There is no public API. Everything needs a session except the pages marked publi
 | /activity?q=&area=&from=&to=&page= | Audit history, 30 per page |
 | /print/job, /print/grn, /print/challan with ?id= | A4 pages for the complaint UUID. 404 without access or before the paper exists |
 
+Paging: GET /search and GET /alerts take `page` and answer with `more`. Directories use `page` for the list and `log` for the activity of one record. / takes `batch`, /notifications also `mails`, /calendar also `page` for engineers.
+
 Server actions: sendTrackingLink, sendRating. The dealer submission also returns `tracking`, the path of the tracking page.
 
 Limits per minute, counted in PostgreSQL: search 120, photos 40, notes 20, password links 15, report downloads 10 and tracking emails 10 per session. Tracking and rating pages 30 per link. Choosing a password 10 per link. Sign-in 5 per login.

@@ -138,7 +138,7 @@ export async function customerSide(
     messages: await tx.customerMessage.findMany({
       where: { complaintId: c.id },
       orderBy: { createdAt: "desc" },
-      take: 20,
+      take: 200,
       select: {
         id: true,
         kind: true,

@@ -22,7 +22,7 @@ import {
   note,
   photoKind,
   photoKinds,
-  type Hit,
+  type Hits,
   type PhotoKind,
 } from "./schemas";
 export async function person(tx: Transaction, token: string) {
@@ -197,11 +197,13 @@ export async function photo(token: string, input: string) {
   requireAccess(row);
   return load(row.file, row.sha256);
 }
-export function searchCases(token: string, input: unknown) {
-  return transaction(async (tx): Promise<Hit[]> => {
+const hitsPerPage = 8;
+export function searchCases(token: string, input: unknown, at?: unknown) {
+  const page = z.coerce.number().int().min(1).max(100).catch(1).parse(at);
+  return transaction(async (tx): Promise<Hits> => {
     const actor = await person(tx, token);
     const q = z.string().trim().max(100).catch("").parse(input);
-    if (q.length < 2) return [];
+    if (q.length < 2) return { page, more: false, hits: [] };
     const match = { contains: q, mode: "insensitive" as const };
     // The Repair Centre does not see customer phone numbers, so it cannot search by them either.
     const digits = q.replace(/\D/g, "").slice(-10);
@@ -209,33 +211,57 @@ export function searchCases(token: string, input: unknown) {
       digits.length >= 4 &&
       /^[+\d\s()-]+$/.test(q) &&
       actor.grants.some((g) => g.role !== "BRC");
-    const rows = await tx.complaint.findMany({
-      where: {
-        AND: [
-          caseWhere(actor),
-          {
-            OR: [
-              { reference: match },
-              { customerName: match },
-              { reportedSerial: match },
-              { unit: { serialCanonical: match } },
-              { requests: { some: { challan: { number: match } } } },
-              ...(phones
-                ? [
-                    { details: { path: ["phone"], string_contains: digits } },
-                    { customer: { phone: { contains: digits } } },
-                  ]
-                : []),
-            ],
-          },
-        ],
-      },
-      select: caseSelect,
-      orderBy: [{ registeredAt: "desc" }, { id: "desc" }],
-      take: 30,
-    });
-    return rows
-      .map((c) => ({
+    const where = {
+      AND: [
+        caseWhere(actor),
+        {
+          OR: [
+            { reference: match },
+            { customerName: match },
+            { reportedSerial: match },
+            { unit: { serialCanonical: match } },
+            { requests: { some: { challan: { number: match } } } },
+            ...(phones
+              ? [
+                  { details: { path: ["phone"], string_contains: digits } },
+                  { customer: { phone: { contains: digits } } },
+                ]
+              : []),
+          ],
+        },
+      ],
+    } satisfies Prisma.ComplaintWhereInput;
+    // Open cases first, then closed ones, newest first in each part.
+    const part = (closed: boolean, skip: number, take: number) =>
+      tx.complaint.findMany({
+        where: {
+          AND: [where, { status: closed ? "CLOSED" : { not: "CLOSED" } }],
+        },
+        select: caseSelect,
+        orderBy: [{ registeredAt: "desc" }, { id: "desc" }],
+        skip,
+        take,
+      });
+    const skip = (page - 1) * hitsPerPage;
+    const rows = await part(false, skip, hitsPerPage + 1);
+    if (rows.length <= hitsPerPage) {
+      const open = rows.length
+        ? skip + rows.length
+        : await tx.complaint.count({
+            where: { AND: [where, { status: { not: "CLOSED" } }] },
+          });
+      rows.push(
+        ...(await part(
+          true,
+          Math.max(0, skip - open),
+          hitsPerPage + 1 - rows.length,
+        )),
+      );
+    }
+    return {
+      page,
+      more: rows.length > hitsPerPage,
+      hits: rows.slice(0, hitsPerPage).map((c) => ({
         id: c.id,
         href: caseHref(actor, c),
         reference: c.reference,
@@ -244,8 +270,7 @@ export function searchCases(token: string, input: unknown) {
         serial: c.unit?.serialCanonical ?? c.reportedSerial,
         status: labels[c.status] ?? c.status,
         closed: c.status === "CLOSED",
-      }))
-      .sort((a, b) => Number(a.closed) - Number(b.closed))
-      .slice(0, 8);
+      })),
+    };
   });
 }
