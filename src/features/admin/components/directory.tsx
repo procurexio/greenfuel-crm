@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { size } from "../schemas";
+import { stamp } from "@/lib/time";
 export function Status({ active }: { active: boolean }) {
   return (
     <span
@@ -148,8 +149,7 @@ export function History({
           >
             <span className="capitalize">{e.action.replaceAll(".", " ")}</span>
             <span className="text-muted-foreground">
-              {e.actor?.displayName} ·{" "}
-              {e.occurredAt.toISOString().slice(0, 16).replace("T", " ")} UTC
+              {e.actor?.displayName} · {stamp(e.occurredAt)}
             </span>
           </li>
         ))}

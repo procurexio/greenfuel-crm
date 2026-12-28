@@ -94,6 +94,7 @@ export function ReferenceView({
             key={String(record.active)}
             action={save}
             label={record.active ? "Deactivate " + label : "Activate " + label}
+            tone="secondary"
             confirm={"Change the status of " + record.name + "?"}
           >
             <input

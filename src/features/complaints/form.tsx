@@ -1,346 +1,400 @@
 "use client";
 import { useState, useTransition } from "react";
-import { AdminForm } from "../admin/components/form";
+import { Choice } from "@/components/ui/choice";
+import { Wizard } from "@/components/ui/wizard";
+import { Notice } from "@/components/ui/panel";
 import { search, save } from "@/app/complaints/actions";
 import type { Listing } from "./repository";
 import { sources } from "./schemas";
+import { dateLabel } from "@/lib/time";
 type Options = NonNullable<Listing["form"]>;
 type Result = NonNullable<Awaited<ReturnType<typeof search>>>;
 type Defaults = Record<string, string | null | undefined>;
 export function Choices({ items }: { items: Options["plants"] }) {
   return items.map((o) => (
     <option key={o.id} value={o.id}>
-      {o.name} · {o.code}
+      {o.name} ({o.code})
     </option>
   ));
 }
-export function Fields({
+type Field = {
+  name: string;
+  label: string;
+  required?: boolean;
+  type?: string;
+  wide?: boolean;
+};
+const contact: Field[] = [
+  { name: "phone", label: "Phone", type: "tel" },
+  { name: "email", label: "Email", type: "email" },
+  { name: "address", label: "Service address", required: true, wide: true },
+  { name: "city", label: "City" },
+  { name: "postalCode", label: "PIN code" },
+];
+const billing: Field[] = [
+  { name: "invoiceRef", label: "SAP invoice number" },
+  { name: "purchaseDate", label: "Purchase date", type: "date" },
+];
+const problem: Field[] = [
+  {
+    name: "issue",
+    label: "Problem in a few words",
+    required: true,
+    wide: true,
+  },
+  {
+    name: "description",
+    label: "What did the customer say?",
+    required: true,
+    type: "area",
+    wide: true,
+  },
+  { name: "remarks", label: "Remarks", type: "area", wide: true },
+];
+function Inputs({
+  fields,
   data = {},
-  customer,
+  owner,
 }: {
+  fields: Field[];
   data?: Defaults;
-  customer?: string;
+  owner?: string;
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {Object.entries({
-        phone: "Phone",
-        email: "Email",
-        address: "Service address",
-        city: "City",
-        postalCode: "Postal code",
-        invoiceRef: "SAP invoice reference",
-        purchaseDate: "Purchase date",
-        issue: "Reported issue",
-        description: "Description",
-        remarks: "Remarks",
-      }).map(([name, label]) => (
-        <label
-          key={
-            ["phone", "email", "address", "city", "postalCode"].includes(name)
-              ? name + customer
-              : name
-          }
-          className={
-            ["description", "address", "remarks"].includes(name)
-              ? "sm:col-span-2"
-              : ""
-          }
-        >
-          {label}
-          {["address", "issue", "description"].includes(name) ? " *" : ""}
-          {["description", "remarks", "address"].includes(name) ? (
-            <textarea
-              className="rounded-lg border p-3"
-              name={name}
-              rows={3}
-              defaultValue={data[name] ?? ""}
-              required={name !== "remarks"}
-            />
-          ) : (
-            <input
-              name={name}
-              type={
-                name === "purchaseDate"
-                  ? "date"
-                  : name === "email"
-                    ? "email"
-                    : "text"
-              }
-              defaultValue={data[name] ?? ""}
-              required={name === "issue"}
-            />
-          )}
-        </label>
-      ))}
+      {fields.map(({ name, label, required, type, wide }) => {
+        const props = { name, required, defaultValue: data[name] ?? "" };
+        return (
+          <label key={name + owner} className={wide ? "sm:col-span-2" : ""}>
+            {label}
+            {!required && !["phone", "email"].includes(name) && " (optional)"}
+            {type === "area" ? (
+              <textarea rows={3} {...props} />
+            ) : (
+              <input type={type ?? "text"} {...props} />
+            )}
+          </label>
+        );
+      })}
     </div>
   );
 }
+export function Fields({ data = {} }: { data?: Defaults }) {
+  return (
+    <div className="grid gap-4">
+      <Inputs fields={problem} data={data} />
+      <Inputs fields={contact} data={data} />
+      <p className="hint">Give at least a phone number or an email.</p>
+      <Inputs fields={billing} data={data} />
+    </div>
+  );
+}
+type Mode = "existing" | "register" | "pending";
 export function Register({
   options,
   requestId,
+  today,
 }: {
   options: Options;
   requestId: string;
+  today: string;
 }) {
   const [plant, setPlant] = useState(options.plants[0]?.id ?? "");
-  return (
-    <AdminForm action={save} label="Register complaint">
-      <input type="hidden" name="action" value="create" />
-      <input type="hidden" name="requestId" value={requestId} />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label>
-          Owning plant
-          <select
-            required
-            name="plantId"
-            value={plant}
-            onChange={(e) => setPlant(e.target.value)}
-          >
-            <Choices items={options.plants} />
-          </select>
-        </label>
-        <label>
-          Complaint date
-          <input required type="date" name="complaintDate" />
-        </label>
-        <label>
-          Source
-          <select required name="source" defaultValue="">
-            <option value="">Select source</option>
-            {sources.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <PlantFields key={plant} plant={plant} options={options} />
-    </AdminForm>
-  );
-}
-function PlantFields({ plant, options }: { plant: string; options: Options }) {
+  const [source, setSource] = useState<(typeof sources)[number] | "">("");
   const [term, setTerm] = useState("");
   const [customers, setCustomers] = useState<Result["customers"]>();
   const [customer, setCustomer] = useState("");
-  const chosen = customers?.find((c) => c.id === customer);
-  const [mode, setMode] = useState("existing");
+  const [mode, setMode] = useState<Mode | "">("");
   const [serial, setSerial] = useState("");
   const [unit, setUnit] = useState<Result["unit"]>();
   const [busy, start] = useTransition();
-  return (
-    <>
-      <h3 className="border-t pt-5 font-semibold">Customer and location</h3>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="grow">
-          Name, code, phone or email
-          <input
-            disabled={busy}
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
+  const chosen = customers?.find((c) => c.id === customer);
+  const dealers = options.dealers.filter((d) => d.plantId === plant);
+  function move(id: string) {
+    // Customers, dealers and units belong to a plant.
+    setPlant(id);
+    setCustomers(undefined);
+    setCustomer("");
+    setUnit(undefined);
+  }
+  const findCustomer = () =>
+    start(async () => {
+      const result = await search(plant, "customer", term);
+      setCustomers(result?.customers ?? []);
+      setCustomer("");
+    });
+  const findUnit = () =>
+    start(async () =>
+      setUnit((await search(plant, "unit", serial))?.unit ?? null),
+    );
+  const steps = [
+    {
+      title: "How did it reach you?",
+      content: (
+        <>
+          <Choice
+            name="source"
+            legend="Source"
+            value={source}
+            onChange={setSource}
+            options={sources.map((s) => ({ value: s, title: s }))}
           />
-        </label>
-        <button
-          type="button"
-          className="secondary"
-          disabled={!term.trim() || busy}
-          onClick={() =>
-            start(async () => {
-              const result = await search(plant, "customer", term);
-              setCustomers(result?.customers ?? []);
-              setCustomer("");
-            })
-          }
-        >
-          Find customer
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          disabled={busy}
-          onClick={() => setCustomer("new")}
-        >
-          + Add customer
-        </button>
-      </div>
-      {customers?.length === 0 && (
-        <p role="status">
-          No results available. Check the search or add a customer.
-        </p>
-      )}
-      <label>
-        Customer
-        <select
-          name="customerId"
-          required
-          value={customer}
-          onChange={(e) => setCustomer(e.target.value)}
-        >
-          <option value="">Select a search result or add a customer</option>
-          {customers?.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name} · {c.code}
-            </option>
-          ))}
-          <option value="new">New customer</option>
-        </select>
-      </label>
-      {customer === "new" && (
-        <>
-          <label>
-            Customer type
-            <select name="kind">
-              <option value="INDIVIDUAL">Individual</option>
-              <option value="COMPANY">Business</option>
-            </select>
-          </label>
-          <label>
-            Customer name
-            <input required name="name" />
-          </label>
-          <label>
-            <input type="checkbox" name="confirmed" value="yes" />
-            Shared contact confirmed. Save as a separate customer.
-          </label>
-          <p>
-            The contact and service address below will also populate the new
-            customer profile.
-          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label>
+              Complaint date
+              <input
+                required
+                type="date"
+                name="complaintDate"
+                defaultValue={today}
+                max={today}
+              />
+            </label>
+            <label>
+              Plant
+              <select
+                required
+                name="plantId"
+                value={plant}
+                onChange={(e) => move(e.target.value)}
+              >
+                <Choices items={options.plants} />
+              </select>
+            </label>
+            {source === "Dealer" && (
+              <label>
+                Dealer
+                <select name="dealerId" required defaultValue="">
+                  <option value="">Select dealer</option>
+                  <Choices items={dealers} />
+                </select>
+              </label>
+            )}
+          </div>
         </>
-      )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label>
-          State
-          <select
-            key={customer}
-            required
-            name="stateId"
-            defaultValue={chosen?.stateId ?? ""}
-          >
-            <option value="">Select state</option>
-            <Choices items={options.states} />
-          </select>
-        </label>
-        <label>
-          Zone
-          <select name="zoneId">
-            <option value="">Unspecified</option>
-            <Choices items={options.zones} />
-          </select>
-        </label>
-        <label>
-          Dealer
-          <select name="dealerId">
-            <option value="">None</option>
-            <Choices
-              items={options.dealers.filter((d) => d.plantId === plant)}
-            />
-          </select>
-        </label>
-        <label>
-          Previous complaint reference
-          <input name="previous" />
-        </label>
-      </div>
-      <h3 className="border-t pt-5 font-semibold">Product identification</h3>
-      <label>
-        Product status
-        <select
-          name="mode"
-          value={mode}
-          onChange={(e) => {
-            setMode(e.target.value);
-            setUnit(undefined);
-          }}
-          disabled={busy}
-        >
-          <option value="existing">Find registered unit</option>
-          <option value="register">
-            Register new unit with this complaint
-          </option>
-          <option value="pending">
-            Pending identification or missing model
-          </option>
-        </select>
-      </label>
-      <label>
-        Reported serial number
-        <input
-          required={mode !== "pending"}
-          name="serial"
-          readOnly={busy}
-          value={serial}
-          onChange={(e) => {
-            setSerial(e.target.value);
-            setUnit(undefined);
-          }}
-        />
-      </label>
-      {mode === "existing" ? (
+      ),
+    },
+    {
+      title: "Who is the customer?",
+      content: (
         <>
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy || !serial.trim()}
-            onClick={() =>
-              start(async () =>
-                setUnit((await search(plant, "unit", serial))?.unit ?? null),
-              )
-            }
-          >
-            Find serial
-          </button>
-          {unit === null && (
-            <p role="status">
-              No selectable unit found. Check the serial, register a new unit or
-              use pending identification.
-            </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <label className="sm:flex-1">
+              Find the customer
+              <input
+                type="search"
+                value={term}
+                placeholder="Name, phone, email or code"
+                onChange={(e) => setTerm(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  if (term.trim()) findCustomer();
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              className="secondary"
+              disabled={!term.trim() || busy}
+              onClick={findCustomer}
+            >
+              {busy ? "Searching…" : "Search"}
+            </button>
+          </div>
+          {customers?.length === 0 && (
+            <Notice tone="info">
+              No customer found. Check the spelling or add a new customer.
+            </Notice>
           )}
-          <label>
-            Registered unit
-            <select name="unitId" required key={unit?.id ?? ""} defaultValue="">
-              <option value="">Select verified match</option>
-              {unit && (
-                <option value={unit.id}>
-                  {unit.serialCanonical} · {unit.model.name} ({unit.model.code})
-                </option>
+          <Choice
+            name="customerId"
+            legend="Customer"
+            value={customer}
+            onChange={setCustomer}
+            options={[
+              ...(customers ?? []).map((c) => ({
+                value: c.id,
+                title: c.name,
+                help: [c.phone, c.city, c.code].filter(Boolean).join(", "),
+              })),
+              {
+                value: "new",
+                title: "Add a new customer",
+                help: "They are not in the CRM yet.",
+              },
+            ]}
+          />
+          {customer === "new" && (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label>
+                  Customer name
+                  <input required name="name" maxLength={150} />
+                </label>
+                <label>
+                  Type
+                  <select name="kind">
+                    <option value="INDIVIDUAL">Individual</option>
+                    <option value="COMPANY">Business</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                <input type="checkbox" name="confirmed" value="yes" />
+                Another customer shares this phone or email, and that is correct
+              </label>
+            </>
+          )}
+          {customer && (
+            <>
+              <Inputs fields={contact} data={chosen ?? {}} owner={customer} />
+              <p className="hint">Give at least a phone number or an email.</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label>
+                  State
+                  <select
+                    key={customer}
+                    required
+                    name="stateId"
+                    defaultValue={chosen?.stateId ?? ""}
+                  >
+                    <option value="">Select state</option>
+                    <Choices items={options.states} />
+                  </select>
+                </label>
+                <label>
+                  Zone (optional)
+                  <select name="zoneId">
+                    <option value="">Not set</option>
+                    <Choices items={options.zones} />
+                  </select>
+                </label>
+              </div>
+            </>
+          )}
+        </>
+      ),
+    },
+    {
+      title: "Which product?",
+      content: (
+        <>
+          <Choice<Mode>
+            name="mode"
+            legend="Product"
+            value={mode}
+            onChange={(m) => {
+              setMode(m);
+              setUnit(undefined);
+            }}
+            options={[
+              {
+                value: "existing",
+                title: "I have the serial and it is registered",
+              },
+              {
+                value: "register",
+                title: "I have the serial but it is a new unit",
+              },
+              {
+                value: "pending",
+                title: "The serial or model is not known",
+                help: "Register now. The product is identified later.",
+              },
+            ]}
+          />
+          {mode && (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <label className="sm:flex-1">
+                {"Serial number" + (mode === "pending" ? " (optional)" : "")}
+                <input
+                  required={mode !== "pending"}
+                  name="serial"
+                  ref={(input) =>
+                    input?.setCustomValidity(
+                      mode === "existing" && serial.trim() && !unit
+                        ? "Press Find to look up this serial number."
+                        : "",
+                    )
+                  }
+                  readOnly={busy}
+                  value={serial}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(e) => {
+                    setSerial(e.target.value);
+                    setUnit(undefined);
+                  }}
+                />
+              </label>
+              {mode === "existing" && (
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy || !serial.trim()}
+                  onClick={findUnit}
+                >
+                  {busy ? "Searching…" : "Find"}
+                </button>
               )}
-            </select>
-          </label>
-          {unit && (
-            <p>
-              Invoice {unit.invoiceRef || "unavailable"} · Purchased{" "}
-              {unit.purchaseDate?.toISOString().slice(0, 10) || "unknown"}.
-              Leave billing fields blank to use these values.
-            </p>
+            </div>
           )}
+          {mode === "existing" && unit && (
+            <Notice tone="info">
+              <strong>{unit.model.name}</strong>, serial {unit.serialCanonical}
+              {unit.purchaseDate && ", bought " + dateLabel(unit.purchaseDate)}
+            </Notice>
+          )}
+          {mode === "existing" && unit === null && (
+            <Notice>
+              This serial is not registered at this plant. Check it, or choose
+              “it is a new unit”.
+            </Notice>
+          )}
+          {mode === "existing" && (
+            <input type="hidden" name="unitId" value={unit?.id ?? ""} />
+          )}
+          {(mode === "register" || mode === "pending") && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label>
+                Model
+                <select
+                  required={mode === "register"}
+                  name="modelId"
+                  defaultValue=""
+                >
+                  <option value="">
+                    {mode === "register" ? "Select model" : "Not in the list"}
+                  </option>
+                  <Choices items={options.models} />
+                </select>
+              </label>
+              {mode === "pending" && (
+                <label>
+                  What does the customer call it?
+                  <input name="reportedModel" maxLength={180} />
+                </label>
+              )}
+            </div>
+          )}
+          {mode && <Inputs fields={billing} />}
+          <label>
+            Earlier complaint reference (optional)
+            <input name="previous" placeholder="GF-" />
+          </label>
         </>
-      ) : (
-        <label>
-          Catalog model
-          <select required={mode === "register"} name="modelId">
-            <option value="">
-              {mode === "register"
-                ? "Select model"
-                : "Unlisted · report model below"}
-            </option>
-            <Choices items={options.models} />
-          </select>
-        </label>
-      )}
-      <label>
-        Reported model if different or unlisted
-        <input name="reportedModel" />
-      </label>
-      {mode === "pending" && (
-        <p>
-          Leave an unknown serial blank. Unlisted models go to IT for review.
-          This option creates no unit.
-        </p>
-      )}
-      <h3 className="border-t pt-5 font-semibold">Contact and issue</h3>
-      <p>Provide a phone number or email. Fields marked * are required.</p>
-      <Fields customer={customer} data={chosen ?? {}} />
-      {busy && <p role="status">Searching…</p>}
-    </>
+      ),
+    },
+    { title: "What is the problem?", content: <Inputs fields={problem} /> },
+  ];
+  return (
+    <Wizard
+      action={save}
+      submit="Register complaint"
+      steps={steps}
+      hidden={{ action: "create", requestId }}
+    />
   );
 }

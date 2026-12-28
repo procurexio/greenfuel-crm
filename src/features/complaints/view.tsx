@@ -1,383 +1,561 @@
+import type { ReactNode } from "react";
 import { activeKinds, delayed } from "../sla/clock";
-import { Verification } from "../dealer-intake/verification";
-import { resolution } from "./resolution";
-import { History as RtpHistory } from "../rtp/history";
+import { VerifyCustomer, VerifyProduct } from "../dealer-intake/verification";
+import {
+  AgainForm,
+  CancelForm,
+  CloseForm,
+  IdentityForms,
+  RepairDecision,
+  ReopenForm,
+  SettleForm,
+} from "../decisions/forms";
+import { names as decisions } from "../decisions/schemas";
+import { cancellable, identityStates } from "./identity";
 import { assignedStates, labels } from "../field-visits/schemas";
 import { VisitHistory } from "../field-visits/history";
-import { AssignmentPanel } from "../assignments/panel";
+import { AssignForm, MailRetry } from "../assignments/panel";
+import { CaseHeader } from "../journey/case-header";
+import { NextPanel } from "../journey/progress";
+import { ownerName } from "../journey/steps";
+import { Badge } from "@/components/ui/badge";
+import { ActionPicker } from "@/components/ui/action-picker";
+import {
+  Empty,
+  Facts,
+  Fold,
+  Panel,
+  Timeline,
+  type Event,
+} from "@/components/ui/panel";
+import { Pager } from "@/components/ui/list";
+import { dateLabel, stamp } from "@/lib/time";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
-import { Card } from "@/components/ui/card";
 import { AdminForm } from "../admin/components/form";
 import { save } from "@/app/complaints/actions";
 import type { Listing } from "./repository";
 import { Age } from "./age";
 import { sources, states } from "./schemas";
 import { Choices, Register, Fields } from "./form";
-function Summary({ data }: { data: Record<string, string | null> }) {
+type Row = NonNullable<Listing["record"]>;
+type Option = {
+  key: string;
+  title: string;
+  help?: string;
+  content: ReactNode;
+};
+function Escalation({ row: r, open }: { row: Row; open: boolean }) {
   return (
-    <dl className="grid gap-4 sm:grid-cols-2">
-      {Object.entries(data)
-        .filter(([, v]) => v)
-        .map(([key, value]) => (
-          <div key={key}>
-            <dt className="text-sm text-muted-foreground">
-              {key
-                .replace(/([A-Z])/g, " $1")
-                .replace(/^./, (c) => c.toUpperCase())}
-            </dt>
-            <dd className="whitespace-pre-wrap">{value}</dd>
-          </div>
-        ))}
-    </dl>
+    <AdminForm action={save} label={open ? "Save update" : "Raise escalation"}>
+      {Object.entries({
+        id: r.id,
+        version: r.version,
+        action: "escalate",
+        ...(!open && { kind: "raise" }),
+      }).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
+      {open && (
+        <label>
+          Update
+          <select name="kind">
+            <option value="follow">Follow-up, still open</option>
+            <option value="resolve">Solved, end the escalation</option>
+          </select>
+        </label>
+      )}
+      <label>
+        {open ? "What happened?" : "Why does this case need attention?"}
+        <textarea required maxLength={1500} name="remarks" rows={2} />
+      </label>
+    </AdminForm>
   );
 }
-export function ComplaintView({
-  f,
-  now,
-  record: r,
-  statesForRepeat,
-  global,
-  models,
-  form,
-  plants,
-  rows,
-  more,
-  visits,
-  requests,
-  panel,
-}: Listing) {
-  if (f.id && !r) notFound();
-  const back = (
-    <Link href="/complaints" className="text-primary">
-      ← All complaints
-    </Link>
+function Repeat({
+  row: r,
+  today,
+  choices,
+}: {
+  row: Row;
+  today: string;
+  choices: Listing["statesForRepeat"];
+}) {
+  const original = r.original as Record<string, string>;
+  return (
+    <AdminForm action={save} label="Register repeat complaint">
+      <p className="hint">
+        Starts a new complaint for the same customer and product, linked to this
+        one.
+      </p>
+      {Object.entries({
+        action: "create",
+        requestId: randomUUID(),
+        previous: r.reference,
+        fromHistory: "yes",
+        customerId: r.customerId,
+        plantId: r.plantId,
+        mode: "existing",
+        unitId: r.unitId,
+        serial: r.unit?.serialCanonical,
+        dealerId: r.dealerId,
+        ...(r.creatorId && { stateId: original.stateId }),
+        zoneId: original.zoneId,
+      }).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value ?? ""} />
+      ))}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label>
+          Complaint date
+          <input
+            type="date"
+            name="complaintDate"
+            required
+            defaultValue={today}
+            max={today}
+          />
+        </label>
+        <label>
+          How did it reach you?
+          <select name="source" defaultValue="" required>
+            <option value="">Select source</option>
+            {sources.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        {!r.creatorId && (
+          <label>
+            State
+            <select required name="stateId" defaultValue="">
+              <option value="">Select state</option>
+              <Choices items={choices} />
+            </select>
+          </label>
+        )}
+      </div>
+      <Fields
+        data={{
+          ...(r.details as Record<string, string>),
+          issue: "",
+          description: "",
+          remarks: "",
+        }}
+      />
+    </AdminForm>
   );
-  if (r) {
-    const { state, zone, ...original } = r.original as Record<string, string>;
-    const open = activeKinds.includes(r.escalations[0]?.kind ?? "");
-    const current = r.details as Record<string, string | null>;
-    const hidden = (
-      <>
-        <input type="hidden" name="id" value={r.id} />
-        <input type="hidden" name="version" value={r.version} />
-      </>
-    );
-    return (
-      <>
-        {back}
-        <Card className="min-w-0 px-5 wrap-anywhere">
-          <h2 className="text-xl font-semibold">{r.reference}</h2>
-          <p>
-            {labels[r.status]} ·{" "}
-            <Age
-              now={now}
-              at={r.registeredAt}
-              closed={r.status === "CLOSED" ? r.closures[0] : undefined}
-            />{" "}
-            · {r.identification}
-          </p>
-          <p>
-            Engineer ·{" "}
-            {r.assignments.find((a) => !a.endedAt)?.engineer.displayName}
-          </p>
-          {!panel && r.assignments.length > 0 && (
-            <details>
-              <summary>Assignment history</summary>
-              {r.assignments.map((a) => (
-                <p key={a.assignedAt.toISOString()}>
-                  {a.engineer.displayName} · {a.assignedAt.toISOString()}{" "}
-                  {a.endedAt && " – " + a.endedAt.toISOString()}
-                </p>
-              ))}
-            </details>
-          )}
-          {(r.escalations.length > 0 ||
-            (!global &&
-              r.status !== "CLOSED" &&
-              delayed(r.registeredAt, now))) && (
-            <section className="space-y-3 border-y py-4">
-              <h3 className="font-semibold">
-                Escalation{" "}
-                {open ? "· Open" : r.escalations.length ? "· Ended" : ""}
-              </h3>
-              {!global &&
-                r.status !== "CLOSED" &&
-                delayed(r.registeredAt, now) && (
-                  <AdminForm
-                    action={save}
-                    label={open ? "Record update" : "Raise escalation"}
-                  >
-                    {hidden}
-                    <input type="hidden" name="action" value="escalate" />
-                    {open ? (
-                      <label>
-                        Action
-                        <select name="kind">
-                          <option value="follow">Follow up</option>
-                          <option value="resolve">Resolve escalation</option>
-                        </select>
-                      </label>
-                    ) : (
-                      <input type="hidden" name="kind" value="raise" />
+}
+function events(r: Row, panel: Listing["panel"]): Event[] {
+  const kinds: Record<string, string> = {
+    raise: "Escalation raised",
+    resolve: "Escalation solved",
+    follow: "Escalation follow-up",
+    closure: "Escalation ended",
+  };
+  const closing: Record<string, string> = {
+    RESOLVED: "Complaint closed",
+    CANCELLED: "Complaint cancelled",
+    SETTLED: "Complaint settled without return",
+  };
+  const say = (...text: (string | null | undefined)[]) => {
+    const body = text.filter(Boolean).join(". ");
+    return body ? <p className="mt-1 whitespace-pre-wrap">{body}</p> : null;
+  };
+  const at = (date: Date) => ({ at: date, when: stamp(date) });
+  return [
+    ...r.history
+      // Work notes and parts keep the same status, so show each change once.
+      .filter(
+        (h, i, all) => h.status !== "CLOSED" && h.status !== all[i - 1]?.status,
+      )
+      .map((h) => ({
+        key: h.id,
+        ...at(h.occurredAt),
+        title: labels[h.status],
+      })),
+    ...(panel?.history ?? []).map((h) => ({
+      key: h.id,
+      ...at(h.assignedAt),
+      by: "by " + h.dispatcher.displayName,
+      title: "Given to " + h.engineer.displayName,
+      body: say(h.reason),
+    })),
+    ...r.decisions.map((d) => ({
+      key: d.id,
+      ...at(d.recordedAt),
+      by: d.actor.displayName,
+      title: decisions[d.kind],
+      body: say(
+        d.reason,
+        d.kind === "serial.link" && d.previousSerial
+          ? "Earlier serial: " + d.previousSerial
+          : null,
+      ),
+    })),
+    ...r.escalations.map((e) => ({
+      key: e.id,
+      ...at(e.recordedAt),
+      by: e.actor.displayName,
+      title: kinds[e.kind],
+      body: say(e.remarks),
+    })),
+    ...r.closures.map((e) => ({
+      key: e.id,
+      ...at(e.recordedAt),
+      by: e.actor.displayName,
+      title: e.reopened ? "Complaint reopened" : closing[e.outcome],
+      body: say(e.reason, e.remarks),
+    })),
+  ];
+}
+function Case({ data, row: r }: { data: Listing; row: Row }) {
+  const { global, now, today, known, models, panel, visits, requests } = data;
+  const work = data.works.get(r.id)!;
+  const { step } = work;
+  const { state, zone, ...original } = r.original as Record<string, string>;
+  const details = r.details as Record<string, string | null>;
+  const target = { id: r.id, version: r.version };
+  const mine = !global && step?.owner === "Admin";
+  const open = activeKinds.includes(r.escalations[0]?.kind ?? "");
+  const engineer = panel?.history.find((h) => !h.endedAt);
+  const approved = requests.find((q) => q.status === "APPROVED");
+  const late = r.status !== "CLOSED" && delayed(r.registeredAt, now);
+  const identity = known && (
+    <IdentityForms
+      key={r.version}
+      target={target}
+      known={known}
+      models={models}
+      modelId={r.modelId}
+    />
+  );
+  const act: Record<string, ReactNode> = {
+    customer: <VerifyCustomer row={r} />,
+    product: (
+      <VerifyProduct
+        row={r}
+        observed={r.status === "FOLLOW_UP" ? (known?.observed ?? null) : null}
+        panel={panel}
+      />
+    ),
+    assign: panel && (
+      <AssignForm {...target} transfer={false} choices={panel.choices} />
+    ),
+    approve: requests[0] && (
+      <Link
+        className="primary justify-self-start"
+        href={"/complaints/rtp?id=" + requests[0].id}
+      >
+        Review request
+      </Link>
+    ),
+    identify: identity,
+    serial: identity,
+    "repair-decision": <RepairDecision target={target} />,
+    close:
+      r.status === "RESOLVED_SITE" ? (
+        <ActionPicker
+          ask
+          label="Is the case finished?"
+          options={[
+            {
+              key: "close",
+              title: "Yes, close it",
+              help: "The time taken is saved.",
+              content: <CloseForm target={target} />,
+            },
+            {
+              key: "again",
+              title: "No, it needs another visit",
+              help: "The engineer arranges a new visit.",
+              content: <AgainForm target={target} />,
+            },
+          ]}
+        />
+      ) : (
+        <CloseForm target={target} />
+      ),
+  };
+  const other: Option[] = global
+    ? []
+    : [
+        ...(r.status === "CLOSED"
+          ? [
+              {
+                key: "reopen",
+                title: "Reopen",
+                help: "It was closed too early.",
+                content: <ReopenForm target={target} />,
+              },
+            ]
+          : []),
+        ...(late
+          ? [
+              {
+                key: "escalate",
+                title: open ? "Update the escalation" : "Raise an escalation",
+                help: open
+                  ? "Add a follow-up or mark it solved."
+                  : "This case is overdue.",
+                content: <Escalation row={r} open={open} />,
+              },
+            ]
+          : []),
+        ...(engineer && panel
+          ? [
+              {
+                key: "transfer",
+                title: "Change the engineer",
+                help: "Now with " + engineer.engineer.displayName + ".",
+                content: (
+                  <AssignForm {...target} transfer choices={panel.choices} />
+                ),
+              },
+            ]
+          : []),
+        ...(identity &&
+        step?.owner !== "Admin" &&
+        r.customerId &&
+        !known.verified &&
+        (r.creatorId || r.unitId) &&
+        (r.unitId ? known.open.length > 0 : true) &&
+        identityStates.includes(r.status)
+          ? [
+              {
+                key: "identify",
+                title: r.unitId
+                  ? "Check the serial number"
+                  : "Identify the product",
+                help: "Needed before the case can be closed.",
+                content: identity,
+              },
+            ]
+          : []),
+        ...(r.status === "NEW"
+          ? [
+              {
+                key: "edit",
+                title: "Edit contact and problem",
+                help: "Possible until an engineer is assigned.",
+                content: (
+                  <AdminForm action={save} label="Save changes">
+                    {Object.entries({ ...target, action: "edit" }).map(
+                      ([k, v]) => (
+                        <input key={k} type="hidden" name={k} value={v} />
+                      ),
                     )}
-                    <label>
-                      {open
-                        ? "Follow-up or resolution notes"
-                        : "Reason for escalation"}
-                      <textarea required maxLength={1500} name="remarks" />
-                    </label>
+                    <Fields data={details} />
                   </AdminForm>
-                )}
-              {r.escalations.map((e) => (
-                <div key={e.id}>
-                  <strong>
-                    {
-                      (
-                        {
-                          raise: "Raised",
-                          resolve: "Resolved",
-                          follow: "Follow-up",
-                          closure: "Complaint closed",
-                        } as Record<string, string>
-                      )[e.kind]
-                    }
-                  </strong>{" "}
-                  · {e.actor.displayName} · {e.recordedAt.toISOString()}
-                  <p className="whitespace-pre-wrap">{e.remarks}</p>
-                </div>
-              ))}
-            </section>
-          )}
-          {r.requests.map((req) => (
-            <Link
-              key={req.id}
-              href={
-                (req.status === "APPROVED"
-                  ? "/returns?id="
-                  : "/complaints/rtp?id=") + req.id
-              }
-              className="text-primary"
-            >
-              {req.status === "APPROVED"
-                ? "Return, repair and shipment history"
-                : "RTP under review"}
-            </Link>
-          ))}
-          {r.requests[0]?.challan?.plan?.dispatch?.delivery && (
-            <p>
-              Delivered ·{" "}
-              {r.requests[0].challan.plan.dispatch.delivery.delivered
-                .toISOString()
-                .slice(0, 10)}
-            </p>
-          )}
-          {resolution(r) && (
-            <p>Resolution date · {resolution(r)?.toISOString().slice(0, 10)}</p>
-          )}
-          {r.closures.map((e) => (
-            <section className="border-l-2 pl-3" key={e.id}>
-              <strong>
-                {e.reopened ? "Reopened" : "Closed"} · {labels[e.stage]} ·{" "}
-                {e.actor.displayName}
-              </strong>
-              <p>
-                {e.recordedAt.toISOString()} · {e.reason} · {e.remarks}
-              </p>
-              {!e.reopened && (
-                <p>
-                  <Age at={r.registeredAt} closed={e} />
-                </p>
-              )}
-            </section>
-          ))}
-          {r.repeats.map((child) => (
-            <Link
-              className="text-primary"
-              href={"/complaints?id=" + child.id}
-              key={child.id}
-            >
-              Repeat · {child.reference}
-            </Link>
-          ))}
-          {!global && (r.status === "CLOSED" || resolution(r)) && (
-            <details key={r.version}>
-              <summary className="cursor-pointer font-semibold">
-                {r.status === "CLOSED"
-                  ? "Reopen premature closure"
-                  : "Close complaint"}
-              </summary>
-              <AdminForm
-                action={save}
-                label={r.status === "CLOSED" ? "Reopen" : "Close complaint"}
-                confirm="Confirm this review decision?"
-              >
-                {hidden}
-                <input
-                  type="hidden"
-                  name="action"
-                  value={r.status === "CLOSED" ? "reopen" : "close"}
-                />
-                <label>
-                  Reason or resolution summary
-                  <textarea required name="reason" />
-                </label>
-                <label>
-                  Remarks
-                  <textarea name="remarks" required={r.status !== "CLOSED"} />
-                </label>
-              </AdminForm>
-            </details>
-          )}
-          {!global && r.unit && r.identification === "Linked" && (
-            <details>
-              <summary className="cursor-pointer font-semibold">
-                Register repeat complaint
-              </summary>
-              <AdminForm
-                action={save}
-                label="Register repeat complaint"
-                confirm="Start a separate complaint with a new SLA clock?"
-              >
-                {Object.entries({
-                  action: "create",
-                  requestId: randomUUID(),
-                  previous: r.reference,
-                  fromHistory: "yes",
-                  customerId: r.customerId,
-                  plantId: r.plantId,
-                  mode: "existing",
-                  unitId: r.unitId,
-                  serial: r.unit.serialCanonical,
-                  dealerId: r.dealerId,
-                  ...(r.creatorId && { stateId: original.stateId }),
-                  zoneId: original.zoneId,
-                }).map(([name, value]) => (
-                  <input
-                    key={name}
-                    type="hidden"
-                    name={name}
-                    value={value ?? ""}
+                ),
+              },
+            ]
+          : []),
+        ...(r.unit && r.identification === "Linked"
+          ? [
+              {
+                key: "repeat",
+                title: "Register a repeat complaint",
+                help: "A new fault on the same product.",
+                content: (
+                  <Repeat
+                    row={r}
+                    today={today}
+                    choices={data.statesForRepeat}
                   />
-                ))}
-                {!r.creatorId && (
-                  <label>
-                    Service state
-                    <select required name="stateId" defaultValue="">
-                      <option value="">Choose state</option>
-                      <Choices items={statesForRepeat} />
-                    </select>
-                  </label>
-                )}
-                <p>
-                  {r.customerName} · {r.unit.serialCanonical} · {state}
-                </p>
-                <label>
-                  New complaint date
-                  <input type="date" name="complaintDate" required />
-                </label>
-                <label>
-                  Source
-                  <select name="source" defaultValue="" required>
-                    <option value="">Select source</option>
-                    {sources.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </label>
-                <Fields
-                  data={{ ...current, issue: "", description: "", remarks: "" }}
-                />
-              </AdminForm>
-            </details>
+                ),
+              },
+            ]
+          : []),
+        ...(r.status === "DISPATCHED"
+          ? [
+              {
+                key: "settle",
+                title: "Settle a lost shipment",
+                help: "The product will not reach the customer.",
+                content: <SettleForm target={target} />,
+              },
+            ]
+          : []),
+        ...(cancellable.includes(r.status)
+          ? [
+              {
+                key: "cancel",
+                title: "Cancel the complaint",
+                help: "Duplicate, withdrawn or registered by mistake.",
+                content: <CancelForm target={target} />,
+              },
+            ]
+          : []),
+      ];
+  return (
+    <>
+      <CaseHeader
+        work={work}
+        now={now}
+        approved={!!approved}
+        back={{ href: "/complaints", title: "All complaints" }}
+        closed={r.closures[0]}
+      >
+        {open && <Badge tone="bad">Escalated</Badge>}
+        {r.previous && <Badge>Repeat of {r.previous.reference}</Badge>}
+      </CaseHeader>
+      <NextPanel key={r.version} step={step} mine={mine}>
+        {mine && step && act[step.key]}
+      </NextPanel>
+      {global && r.identification === "Pending model" && (
+        <Panel title="Choose the product model">
+          <p className="hint">
+            Reported as “{r.reportedModel || "not known"}”.
+            {r.catalogRequest && " Note from the plant: " + r.catalogRequest}
+          </p>
+          <AdminForm action={save} label="Save model">
+            {Object.entries({ ...target, action: "identify" }).map(([k, v]) => (
+              <input key={k} type="hidden" name={k} value={v} />
+            ))}
+            <label>
+              Model
+              <span className="hint">
+                Missing from the list? Add it under Product models first.
+              </span>
+              <select name="modelId" required defaultValue="">
+                <option value="">Select model</option>
+                <Choices items={models} />
+              </select>
+            </label>
+          </AdminForm>
+        </Panel>
+      )}
+      <Panel
+        title="Customer and problem"
+        aside={
+          details.phone && (
+            <a
+              className="secondary"
+              href={"tel:" + details.phone.replace(/[^\d+]/g, "")}
+            >
+              Call {details.phone}
+            </a>
+          )
+        }
+      >
+        <Facts
+          data={{
+            Problem: details.issue,
+            Description:
+              details.description === details.issue
+                ? null
+                : details.description,
+            Address: [details.address, details.city, state, details.postalCode]
+              .filter(Boolean)
+              .join(", "),
+            Email: details.email,
+            Engineer:
+              r.assignments.find((a) => !a.endedAt)?.engineer.displayName ??
+              "Not assigned yet",
+            Product: r.model
+              ? r.model.name + " (" + r.model.code + ")"
+              : r.reportedModel,
+            "Serial number":
+              r.unit?.serialCanonical ??
+              (r.reportedSerial
+                ? r.reportedSerial + " (reported, not linked)"
+                : "Not known yet"),
+            Registered: stamp(r.registeredAt) + ", " + r.source,
+            Dealer: r.dealerCode,
+            Zone: zone,
+            "SAP invoice": details.invoiceRef,
+            "Purchase date":
+              details.purchaseDate && dateLabel(details.purchaseDate),
+            Remarks: details.remarks,
+          }}
+        />
+      </Panel>
+      {other.length > 0 && (
+        <Fold title="Other actions" key={"other" + r.version}>
+          {other.length === 1 && (
+            <p className="font-semibold">{other[0].title}</p>
           )}
-          {!r.creatorId && <Verification row={r} global={global} />}
-          {panel && (
-            <AssignmentPanel
-              key={r.version}
-              panel={panel}
-              global={global}
-              id={r.id}
-              version={r.version}
-            />
-          )}
-          <Summary
+          <ActionPicker ask label="What do you want to do?" options={other} />
+        </Fold>
+      )}
+      {visits.length > 0 && (
+        <Fold title="Engineer visits" note={visits.length}>
+          <VisitHistory events={visits} />
+        </Fold>
+      )}
+      {approved && (
+        <Link
+          href={"/returns?id=" + approved.id}
+          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border bg-card px-4 font-semibold hover:border-primary hover:text-primary sm:px-6"
+        >
+          Return, repair and shipment
+          <span aria-hidden>→</span>
+        </Link>
+      )}
+      <Fold title="Case history">
+        <Timeline events={events(r, panel)} />
+      </Fold>
+      {!r.creatorId && (
+        <Fold title="What the dealer sent" note={r.dealerCode}>
+          <Facts
             data={{
-              customer: r.customerName,
-              plant: r.plant.name,
-              source: r.source,
-              complaintDate: r.complaintDate.toISOString().slice(0, 10),
-              registered: r.registeredAt.toISOString(),
-              state,
-              zone,
-              dealer: r.dealerCode,
-              reportedModel: r.reportedModel,
-              serial: r.reportedSerial || "Unknown",
-              catalogModel: r.model && r.model.code + " · " + r.model.name,
-              previous: r.previous?.reference ?? null,
-              ...current,
+              Customer: original.name,
+              Phone: original.phone,
+              Email: original.email,
+              Address: original.address,
+              City: original.city,
+              Model: original.model,
+              "Serial number": original.serial,
+              Description: original.description,
+              Remarks: original.remarks,
+              "Sent by": original.method,
             }}
           />
-          <RtpHistory requests={requests} admin />
-          <VisitHistory
-            events={visits}
-            registered={
-              r.unit?.plantId === r.plantId ? r.unit.serialCanonical : null
-            }
-            reported={r.reportedSerial}
-          />
-          <details>
-            <summary className="cursor-pointer font-semibold">
-              Original intake
-            </summary>
-            <Summary
-              data={{ ...original, state, zone, stateId: null, zoneId: null }}
-            />
-          </details>
-          <h3 className="font-semibold">Status history</h3>
-          {r.history.map((h) => (
-            <p key={h.id}>
-              {labels[h.status]} · {h.occurredAt.toISOString()}
-            </p>
-          ))}
-          {global && r.identification === "Pending model" && (
-            <AdminForm action={save} label="Associate approved model">
-              {hidden}
-              <input type="hidden" name="action" value="identify" />
-              <label>
-                IT catalog review
-                <select name="modelId" required>
-                  <option value="">Select approved model</option>
-                  <Choices items={models} />
-                </select>
-              </label>
-            </AdminForm>
-          )}
-          {!global && r.status === "NEW" && (
-            <details>
-              <summary className="cursor-pointer font-semibold text-primary">
-                Edit contact, billing and issue
-              </summary>
-              <AdminForm action={save} label="Save changes">
-                {hidden}
-                <input type="hidden" name="action" value="edit" />
-                <Fields data={current} />
-              </AdminForm>
-            </details>
-          )}
-        </Card>
-      </>
-    );
-  }
+        </Fold>
+      )}
+      {r.repeats.map((child) => (
+        <Link
+          className="font-semibold text-primary hover:underline"
+          href={"/complaints?id=" + child.id}
+          key={child.id}
+        >
+          Repeat complaint {child.reference}
+        </Link>
+      ))}
+      {!global &&
+        engineer?.mail &&
+        ["SKIPPED", "FAILED"].includes(engineer.mail.status) && (
+          <Fold title="Assignment email was not sent">
+            <MailRetry {...target} assignmentId={engineer.id} />
+          </Fold>
+        )}
+    </>
+  );
+}
+export function ComplaintView(data: Listing) {
+  const { f, now, record, global, form, plants, rows, more, works } = data;
+  if (f.id && !record) notFound();
+  if (record) return <Case data={data} row={record} />;
   if (form)
     return (
       <>
-        {back}
-        <Card className="min-w-0 px-5">
-          <h2 className="text-xl font-semibold">Register complaint</h2>
-          <Register options={form} requestId={randomUUID()} />
-        </Card>
+        <Link
+          href="/complaints"
+          className="justify-self-start text-sm font-semibold text-primary hover:underline"
+        >
+          ← All complaints
+        </Link>
+        <Panel className="sm:p-8">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            Register a complaint
+          </h2>
+          <Register
+            options={form}
+            requestId={randomUUID()}
+            today={data.today}
+          />
+        </Panel>
       </>
     );
   const link = (page: number) =>
@@ -391,70 +569,39 @@ export function ComplaintView({
       identification: f.identification,
       page: String(page),
     });
+  const extra = [f.plantId, f.source, f.identification, f.portal].filter(
+    Boolean,
+  ).length;
   return (
-    <Card className="min-w-0 px-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Complaint register</h2>
-        {!global && (
-          <Link className="primary" href="/complaints?new=1">
-            + Register complaint
-          </Link>
-        )}
-      </div>
-      <form className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <label className="sm:col-span-2">
+    <>
+      {!global && (
+        <Link className="primary sm:justify-self-end" href="/complaints?new=1">
+          Register complaint
+        </Link>
+      )}
+      <form
+        action="/complaints"
+        className="grid gap-3 sm:grid-cols-[1fr_15rem_auto] sm:items-end"
+      >
+        <label>
           Search
           <input
+            type="search"
             name="q"
             defaultValue={f.q}
-            placeholder="Reference, dealer, customer, model or serial"
+            maxLength={128}
+            placeholder="Customer, reference, dealer, model or serial"
           />
         </label>
         <label>
-          Plant
-          <select name="plantId" defaultValue={f.plantId}>
-            <option value="">All plants</option>
-            <Choices items={plants} />
-          </select>
-        </label>
-        <label>
-          Source
-          <select name="source" defaultValue={f.source}>
-            <option value="">All sources</option>
-            {sources.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Identification
-          <select name="identification" defaultValue={f.identification}>
-            <option value="">All products</option>
-            {states.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Dealer portal
-          <select name="portal" defaultValue={f.portal}>
-            <option value="">All channels</option>
-            <option value="registered">Registered dealer submissions</option>
-            <option value="unassigned">Unassigned dealer submissions</option>
-            <option value="customer">Pending customer verification</option>
-            <option value="product">Pending product verification</option>
-            <option value="catalog">IT catalog requests</option>
-          </select>
-        </label>
-        <label>
-          Complaint status
+          Stage
           <select name="status" defaultValue={f.status}>
             <option value="">All complaints</option>
-            <option value="ACTIVE">Active complaints</option>
-            <option value="PENDING_CLOSURE">Pending closure</option>
-            <option value="REOPENED">Reopened complaints</option>
+            <option value="ACTIVE">Open</option>
+            <option value="PENDING_CLOSURE">Waiting to be closed</option>
+            <option value="REOPENED">Reopened</option>
             <option value="REPEATS">Repeat complaints</option>
-            <option value="NEW">Unassigned</option>
+            <option value="NEW">Not assigned</option>
             {assignedStates.map((s) => (
               <option key={s} value={s}>
                 {labels[s]}
@@ -462,79 +609,111 @@ export function ComplaintView({
             ))}
           </select>
         </label>
-        <button className="secondary">Apply filters</button>
-      </form>
-      <div className="divide-y">
-        {rows.map((row) => (
-          <Link
-            className="grid gap-3 py-4 wrap-anywhere hover:bg-muted sm:grid-cols-3"
-            key={row.id}
-            href={"/complaints?id=" + row.id}
-          >
-            <div>
-              <strong className="text-primary">{row.reference}</strong>
-              <p>{row.customerName}</p>
-              {!row.creatorId && (
-                <p>
-                  Dealer {row.dealerCode}{" "}
-                  {!row.customerId && " · Pending customer verification"}
-                </p>
-              )}
-              <p>{row.plant.name}</p>
-              <p className="text-sm font-semibold">
-                {row.assignments.find((a) => !a.endedAt)?.engineer
-                  .displayName ?? "Unassigned"}
-              </p>
-            </div>
-            <div>
-              {row.reportedModel}
-              <p className="whitespace-pre-wrap font-mono">
-                {row.reportedSerial || "Serial unknown"}
-              </p>
-              {row.identification}
-            </div>
-            <div>
-              {row.complaintDate.toISOString().slice(0, 10)} · {row.source}
-              <p>{labels[row.status]}</p>
-              <p>Registered {row.registeredAt.toISOString().slice(0, 10)}</p>
-              {resolution(row) && (
-                <p>Resolved {resolution(row)?.toISOString().slice(0, 10)}</p>
-              )}
-              {row.status === "CLOSED" &&
-                row.closures.slice(0, 1).map((e) => (
-                  <p key={e.id}>
-                    {labels[e.stage]} · {e.resolved.toISOString().slice(0, 10)}{" "}
-                    · Closed {e.recordedAt.toISOString()} ·{" "}
-                    {Math.floor(
-                      (e.recordedAt.getTime() - row.registeredAt.getTime()) /
-                        60000,
-                    )}{" "}
-                    minutes total
-                  </p>
+        <button className="secondary">Search</button>
+        <details open={extra > 0} className="sm:col-span-3">
+          <summary className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">
+            More filters{extra ? " (" + extra + ")" : ""}
+          </summary>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <label>
+              Plant
+              <select name="plantId" defaultValue={f.plantId}>
+                <option value="">All plants</option>
+                <Choices items={plants} />
+              </select>
+            </label>
+            <label>
+              Source
+              <select name="source" defaultValue={f.source}>
+                <option value="">All sources</option>
+                {sources.map((s) => (
+                  <option key={s}>{s}</option>
                 ))}
-              <Age
-                now={now}
-                at={row.registeredAt}
-                closed={row.status === "CLOSED" ? row.closures[0] : undefined}
-              />
-            </div>
-          </Link>
-        ))}
-        {!rows.length && <p>No complaints match this view.</p>}
-      </div>
-      <div className="flex items-center gap-4">
-        {f.page > 1 && (
-          <Link className="secondary" href={link(f.page - 1)}>
-            Previous
-          </Link>
-        )}
-        Page {f.page}
-        {more && (
-          <Link className="secondary" href={link(f.page + 1)}>
-            Next
-          </Link>
-        )}
-      </div>
-    </Card>
+              </select>
+            </label>
+            <label>
+              Product check
+              <select name="identification" defaultValue={f.identification}>
+                <option value="">All</option>
+                {states.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Dealer form
+              <select name="portal" defaultValue={f.portal}>
+                <option value="">All channels</option>
+                <option value="registered">Sent by dealers</option>
+                <option value="unassigned">Sent by dealers, unassigned</option>
+                <option value="customer">Customer not verified</option>
+                <option value="product">Product not verified</option>
+                <option value="catalog">Waiting for IT</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </form>
+      {rows.length ? (
+        <ul className="min-w-0 divide-y rounded-2xl border bg-card">
+          {rows.map((row) => {
+            const work = works.get(row.id)!;
+            const closed = row.closures[0];
+            return (
+              <li key={row.id}>
+                <Link
+                  className="grid min-w-0 gap-3 p-4 wrap-anywhere hover:bg-muted sm:grid-cols-[1.4fr_1fr_11.5rem] sm:items-center sm:gap-5 sm:px-5"
+                  href={"/complaints?id=" + row.id}
+                >
+                  <div className="min-w-0">
+                    <strong className="text-base">{row.customerName}</strong>
+                    <p className="text-sm">
+                      {work.issue}
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {work.product || "Product not known"}
+                      </span>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {[
+                        row.reference,
+                        work.engineer ?? "Not assigned",
+                        dateLabel(row.registeredAt),
+                      ].join(" · ")}
+                    </p>
+                  </div>
+                  <div className="min-w-0 text-sm">
+                    <p className="font-medium">
+                      {row.status === "CLOSED" && closed?.outcome !== "RESOLVED"
+                        ? closed?.outcome === "CANCELLED"
+                          ? "Cancelled"
+                          : "Settled"
+                        : labels[row.status]}
+                    </p>
+                    {work.step && (
+                      <p className="text-muted-foreground">
+                        Next: {ownerName[work.step.owner]}
+                      </p>
+                    )}
+                  </div>
+                  <span className="sm:text-right">
+                    <Age
+                      now={now}
+                      at={row.registeredAt}
+                      closed={row.status === "CLOSED" ? closed : undefined}
+                    />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <Empty title="No complaints found">
+          Try another search or clear the filters.
+        </Empty>
+      )}
+      <Pager page={f.page} more={more} link={link} />
+    </>
   );
 }

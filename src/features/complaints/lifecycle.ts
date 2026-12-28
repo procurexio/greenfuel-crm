@@ -6,10 +6,14 @@ import { transaction } from "../auth/server/repository";
 import { permits, requireAccess } from "../auth/server/policy";
 import { directoryActor } from "../auth/server/service";
 import { operator } from "../plant-receipts/repository";
-import { localDay } from "../plant-receipts/service";
+import { plantDay } from "@/lib/time";
 import { RuleError } from "../admin/schemas";
 import { ageBand } from "./schemas";
-import { transitionLifecycle } from "./workflow";
+import {
+  transitionLifecycle,
+  transitionEarlyClosure,
+  transitionReopened,
+} from "./workflow";
 import { evidence, resolution } from "./resolution";
 const required = z.string().trim().min(1).max(1000);
 const optional = z.string().trim().max(1000).default("");
@@ -66,8 +70,8 @@ export function deliver(token: string, input: unknown) {
       { now: Date }[]
     >`SELECT clock_timestamp() AS now`;
     if (
-      delivered < localDay(dispatch.dispatchedAt) ||
-      delivered > localDay(now)
+      delivered < plantDay(dispatch.dispatchedAt) ||
+      delivered > plantDay(now)
     )
       throw new RuleError("Delivery must be between dispatch and today.");
     await tx.delivery.create({
@@ -96,7 +100,7 @@ export function review(token: string, input: unknown) {
     const { id, version, action, reason, remarks } = z
       .object({
         ...base,
-        action: z.enum(["close", "reopen"]),
+        action: z.enum(["close", "reopen", "cancel", "settle"]),
         reason: required,
         remarks: optional,
       })
@@ -127,13 +131,27 @@ export function review(token: string, input: unknown) {
           !prior.reopened &&
           prior.version === version,
       );
-    const resolved = reopened ? prior.resolved : resolution(c);
-    if (!resolved || !stage || (!reopened && !remarks))
-      throw new RuleError("Check resolution evidence and closure remarks.");
     const [{ now }] = await tx.$queryRaw<
       { now: Date }[]
     >`SELECT CURRENT_TIMESTAMP AS now`;
-    await transitionLifecycle(tx, c, actor.id, reopened ? stage : "CLOSED");
+    const early =
+      action === "cancel"
+        ? "CANCELLED"
+        : action === "settle"
+          ? "SETTLED"
+          : null;
+    const resolved = reopened
+      ? prior.resolved
+      : early
+        ? new Date(plantDay(now))
+        : resolution(c);
+    if (!resolved || !stage || (!reopened && !remarks))
+      throw new RuleError(
+        "The case is not ready to close. Check the product, the resolution evidence and your remarks.",
+      );
+    if (reopened) await transitionReopened(tx, c, actor.id, stage);
+    else if (early) await transitionEarlyClosure(tx, c, actor.id, early);
+    else await transitionLifecycle(tx, c, actor.id, "CLOSED");
     if (!reopened) await endOnClosure(tx, c, actor.id);
     await tx.closureEvent.create({
       data: {
@@ -141,6 +159,7 @@ export function review(token: string, input: unknown) {
         actorId: actor.id,
         stage,
         reopened,
+        outcome: reopened ? prior.outcome : (early ?? "RESOLVED"),
         version: version + 1,
         reason,
         remarks,

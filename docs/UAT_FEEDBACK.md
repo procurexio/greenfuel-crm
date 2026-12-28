@@ -4,7 +4,8 @@ Record one row per finding. Keep names, passwords, links, QR tokens and personal
 
 | Ref | Module | Reporting role | Classification | Description | Expected | Actual | Priority | Status | Resolution | Acceptance result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| U25-01 | Dealer intake | Project requester | Missing approved requirement | Serial unknown at intake | Assign for inspection after customer verification | Previously required linked unit | High | Steps 1–3 passed, resumption pending | 0018 and scoped inspection flow, synthetic Portal passed | Pending |
+| U25-01 | Dealer intake | Project requester | Missing approved requirement | Serial unknown at intake | Assign for inspection after customer verification | Previously required linked unit | High | Step 4 was blocked by the first serial reading. Fixed in Phase 25B, retest pending | 0018 and scoped inspection flow, synthetic Portal passed | Pending |
+| U25-02 | Interface and workflow | Project requester | UI improvement | Steps unclear for every role, several cases could not be finished | One clear next step per role | Many forms at once, blocked stages | High | Phase 25B implemented, retest pending | 0019, My work and next-step screens | Pending |
 
 ## Decisions to collect
 

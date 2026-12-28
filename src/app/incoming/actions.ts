@@ -16,10 +16,21 @@ export async function saveRepair(form: FormData) {
   } catch (e) {
     if (e instanceof RuleError) return e.message;
     if (e instanceof ZodError)
-      return e.issues.map((i) => i.path.join(".") + " " + i.message).join(" ");
+      return (
+        "Check these fields: " +
+        [...new Set(e.issues.map((i) => i.path.join(" ") || i.message))].join(
+          ", ",
+        )
+      );
     return "Unable to record. Check access, duplicate references and current status before retrying.";
   }
-  for (const p of ["/returns", "/incoming", "/complaints", "/my-complaints"])
+  for (const p of [
+    "/",
+    "/returns",
+    "/incoming",
+    "/complaints",
+    "/my-complaints",
+  ])
     revalidatePath(p);
   redirect("/incoming?id=" + id);
 }

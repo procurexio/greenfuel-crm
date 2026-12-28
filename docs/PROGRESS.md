@@ -1,5 +1,13 @@
 # Project progress
 
+## Phase 25B, 28 December 2026
+
+On main from 209f148 with the uncommitted Phase 26A changes preserved. Workflow completion, India time handling and the new interface are implemented. See DECISIONS.md, WORKFLOW.md and DESIGN_SYSTEM.md.
+
+Checked on an isolated PostgreSQL 16 copy with all 19 migrations and restricted grants. The Decisions, Complaints, Assignments, Visits, Rtp, Returns, Portal, Sla, Reports, Mail and Throttle database suites passed. Five roles and the dealer form were clicked through from registration to closure with failed quality control, rework and a delivery problem. Type checking, ESLint on the changed files and Prettier passed in the project folder. Phone and desktop layouts were reviewed.
+
+Not run there: next build, the Vitest runner itself (a stand-in ran the suites), Playwright suites and Windows scripts. Next action: apply 0019 with scripts/migrate-decisions.ps1 on test, run the suites and npm run verify, then approve development. GreenFuel confirmation of the new rules is pending.
+
 **[Phase 26A](PRODUCTION_RUNBOOK.md)** Prepared on main from 209f148. Windows deployment templates, production target checks and shared login throttling added. Targeted unit tests (46), Prisma validation, lint, TypeScript and PowerShell parsing passed. Default build ran out of memory. npm run build -- --webpack passed. Local PostgreSQL Throttle confirmation, host rehearsal, UAT and release approval remain open.
 
 ## U25 demonstration

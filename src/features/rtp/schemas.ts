@@ -1,7 +1,7 @@
 import { z } from "zod";
 export const statuses = ["PENDING", "APPROVED", "REJECTED"] as const;
 export const names: Record<string, string> = {
-  PENDING: "Pending Approval",
+  PENDING: "Waiting for approval",
   APPROVED: "Approved",
   REJECTED: "Rejected",
 };

@@ -1,5 +1,9 @@
 # Role-based access control (RBAC)
 
+## Phase 25B
+
+Serial decisions, repair decisions and another-visit requests need complaints.assign at the owning plant. Cancellation and settlement need complaints.close. BRC reports delivery problems with delivery.record. IT keeps read-only oversight and cannot record any of them. The My work list uses the same grants and shows only cases the signed-in person may open.
+
 ## Phase 25
 
 Plant Admin verifies public customers and observed serials in scope. Unknown serials permit assignment for inspection only. Only the current engineer records the observation. See WORKFLOW.md.

@@ -1,5 +1,5 @@
 import { workflowAudit } from "../notifications/server/routing";
-import { localDay } from "../plant-receipts/service";
+import { plantDay } from "@/lib/time";
 import "server-only";
 import { transaction } from "../auth/server/repository";
 import { permits, requireAccess } from "../auth/server/policy";
@@ -7,7 +7,7 @@ import { employeeWhere, operator } from "../plant-receipts/repository";
 import { transitionRepair } from "../complaints/workflow";
 import { RuleError } from "../admin/schemas";
 import { command } from "./schemas";
-import { serial } from "../product-units/schemas";
+import { identities } from "../complaints/identity-repository";
 export function recordRepair(token: string, input: unknown) {
   return transaction(async (tx) => {
     const { actor, ids, global } = await operator(tx, token, true);
@@ -43,10 +43,9 @@ export function recordRepair(token: string, input: unknown) {
       grn = request.movements.find((e) => e.kind === "grn"),
       job = request.movements.find((e) => e.kind === "handover");
     requireAccess(
-      gate?.verification === "Matched" &&
-        gate.serial &&
+      gate &&
         c.unit?.plantId === plantId &&
-        serial.parse(gate.serial) === c.unit.serialCanonical &&
+        (await identities(tx, [c.id])).get(c.id)?.verified &&
         grn?.reference &&
         job?.occurredAt &&
         gate.version < grn.version &&
@@ -67,7 +66,7 @@ export function recordRepair(token: string, input: unknown) {
       (job.details as { actual: string }).actual.slice(0, 10);
     if (
       actual < earliest ||
-      actual > localDay(clock.now) ||
+      actual > plantDay(clock.now) ||
       (data.kind === "wait" && data.expected && data.expected < actual)
     )
       throw new RuleError(

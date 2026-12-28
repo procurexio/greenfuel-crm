@@ -1,5 +1,6 @@
 import { FilterForm } from "./filter-form";
 import Link from "next/link";
+import { dateLabel } from "@/lib/time";
 import { bands, thresholds } from "../sla/clock";
 import { labels } from "../field-visits/schemas";
 import { sources } from "../complaints/schemas";
@@ -120,7 +121,10 @@ export function Controls({
       </label>
       <div className="flex items-end gap-3">
         <button className="primary">Apply</button>
-        <Link className="secondary" href={home ? "/" : "/reports"}>
+        <Link
+          className="secondary"
+          href={home ? "/?view=overview" : "/reports"}
+        >
           Reset
         </Link>
       </div>
@@ -178,10 +182,10 @@ export function Table({
                       ) : (
                         <span className="inline-block w-max max-w-64">
                           {v instanceof Date
-                            ? v
-                                .toISOString()
-                                .slice(0, dateColumns.has(k) ? 10 : 16)
-                                .replace("T", " ")
+                            ? dateLabel(v) +
+                              (dateColumns.has(k)
+                                ? ""
+                                : ", " + v.toISOString().slice(11, 16))
                             : (v ?? "—")}
                         </span>
                       )}

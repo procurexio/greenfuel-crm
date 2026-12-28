@@ -20,7 +20,7 @@ export function Age({
         "inline-block rounded-md px-2 py-1 text-xs font-semibold " + info.style
       }
     >
-      {days}d · {info.label}
+      {days === 1 ? "1 day" : days + " days"} · {info.label}
     </span>
   );
 }

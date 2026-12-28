@@ -43,17 +43,15 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
     await expect(page).toHaveURL("http://127.0.0.1:3187/");
     await page.reload();
 
-    await expect(
-      page.getByText("Field Engineer", { exact: true }),
-    ).toBeVisible();
-    await expect(page.getByText("Synthetic", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Hello/ })).toBeVisible();
+    await expect(page.getByText("You are all caught up")).toBeVisible();
     const width = page.viewportSize()!.width;
     for (const w of width < 768 ? [320, 768] : [1280]) {
       await page.setViewportSize({ width: w, height: 800 });
       await page.goto("/my-complaints");
       await expect(
         page
-          .getByRole("heading", { name: "My Complaints", exact: true })
+          .getByRole("heading", { name: "My complaints", exact: true })
           .first(),
       ).toBeVisible();
       expect(
@@ -63,7 +61,7 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
       ).toBe(true);
       await page.goto("/notifications");
       await expect(page).toHaveURL("http://127.0.0.1:3187/");
-      await expect(page.getByText("Your access")).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^Hello/ })).toBeVisible();
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

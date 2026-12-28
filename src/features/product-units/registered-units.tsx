@@ -1,3 +1,4 @@
+import { stamp } from "@/lib/time";
 import Link from "next/link";
 type Pages = { path: string; page: number; more: boolean };
 export function HistoryPages({ path, page, more }: Pages) {
@@ -52,7 +53,7 @@ export function RegisteredUnits({
                 <span className="text-sm">
                   {row.model.code} · {row.plant.code}
                   <span className="block text-muted-foreground">
-                    {row.createdAt.toISOString().slice(0, 10)} UTC
+                    {stamp(row.createdAt)}
                   </span>
                 </span>
               </Link>

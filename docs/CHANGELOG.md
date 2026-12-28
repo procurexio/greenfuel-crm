@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 25B
+
+Fixed workflow dead ends for unknown, mismatched and unlinked serials, repair review, reopened site repairs and failed deliveries. Added cancellation and settlement. Fixed database times shifted by 5 hours 30 minutes on servers set to Asia/Calcutta. Added automatic retry for write conflicts. Rebuilt the interface for all roles around My work and a single next step. Requires migration 0019_decisions.
+
 **[Phase 26A](PRODUCTION_RUNBOOK.md)** Added Windows operations templates, stricter production environment checks and a shared PostgreSQL login budget. No migration required.
 
 ## U25 demonstration

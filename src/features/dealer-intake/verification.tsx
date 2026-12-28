@@ -1,136 +1,211 @@
+import type { ReactNode } from "react";
 import type { Listing } from "../complaints/repository";
 import { save } from "@/app/complaints/actions";
 import { AdminForm } from "../admin/components/form";
-export function Verification({
+import { ActionPicker } from "@/components/ui/action-picker";
+import { AssignForm } from "../assignments/panel";
+type Row = NonNullable<Listing["record"]>;
+function Step({
   row: r,
-  global,
+  step,
+  label,
+  check,
+  children,
 }: {
-  row: NonNullable<Listing["record"]>;
-  global: boolean;
+  row: Row;
+  step: string;
+  label: string;
+  check: string;
+  children: ReactNode;
 }) {
-  const observed =
-    r.status === "FOLLOW_UP"
-      ? r.assignments
-          .flatMap((a) => a.visits)
-          .sort((a, b) => b.version - a.version)[0]?.observedSerial
-      : null;
-  const steps = {
-    customer: "Link authorized customer",
-    create: "Register new customer",
-    unit: "Link registered unit",
-    register: "Register physical unit",
-    catalog: "Request IT catalog review",
-  };
   return (
-    <section className="grid gap-3 rounded-xl border p-4">
-      <h3 className="font-semibold">Dealer submission · {r.dealerCode}</h3>
-      <p>
-        {r.customer
-          ? r.customer.code + " · " + r.customer.name
-          : "Pending customer verification"}{" "}
-        · {r.unit ? "Verified unit" : "Pending product verification"}
-      </p>
-      {!r.unit && !r.reportedSerial && r.customer && (
-        <p>
-          {observed
-            ? "Verify the exact serial observed by the engineer before further service."
-            : "Assignment allows serial inspection only until verification."}
-        </p>
-      )}
-      {r.catalogRequest && <p>Catalog request · {r.catalogRequest}</p>}
-      {!global &&
-        (r.status === "NEW" || !!observed) &&
-        !r.unit &&
-        Object.entries(steps)
-          .filter(([k]) =>
-            k === "catalog"
-              ? !r.catalogRequest && !r.modelId
-              : r.customer
-                ? ["unit", "register"].includes(k)
-                : ["customer", "create"].includes(k),
-          )
-          .map(([step, title]) => (
-            <details key={step + r.version}>
-              <summary className="cursor-pointer py-2 font-semibold text-primary">
-                {title}
-              </summary>
-              <AdminForm
-                action={save}
-                label={title}
-                confirm="Confirm these verified details?"
-              >
-                {Object.entries({
-                  action: "verify",
-                  step,
-                  id: r.id,
-                  version: r.version,
-                }).map(([k, v]) => (
-                  <input type="hidden" name={k} value={v} key={k} />
-                ))}
-                {step === "customer" && (
-                  <label>
-                    Customer code
-                    <input required name="code" />
-                  </label>
-                )}
-                {step === "create" && (
-                  <>
+    <AdminForm action={save} label={label}>
+      {Object.entries({
+        action: "verify",
+        step,
+        id: r.id,
+        version: r.version,
+      }).map(([k, v]) => (
+        <input type="hidden" name={k} value={v} key={k} />
+      ))}
+      {children}
+      <label>
+        <input type="checkbox" name="verified" required value="yes" />
+        {check}
+      </label>
+    </AdminForm>
+  );
+}
+export function VerifyCustomer({ row: r }: { row: Row }) {
+  const check = "I checked these details with the customer or dealer";
+  return (
+    <ActionPicker
+      label="Is this customer already in the CRM?"
+      options={[
+        {
+          key: "create",
+          title: "No, add a new customer",
+          help: "Uses the contact details the dealer sent.",
+          content: (
+            <Step row={r} step="create" label="Add customer" check={check}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label>
+                  Customer name
+                  <input required name="name" defaultValue={r.customerName} />
+                </label>
+                <label>
+                  Type
+                  <select name="kind" required defaultValue="INDIVIDUAL">
+                    <option value="INDIVIDUAL">Individual</option>
+                    <option value="COMPANY">Business</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                <input type="checkbox" name="confirmed" value="yes" />
+                Another customer shares this phone or email, and that is correct
+              </label>
+            </Step>
+          ),
+        },
+        {
+          key: "customer",
+          title: "Yes, link an existing customer",
+          help: "Find the code under Customers.",
+          content: (
+            <Step row={r} step="customer" label="Link customer" check={check}>
+              <label>
+                Customer code
+                <input
+                  required
+                  name="code"
+                  placeholder="C-"
+                  autoComplete="off"
+                />
+              </label>
+            </Step>
+          ),
+        },
+      ]}
+    />
+  );
+}
+export function VerifyProduct({
+  row: r,
+  observed,
+  panel,
+}: {
+  row: Row;
+  observed: string | null;
+  panel: Listing["panel"];
+}) {
+  const serial = (
+    <label>
+      Serial number
+      <input
+        name="serial"
+        required
+        readOnly={!!observed}
+        defaultValue={observed ?? r.reportedSerial ?? ""}
+        autoCapitalize="none"
+        autoComplete="off"
+        spellCheck={false}
+      />
+    </label>
+  );
+  const check = "I checked that this serial number belongs to the customer";
+  return (
+    <ActionPicker
+      label={
+        observed
+          ? "The engineer read serial " + observed + ". Is it registered?"
+          : "What do you know about the product?"
+      }
+      options={[
+        ...(!observed && !r.reportedSerial && panel
+          ? [
+              {
+                key: "assign",
+                title: "The serial is unknown",
+                help: "Send an engineer to read it on site.",
+                content: (
+                  <AssignForm
+                    id={r.id}
+                    version={r.version}
+                    transfer={false}
+                    choices={panel.choices}
+                  />
+                ),
+              },
+            ]
+          : []),
+        {
+          key: "unit",
+          title: "The unit is already registered",
+          help: "Link the complaint to it.",
+          content: (
+            <Step row={r} step="unit" label="Link unit" check={check}>
+              {serial}
+            </Step>
+          ),
+        },
+        {
+          key: "register",
+          title: "It is a new unit",
+          help: "Register the serial and link it in one step.",
+          content: (
+            <Step
+              row={r}
+              step="register"
+              label="Register and link"
+              check={check}
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                {serial}
+                <label>
+                  Model code
+                  <input
+                    name="code"
+                    required
+                    defaultValue={r.model?.code}
+                    placeholder={
+                      r.reportedModel
+                        ? "Dealer wrote: " + r.reportedModel
+                        : "See Product models"
+                    }
+                  />
+                </label>
+              </div>
+            </Step>
+          ),
+        },
+        ...(!r.catalogRequest && !r.modelId
+          ? [
+              {
+                key: "catalog",
+                title: "The model is not in our list",
+                help: "Ask IT to add it.",
+                content: (
+                  <Step
+                    row={r}
+                    step="catalog"
+                    label="Send to IT"
+                    check="I searched the product models and could not find it"
+                  >
                     <label>
-                      Verified name
-                      <input
+                      What do you know about the model?
+                      <textarea
+                        name="note"
                         required
-                        name="name"
-                        defaultValue={r.customerName}
+                        defaultValue={r.reportedModel}
                       />
                     </label>
-                    <label>
-                      Type
-                      <select name="kind" required defaultValue="">
-                        <option value="">Select</option>
-                        <option>INDIVIDUAL</option>
-                        <option>COMPANY</option>
-                      </select>
-                    </label>
-                    <label>
-                      <input type="checkbox" name="confirmed" value="yes" />{" "}
-                      Verified separate identity if contact details are shared
-                    </label>
-                  </>
-                )}
-                {step === "catalog" && (
-                  <label>
-                    Model information for IT
-                    <textarea
-                      name="note"
-                      required
-                      defaultValue={r.reportedModel}
-                    />
-                  </label>
-                )}
-                {step === "register" && (
-                  <label>
-                    Approved model code
-                    <input name="code" required defaultValue={r.model?.code} />
-                  </label>
-                )}
-                {["unit", "register"].includes(step) && (
-                  <label>
-                    Verified serial number
-                    <input
-                      name="serial"
-                      required
-                      readOnly={!!observed}
-                      defaultValue={observed ?? r.reportedSerial ?? ""}
-                    />
-                  </label>
-                )}
-                <label>
-                  <input type="checkbox" name="verified" required value="yes" />{" "}
-                  I verified the details
-                </label>
-              </AdminForm>
-            </details>
-          ))}
-    </section>
+                  </Step>
+                ),
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 }

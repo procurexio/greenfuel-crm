@@ -237,7 +237,7 @@ it("preserves attempts, serial review, service history and transfer boundaries",
         (
           await complaints(local, { q: key, status: "PENDING_CLOSURE" })
         ).rows.map((r) => r.id),
-      ).toEqual([repeat]);
+      ).toEqual([repeat, id]);
       await review(local, {
         id: repeat,
         version: 4,

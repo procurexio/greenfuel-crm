@@ -7,6 +7,8 @@ import { transaction, sessionOwner } from "../auth/server/repository";
 import { digestToken } from "../auth/server/session";
 import { engineerPlants, requireAccess } from "../auth/server/policy";
 import { size } from "../admin/schemas";
+import { journeys } from "../journey/repository";
+import { plantDay } from "@/lib/time";
 export function queue(token: string, input: unknown) {
   return transaction(async (tx) => {
     const digest = digestToken(token);
@@ -71,6 +73,10 @@ export function queue(token: string, input: unknown) {
       skip: id ? 0 : (page - 1) * size,
       take: id ? 1 : size + 1,
     });
+    const known = await journeys(
+      tx,
+      rows.map((r) => r.complaint.id),
+    );
     const current = id ? rows[0] : undefined;
     const c = current?.complaint;
     const visits =
@@ -88,6 +94,7 @@ export function queue(token: string, input: unknown) {
         : null;
     return {
       now: Date.now(),
+      today: plantDay(new Date()),
       visits,
       id,
       q,
@@ -99,11 +106,16 @@ export function queue(token: string, input: unknown) {
           c.details as Record<string, string>;
         const { state } = c.original as Record<string, string>;
         return {
+          work: known.get(c.id)!,
           assignedAt,
           id: c.id,
           reference: c.reference,
           registeredAt: c.registeredAt,
-          closures: c.closures.map(({ days, band }) => ({ days, band })),
+          closures: c.closures.map(({ days, band, outcome }) => ({
+            days,
+            band,
+            outcome,
+          })),
           customer: c.customerName,
           model: c.model?.name ?? c.reportedModel,
           serial: c.reportedSerial,

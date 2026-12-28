@@ -180,6 +180,9 @@ export async function workflowAudit(
     if (!c.previousId) return;
     type = "repeat";
   }
+  if (action === "complaint.cancel" || action === "complaint.settle")
+    type = "complaint.close";
+  if (action === "decision.visit.again") type = "complaint.reopen";
   if (action === "dealer.verify.catalog") type = "catalog";
   if (action === "visit.report") {
     const visit = await tx.fieldVisit.findFirstOrThrow({

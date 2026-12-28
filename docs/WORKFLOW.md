@@ -1,5 +1,27 @@
 # Complaint workflow
 
+## Phase 25B current workflow
+
+Every open stage has exactly one owner and one next action. The rules live in src/features/journey/steps.ts and tests/unit/journey.test.ts fails if a stage has none.
+
+| Stage | Owner | Next action | Other ways out |
+|---|---|---|---|
+| New | Plant Admin | Verify dealer customer and product, then assign | Cancel |
+| Assigned, unavailable, another visit | Engineer | Schedule the visit | Cancel, transfer |
+| Visit scheduled | Engineer | Record the visit | Reschedule, cancel |
+| Another visit, dealer serial just read | Plant Admin | Link or register the unit | Cancel |
+| Fixed on site | Plant Admin | Review and close | Another visit |
+| Plant repair requested | Plant Admin | Approve or reject | |
+| Approved, pickup, drop-off, in transit | Plant Team | Plan, collect, receive | Failed pickup, new plan, cancel before collection |
+| Received | Plant Team | GRN, then handover | Serial check by Plant Admin first when it differs |
+| Repair Centre stages | BRC | Diagnose, repair, quality check, mark ready | Wait for parts, rework, ask for a decision |
+| Waiting for decision | Plant Admin | Repair, return without repair, or settle | |
+| Ready, dispatched | BRC | Challan, courier, dispatch, confirm delivery | Delivery problem. Plant Admin can settle a lost shipment |
+| Delivered | Plant Admin | Review and close | |
+| Closed | Plant Admin | None | Reopen to the earlier stage, register a repeat |
+
+Identity must be settled before BRC handover and before closure. See DECISIONS.md.
+
 ## Phase 25 dealer inspection
 
 GreenFuel approval relayed by the requester on 27 December 2026 supersedes the earlier blanket pre-assignment unit requirement. Only public complaints with no reported serial qualify. After customer verification, the scoped Plant Admin may assign an inspection. Unavailable attempts and reassignment remain allowed. The engineer records the physical serial on an inspected FOLLOW_UP visit without repair or resolution. Further visits and RTP wait for scoped Plant Admin linkage or registration matching the exact case-sensitive observation. Preserve the original submission. Known serials still require linkage before assignment.

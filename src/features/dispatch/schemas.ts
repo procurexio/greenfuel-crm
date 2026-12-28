@@ -104,6 +104,24 @@ export function latestPass(
     pass.completionId === completed.id
   );
 }
+// Dispatch needs a passed quality check, or a recorded decision to return the product unrepaired.
+export function clearance<
+  T extends {
+    kind: string;
+    id: string;
+    completionId: string | null;
+    actual: Date;
+  },
+>(events: readonly T[], decisions: readonly { kind: string }[]) {
+  const [last] = events;
+  if (!last) return null;
+  if (latestPass(events)) return { ready: last.actual, qcId: events[1].id };
+  return last.kind === "review" &&
+    decisions.filter((d) => d.kind.startsWith("review.")).at(-1)?.kind ===
+      "review.return"
+    ? { ready: last.actual, qcId: null }
+    : null;
+}
 export const queues = {
   pendingDC: "Pending Delivery Challan",
   registered: "Delivery Challans · Awaiting preparation",

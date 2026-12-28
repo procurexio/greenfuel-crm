@@ -1,7 +1,7 @@
 "use client";
-import { Fragment } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { useState } from "react";
+import { pageName } from "./names";
 
 function NavigationHint() {
   const { pending } = useLinkStatus();
@@ -15,18 +15,65 @@ function NavigationHint() {
     </span>
   );
 }
-
+const icons: Record<string, string> = {
+  Home: "M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11",
+  "My Complaints":
+    "M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11ZM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  "Plant Operations":
+    "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  "BRC Incoming":
+    "M14 6a4 4 0 0 0 5 5l-9 9a2.1 2.1 0 0 1-3-3l9-9M14 6l3-3a4 4 0 0 1 4 4l-3 3",
+  Complaints: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+  "Pending Complaints": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2",
+  "RTP Approvals": "M5 3h14v18H5zM8 12l3 3 5-6",
+  Reports: "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
+  "Email Notifications": "M3 6h18v12H3zM3 7l9 6 9-6",
+  "Product Models": "M12 2l8 4.5v9L12 20l-8-4.5v-9zM4 6.5l8 4.5 8-4.5M12 11v9",
+  "Product Units": "M3 5v14M7 5v14M11 5v10M14 5v14M18 5v10M21 5v14",
+  Customers:
+    "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21a7 7 0 0 1 14 0M17 8h5M17 12h5",
+  Dealers: "M3 10l2-6h14l2 6zM5 10v10h14V10M10 20v-6h4v6",
+  Employees:
+    "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 7M18 14a7 7 0 0 1 4 7",
+  Zones: "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16",
+  States: "M4 21V4M4 5h13l-2 4 2 4H4",
+  Plants: "M3 21V10l6 3v-3l6 3V4h5v17zM8 17h2M13 17h2",
+  Account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
+};
+const groups: [string, string[]][] = [
+  ["", ["Home"]],
+  [
+    "Cases",
+    [
+      "My Complaints",
+      "Plant Operations",
+      "BRC Incoming",
+      "Complaints",
+      "Pending Complaints",
+      "RTP Approvals",
+      "Reports",
+    ],
+  ],
+  [
+    "Records",
+    ["Customers", "Dealers", "Product Units", "Product Models", "Employees"],
+  ],
+  ["Setup", ["Plants", "Zones", "States", "Email Notifications"]],
+  ["", ["Account"]],
+];
 export function Navigation({
   items,
   current,
+  person,
 }: {
   items: readonly { title: string; href: string }[];
   current: string;
+  person: { name: string; access: string[] };
 }) {
   const [open, setOpen] = useState(false);
   return (
     <aside
-      className="bg-brand text-white md:w-60 md:shrink-0"
+      className="bg-brand text-white md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           setOpen(false);
@@ -34,9 +81,9 @@ export function Navigation({
         }
       }}
     >
-      <div className="flex h-18 items-center justify-between px-4 md:px-6">
-        <span className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-          <svg aria-hidden width="29" height="29" viewBox="0 0 36 36">
+      <div className="flex h-16 shrink-0 items-center justify-between px-4 md:h-20 md:px-6">
+        <span className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+          <svg aria-hidden width="26" height="26" viewBox="0 0 36 36">
             <path
               fill="#bef08d"
               d="M2 29C-1 12 10 4 33 3C32 23 22 36 7 31L25 11Z"
@@ -49,7 +96,7 @@ export function Navigation({
           aria-expanded={open}
           aria-controls="links"
           onClick={() => setOpen(!open)}
-          className="min-h-11 rounded-lg px-3 text-sm font-semibold md:hidden"
+          className="min-h-11 rounded-lg border border-white/25 px-4 text-sm font-semibold md:hidden"
         >
           {open ? "Close" : "Menu"}
         </button>
@@ -57,68 +104,66 @@ export function Navigation({
       <nav
         id="links"
         aria-label="Workspace"
-        className={(open ? "grid" : "hidden") + " gap-2 p-4 md:mt-6 md:grid"}
+        className={
+          (open ? "grid" : "hidden") +
+          " quiet-scroll content-start gap-5 px-3 pb-5 md:grid md:min-h-0 md:flex-1 md:overflow-y-auto"
+        }
       >
-        {items.map(({ title, href }) => (
-          <Fragment key={href}>
-            {title === "Complaints" && (
-              <span className="px-4 pt-2 text-xs font-semibold uppercase tracking-wide text-white/75">
-                Complaints
-              </span>
-            )}
-            <Link
-              href={href}
-              onClick={() => {
-                if (title === current) setOpen(false);
-              }}
-              aria-current={title === current ? "page" : undefined}
-              className="flex items-center gap-3 rounded-lg px-4 py-3 font-medium hover:bg-white/10 aria-[current=page]:bg-[#d9f5bc] aria-[current=page]:text-brand"
-            >
-              <svg
-                aria-hidden
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                fill="none"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              >
-                {title === "RTP Approvals" ? (
-                  <path d="M5 3h14v18H5z M8 12l3 3 5-6" />
-                ) : title === "Complaints" ? (
-                  <path d="M3 4h18v13H8l-5 4 0-17 M7 9h10m-10 4h7" />
-                ) : title === "Product Units" ? (
-                  <path d="M2 5v14M6 5v10M10 5v14M13 5v10M17 5v14M22 5v14" />
-                ) : title === "Product Models" ? (
-                  <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5" />
-                ) : title === "Customers" ? (
-                  <path d="M3 20v-3q0-5 6-5t6 5v3H3ZM9 10a4 4 0 1 0 0-8 4 4 0 1 0 0 8ZM16 7h6m-6 4h6m-4 4h4" />
-                ) : title === "Dealers" ? (
-                  <path d="M3 10l2-7h14l2 7H3Zm2 0v11h14V10M9 21v-7h6v7" />
-                ) : title === "Employees" ? (
-                  <path d="M3 21a7 7 0 0 1 14 0M10 4a4 4 0 1 0 0 8a4 4 0 1 0 0 -8M17 5q6 4 0 7M18 15q4 1 4 6" />
-                ) : title === "Plants" ? (
-                  <path d="M3 21V10l6 3V9l6 3V3h5v18H3ZM7 17h2m4 0h2" />
-                ) : title === "Zones" ? (
-                  <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17" />
-                ) : title === "States" ? (
-                  <path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0" />
-                ) : href === "/" ? (
-                  <path d="M3 10L12 3L21 10V21H15V14H9V21H3Z" />
-                ) : (
-                  <>
-                    <circle cx="12" cy="7" r="4" />
-                    <path d="M4 21a8 8 0 0 1 16 0Z" />
-                  </>
-                )}
-              </svg>
-              {title === "Complaints" ? "All Complaints" : title}
-              <NavigationHint />
-            </Link>
-          </Fragment>
-        ))}
+        {groups.map(([heading, titles], index) => {
+          const links = titles.flatMap((t) =>
+            items.filter((i) => i.title === t),
+          );
+          if (!links.length) return null;
+          return (
+            <div key={index} className="grid gap-0.5">
+              {heading && (
+                <p className="px-3 pb-1 text-xs font-semibold text-white/70">
+                  {heading}
+                </p>
+              )}
+              {links.map(({ title, href }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => {
+                    if (title === current) setOpen(false);
+                  }}
+                  aria-current={title === current ? "page" : undefined}
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[0.9375rem] font-medium text-white/90 hover:bg-white/10 aria-[current=page]:bg-leaf aria-[current=page]:font-semibold aria-[current=page]:text-brand"
+                >
+                  <svg
+                    aria-hidden
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    fill="none"
+                    strokeWidth="1.75"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    className="shrink-0"
+                  >
+                    <path d={icons[title]} />
+                  </svg>
+                  {pageName(title)}
+                  <NavigationHint />
+                </Link>
+              ))}
+            </div>
+          );
+        })}
       </nav>
+      <div className="hidden shrink-0 border-t border-white/15 px-6 py-4 text-sm md:block">
+        <p className="truncate font-semibold">{person.name}</p>
+        {person.access.slice(0, 2).map((a) => (
+          <p key={a} className="truncate text-white/75">
+            {a}
+          </p>
+        ))}
+        {person.access.length > 2 && (
+          <p className="text-white/75">+{person.access.length - 2} more</p>
+        )}
+      </div>
     </aside>
   );
 }

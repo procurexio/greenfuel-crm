@@ -5,7 +5,9 @@ import { transaction } from "../auth/server/repository";
 import { permits, requireAccess } from "../auth/server/policy";
 import { transitionReturn } from "../complaints/workflow";
 import { RuleError } from "../admin/schemas";
-import { verification, pending } from "../field-visits/schemas";
+import { verification } from "../field-visits/schemas";
+import { identities } from "../complaints/identity-repository";
+import { plantDay, plantInstant } from "@/lib/time";
 import { serial } from "../product-units/schemas";
 import { command, options } from "./schemas";
 import { operator, employeeWhere } from "./repository";
@@ -46,13 +48,9 @@ export function recordReturn(token: string, input: unknown) {
       grn = r.movements.find((m) => m.kind === "grn"),
       pickup = r.movements.find((m) => m.kind === "pickup");
     const latest = r.movements[0];
+    const known = (await identities(tx, [c.id])).get(c.id)!;
     requireAccess(
-      options(
-        c.status,
-        !!gate,
-        !!grn,
-        gate?.verification === "Matched",
-      ).includes(kind),
+      options(c.status, !!gate, !!grn, known.verified).includes(kind),
     );
     const mode = data.kind === "plan" ? data.mode : latest?.mode;
     requireAccess(mode && (!latest || mode === latest.mode));
@@ -69,9 +67,9 @@ export function recordReturn(token: string, input: unknown) {
     }
     const occurredAt =
       "actual" in data
-        ? new Date(data.actual)
+        ? plantInstant(data.actual)
         : data.kind === "grn"
-          ? new Date(data.date + "T00:00")
+          ? plantInstant(data.date)
           : null;
     if (occurredAt) {
       // Use the same clock as the RTP decision and event history.
@@ -83,7 +81,7 @@ export function recordReturn(token: string, input: unknown) {
       if (
         occurredAt.getTime() > clock.now.getTime() ||
         (data.kind === "grn"
-          ? data.date < localDay(gate!.occurredAt!)
+          ? data.date < plantDay(gate!.occurredAt!)
           : occurredAt.getTime() + 59999 <
             Math.max(previous.getTime(), gate?.occurredAt?.getTime() ?? 0))
       )
@@ -119,14 +117,7 @@ export function recordReturn(token: string, input: unknown) {
           check = "Mismatch";
         if (
           check === "Matched" &&
-          (c.identification !== "Linked" ||
-            (await tx.fieldVisit.findFirst({
-              where: {
-                assignment: { complaintId: c.id },
-                verification: { in: pending },
-              },
-              select: { id: true },
-            })))
+          (c.identification !== "Linked" || known.open.some((o) => o.serial))
         )
           check = "Pending review";
         if (
@@ -173,9 +164,4 @@ export function recordReturn(token: string, input: unknown) {
     });
     return requestId;
   });
-}
-export function localDay(date: Date) {
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
 }

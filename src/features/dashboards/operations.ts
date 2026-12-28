@@ -1,7 +1,13 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import type { Transaction } from "../auth/server/repository";
-import { sql, ageSql, bandSql, type Query } from "../reports/scope";
+import {
+  sql,
+  ageSql,
+  bandSql,
+  gateSettled,
+  type Query,
+} from "../reports/scope";
 import type { Row } from "../reports/schemas";
 import { labels } from "../field-visits/schemas";
 export type Team = "FIELD_ENGINEER" | "PLANT_TEAM" | "BRC";
@@ -18,7 +24,7 @@ export async function operations(
     brc = role === "BRC";
   const base = sql`WITH jobs AS (
 SELECT c.id,c.reference,c.status,c.registered_at,${ageSql(now)} days,
-${engineer ? sql`a.id assignment_id,a.assigned_at,v.planned_date,v.planned_time` : sql`r.id request_id,gate.verification,grn.id grn,h.id job_id,d.id dc,p.id plan`}
+${engineer ? sql`a.id assignment_id,a.assigned_at,v.planned_date,v.planned_time` : sql`r.id request_id,coalesce(${gateSettled(sql`gate`, sql`c.id`)},false) settled,grn.id grn,h.id job_id,d.id dc,p.id plan`}
 FROM complaint c
 ${
   engineer
@@ -47,9 +53,9 @@ count(*) FILTER(WHERE status='PICKUP_PENDING' AND EXISTS(SELECT FROM return_even
 count(*) FILTER(WHERE status='DROP_OFF_PENDING')::int "Expected drop-offs",
 count(*) FILTER(WHERE status='PICKED_UP')::int "Collected in transit",
 count(*) FILTER(WHERE status IN ('PICKED_UP','DROP_OFF_PENDING'))::int "Pending gate receipt",
-count(*) FILTER(WHERE status='RECEIVED' AND verification<>'Matched')::int "Serial review",
-count(*) FILTER(WHERE status='RECEIVED' AND verification='Matched' AND grn IS NULL)::int "Pending GRN",
-count(*) FILTER(WHERE status='RECEIVED' AND grn IS NOT NULL)::int "Pending handover" FROM active`,
+count(*) FILTER(WHERE status='RECEIVED' AND NOT settled)::int "Serial review",
+count(*) FILTER(WHERE status='RECEIVED' AND grn IS NULL)::int "Pending GRN",
+count(*) FILTER(WHERE status='RECEIVED' AND grn IS NOT NULL AND settled)::int "Pending handover" FROM active`,
   );
   const stages = brc
     ? (

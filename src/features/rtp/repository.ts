@@ -2,8 +2,9 @@ import "server-only";
 import { transaction, type Transaction } from "../auth/server/repository";
 import { directoryActor } from "../auth/server/service";
 import { size } from "../admin/schemas";
+import { journey } from "../journey/repository";
 import { filters } from "./schemas";
-import { pending } from "../field-visits/schemas";
+import { identities } from "../complaints/identity-repository";
 const name = { select: { displayName: true } };
 export function history(tx: Transaction, complaintId: string) {
   return tx.rtpRequest.findMany({
@@ -94,17 +95,11 @@ export function approvals(token: string, input: unknown) {
     const past = record ? await history(tx, record.complaintId) : [];
     const review =
       record &&
-      (record.complaint.identification !== "Linked" ||
-        past.some((r) => r.visit.verification !== "Matched") ||
-        (await tx.fieldVisit.findFirst({
-          where: {
-            assignment: { complaintId: record.complaintId },
-            verification: { in: pending },
-          },
-          select: { id: true },
-        })));
+      !(await identities(tx, [record.complaintId])).get(record.complaintId)
+        ?.verified;
     return {
       f,
+      work: record ? await journey(tx, record.complaintId) : null,
       record,
       past,
       review: !!review,

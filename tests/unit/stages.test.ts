@@ -16,6 +16,10 @@ it("requires an explicit production stage and certificate verification", () => {
   expect(connectionOptions(live.PRODUCTION_DATABASE_URL, true).ssl).toEqual({
     rejectUnauthorized: true,
   });
+  // The PostgreSQL driver ignores offsets, so sessions must always be UTC.
+  expect(connectionOptions(live.PRODUCTION_DATABASE_URL, true).options).toBe(
+    "-c TimeZone=UTC",
+  );
   expect(runtimeDatabase({ NODE_ENV: "production" })).toBeUndefined();
 });
 it.each([

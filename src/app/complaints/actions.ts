@@ -1,6 +1,8 @@
 "use server";
 import { verifyIntake } from "@/features/dealer-intake/review";
 import { escalate } from "@/features/sla/service";
+import { decide } from "@/features/decisions/service";
+import { actions as decisions } from "@/features/decisions/schemas";
 import { review } from "@/features/complaints/lifecycle";
 
 import { adminToken } from "@/features/admin/server";
@@ -32,21 +34,29 @@ export async function save(form: FormData) {
         ? escalate
         : form.get("action") === "verify"
           ? verifyIntake
-          : ["close", "reopen"].includes(String(form.get("action")))
+          : ["close", "reopen", "cancel", "settle"].includes(
+                String(form.get("action")),
+              )
             ? review
             : ["assign", "recover"].includes(String(form.get("action")))
               ? manageAssignment
-              : saveComplaint;
+              : decisions.includes(String(form.get("action")))
+                ? decide
+                : saveComplaint;
     id = await command(token, Object.fromEntries(form));
   } catch (e) {
     if (e instanceof RuleError) return e.message;
     if (e instanceof ZodError)
       return (
-        "Check " + e.issues.map((i) => i.path.join(".") || i.message).join(", ")
+        "Check these fields: " +
+        [...new Set(e.issues.map((i) => i.path.join(" ") || i.message))].join(
+          ", ",
+        )
       );
     return "Unable to save. Check your plant, references and serial or refresh if this record changed.";
   }
   for (const path of [
+    "/",
     "/complaints/pending",
     "/incoming",
     "/returns",

@@ -51,7 +51,7 @@ async function main() {
     try {
       const [targetRow] = await db.$queryRaw<
         { ok: boolean }[]
-      >`SELECT current_database()='greenfuel_prod' AND current_user='greenfuel_prod_migrator' AND session_user=current_user AND inet_server_addr()='127.0.0.1' AND inet_server_port()=5432 AND EXISTS(SELECT FROM pg_stat_ssl WHERE pid=pg_backend_pid() AND ssl) AND (SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname=current_database())='greenfuel_prod_owner' AND count(*)=18 AND bool_and(finished_at IS NOT NULL AND rolled_back_at IS NULL) AND bool_or(migration_name='0018_inspection') AS ok FROM public._prisma_migrations`;
+      >`SELECT current_database()='greenfuel_prod' AND current_user='greenfuel_prod_migrator' AND session_user=current_user AND inet_server_addr()='127.0.0.1' AND inet_server_port()=5432 AND EXISTS(SELECT FROM pg_stat_ssl WHERE pid=pg_backend_pid() AND ssl) AND (SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname=current_database())='greenfuel_prod_owner' AND count(*)=19 AND bool_and(finished_at IS NOT NULL AND rolled_back_at IS NULL) AND bool_or(migration_name='0019_decisions') AS ok FROM public._prisma_migrations`;
       if (!targetRow?.ok) throw Error();
       await bootstrap(db, { loginKey, displayName, password });
     } finally {

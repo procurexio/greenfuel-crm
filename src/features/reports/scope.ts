@@ -73,4 +73,10 @@ ${and(f.state, sql`region=${f.state}`)} ${and(f.zone, sql`zone_name=${f.zone}`)}
 }
 export const cohort = (ctx: Context) => inPeriod(ctx.period, sql`registered`);
 
+// Mirrors complaints/identity.ts for counting. A later decision or the linked serial settles the gate check.
+export const gateSettled = (
+  gate: Query,
+  complaint: Query,
+) => sql`(${gate}.verification='Matched' OR (${gate}.verification NOT LIKE 'Pending review%' AND ${gate}.serial IS NOT NULL AND btrim(${gate}.serial,' ')=(SELECT u.serial_canonical FROM product_unit u JOIN complaint cu ON cu.unit_id=u.id WHERE cu.id=${complaint}))
+OR EXISTS(SELECT FROM complaint_decision k WHERE k.complaint_id=${complaint} AND k.kind LIKE 'serial.%' AND k.version>${gate}.version))`;
 export const activeEscalation = sql`EXISTS(SELECT FROM escalation_event e WHERE e.complaint_id=c.id AND e.kind IN ('raise','follow') AND NOT EXISTS(SELECT FROM escalation_event n WHERE n.previous_id=e.id))`;

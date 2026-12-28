@@ -3,6 +3,8 @@
 
 @theme inline {
   --color-brand: #123c2c;
+  --color-leaf: #bef08d;
+  --color-tint: #e8f3ec;
   --color-card: var(--card);
   --color-card-foreground: var(--foreground);
   --color-background: var(--background);
@@ -11,57 +13,104 @@
   --color-primary-foreground: white;
   --color-border: var(--border);
   --color-ring: var(--primary);
-  --color-muted: var(--background);
-  --color-muted-foreground: #49635b;
+  --color-muted: #f0f4f1;
+  --color-muted-foreground: #4f635a;
   --radius-lg: var(--radius);
 }
 :root {
-  --background: #f5f7f5;
-  --foreground: #18251e;
+  --background: #f6f8f6;
+  --foreground: #16241d;
   --primary: #166534;
-  --border: #d3e0d9;
+  --border: #dbe5df;
+  --control: #9fb3a8;
   --card: #fff;
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 }
 @layer base {
   * {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    font-family: "Segoe UI", Arial, sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   }
-}
-
-@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  summary {
+    cursor: pointer;
+  }
   :focus-visible {
     outline: 3px solid #38915c;
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
   aside :focus-visible {
-    outline-color: #bef08d;
+    outline-color: var(--color-leaf);
   }
 }
 
 @layer components {
   .primary,
-  .secondary {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-4 text-sm font-semibold disabled:opacity-60;
+  .secondary,
+  .danger {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors disabled:cursor-default disabled:opacity-60;
   }
   .primary {
     @apply border-primary bg-primary text-white hover:bg-brand;
   }
   .secondary {
-    @apply bg-white text-primary hover:bg-muted;
+    @apply bg-white text-foreground hover:border-primary hover:text-primary;
   }
-  .admin label {
-    @apply grid min-w-0 gap-1.5 text-sm font-medium;
+  .danger {
+    @apply border-red-700 bg-red-700 text-white hover:bg-red-900;
   }
-  .admin input[type="checkbox"] {
+  .admin label:not(.choice),
+  .form label:not(.choice) {
+    @apply grid min-w-0 content-start gap-1.5 text-sm font-medium;
+  }
+  /* A label that wraps a checkbox reads as one line. */
+  .admin label:not(.choice):has(> input[type="checkbox"]),
+  .form label:not(.choice):has(> input[type="checkbox"]) {
+    @apply flex min-h-11 items-center gap-3 font-normal;
+  }
+  .admin input[type="checkbox"],
+  .form input[type="checkbox"] {
     @apply size-5 shrink-0 accent-primary;
   }
-  .admin input:not([type="hidden"]):not([type="checkbox"]),
-  .admin select {
-    @apply min-h-11 w-full min-w-0 rounded-lg border border-[#a9bcb1] bg-white px-3 text-base font-normal;
+  .admin
+    :is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select),
+  .form
+    :is(input:not([type="hidden"], [type="checkbox"], [type="radio"]), select) {
+    @apply min-h-11 w-full min-w-0 rounded-lg border bg-white px-3 text-base font-normal;
+    border-color: var(--control);
+  }
+  .admin textarea,
+  .form textarea {
+    @apply min-h-20 w-full min-w-0 rounded-lg border bg-white px-3 py-2.5 text-base font-normal;
+    border-color: var(--control);
+  }
+  .admin :is(input, textarea)[readonly],
+  .form :is(input, textarea)[readonly] {
+    @apply bg-muted text-muted-foreground;
+  }
+  .hint {
+    @apply text-sm font-normal text-muted-foreground;
+  }
+  /* Large tappable answers for the questions that decide what happens next. */
+  .choice {
+    @apply flex min-h-14 cursor-pointer items-start gap-3 text-sm rounded-xl border bg-white p-4 transition-colors hover:border-primary has-checked:border-primary has-checked:bg-tint has-checked:ring-1 has-checked:ring-primary;
+  }
+  .choice input {
+    @apply mt-0.5 size-5 shrink-0 accent-primary;
+  }
+  .choice:has(:focus-visible) {
+    outline: 3px solid #38915c;
+    outline-offset: 2px;
+  }
+  /* Scrolls as usual without drawing a scrollbar. */
+  .quiet-scroll {
+    scrollbar-width: none;
   }
 }

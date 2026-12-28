@@ -1,6 +1,12 @@
 import "server-only";
 import type { Transaction } from "../auth/server/repository";
-import { sql, cohort, activeEscalation, type Context } from "../reports/scope";
+import {
+  sql,
+  cohort,
+  activeEscalation,
+  gateSettled,
+  type Context,
+} from "../reports/scope";
 import { rows, plants } from "../reports/service";
 import { monthly, distribution, workload } from "../reports/analytics";
 import type { Row } from "../reports/schemas";
@@ -46,7 +52,7 @@ FROM cases c WHERE ${scoped}`);
   const status = await grouped(sql`status`);
   const stages = await grouped(
     sql`CASE WHEN status='NEW' THEN CASE WHEN customer_id IS NULL THEN 'Customer verification' WHEN unit_id IS NULL THEN 'Product verification' ELSE 'Awaiting assignment' END
-WHEN status='RECEIVED' THEN (CASE WHEN EXISTS(SELECT FROM rtp_request r JOIN return_event e ON e.request_id=r.id WHERE r.complaint_id=c.id AND e.kind='grn') THEN 'Pending handover' WHEN EXISTS(SELECT FROM rtp_request r JOIN return_event e ON e.request_id=r.id WHERE r.complaint_id=c.id AND e.kind='gate' AND e.verification='Matched') THEN 'Pending GRN' ELSE 'Serial verification' END)
+WHEN status='RECEIVED' THEN (CASE WHEN EXISTS(SELECT FROM rtp_request r JOIN return_event e ON e.request_id=r.id WHERE r.complaint_id=c.id AND e.kind='gate' AND NOT coalesce(${gateSettled(sql`e`, sql`c.id`)},false)) THEN 'Serial verification' WHEN EXISTS(SELECT FROM rtp_request r JOIN return_event e ON e.request_id=r.id WHERE r.complaint_id=c.id AND e.kind='grn') THEN 'Pending handover' ELSE 'Pending GRN' END)
 WHEN status IN ('RESOLVED_SITE','DELIVERED') THEN 'Closure review' ELSE status END`,
     true,
   );

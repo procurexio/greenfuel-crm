@@ -3,6 +3,7 @@ import { AdminForm } from "../admin/components/form";
 import { updatePortal } from "@/app/administration/portal-actions";
 import { Preview } from "./preview";
 import { registrationUrl } from "./credential";
+import { stamp } from "@/lib/time";
 type Dealer = {
   id: string;
   code: string;
@@ -36,8 +37,8 @@ export function DealerPortal({ dealer: d }: { dealer: Dealer }) {
       </p>
       {last && (
         <p>
-          Generated {last.issuedAt.toISOString()}{" "}
-          {last.revokedAt && " · Revoked " + last.revokedAt.toISOString()}
+          Generated {stamp(last.issuedAt)}{" "}
+          {last.revokedAt && " · Revoked " + stamp(last.revokedAt)}
         </p>
       )}
       {current && d.publicEnabled && d.active && (

@@ -2,36 +2,33 @@
 import { useState } from "react";
 import { AdminForm } from "../admin/components/form";
 import { submitVisit } from "@/app/my-complaints/actions";
-import { labels } from "./schemas";
+import { Choice } from "@/components/ui/choice";
+import { Wizard } from "@/components/ui/wizard";
+import { Notice } from "@/components/ui/panel";
 type Context = { id: string; assignmentId: string; version: number };
-function Hidden({ context }: { context: Context }) {
-  return (
-    <>
-      {Object.entries(context).map(([name, value]) => (
-        <input type="hidden" key={name} name={name} value={value} />
-      ))}
-    </>
-  );
-}
 function Note({
   name,
   label,
+  hint,
   required = false,
+  value,
 }: {
   name: string;
   label: string;
+  hint?: string;
   required?: boolean;
+  value?: string;
 }) {
   return (
     <label>
       {label}
-      {required ? " *" : ""}
+      {hint && <span className="hint">{hint}</span>}
       <textarea
         name={name}
         required={required}
         maxLength={2000}
+        defaultValue={value}
         rows={3}
-        className="w-full rounded-lg border bg-white p-3 text-base font-normal"
       />
     </label>
   );
@@ -40,217 +37,333 @@ export function Schedule({
   context,
   date,
   time,
+  today,
   reschedule,
 }: {
   context: Context;
   date?: string;
   time?: string | null;
+  today?: string;
   reschedule: boolean;
 }) {
-  const title = reschedule ? "Reschedule visit" : "Schedule visit";
   return (
-    <details className="rounded-lg border p-3">
-      <summary className="cursor-pointer py-3 font-semibold text-primary">
-        {title}
-      </summary>
-      <AdminForm action={submitVisit} label={title}>
-        <Hidden context={context} />
-        <input
-          type="hidden"
-          name="kind"
-          value={reschedule ? "reschedule" : "schedule"}
-        />
+    <AdminForm
+      action={submitVisit}
+      label={reschedule ? "Save new date" : "Save visit date"}
+    >
+      {Object.entries({
+        ...context,
+        kind: reschedule ? "reschedule" : "schedule",
+      }).map(([name, value]) => (
+        <input type="hidden" key={name} name={name} value={value} />
+      ))}
+      <div className="grid gap-4 sm:grid-cols-2">
         <label>
-          Scheduled date
-          <input type="date" name="plannedDate" defaultValue={date} required />
+          Visit date
+          <input
+            type="date"
+            name="plannedDate"
+            defaultValue={date ?? today}
+            required
+          />
         </label>
         <label>
-          Local time (optional)
+          Time, if agreed
           <input type="time" name="plannedTime" defaultValue={time ?? ""} />
         </label>
-        {reschedule && (
-          <Note name="reason" label="Reason for rescheduling" required />
-        )}
-      </AdminForm>
-    </details>
+      </div>
+      {reschedule && (
+        <Note name="reason" label="Why is the date changing?" required />
+      )}
+    </AdminForm>
   );
 }
+type Outcome = "RESOLVED_SITE" | "FOLLOW_UP" | "RTP_RECOMMENDED";
 export function Report({
   context,
-  scheduled,
   issue,
+  today,
+  expected,
   inspectionOnly = false,
 }: {
   context: Context;
-  scheduled: string;
   issue: string;
+  today: string;
+  // The serial number on our record, shown so a mismatch is noticed on site.
+  expected?: string | null;
   inspectionOnly?: boolean;
 }) {
-  const [available, setAvailable] = useState("");
-  const [inspection, setInspection] = useState("");
-  const [outcome, setOutcome] = useState("");
-  const absent = available === "no";
-  const inspected = inspection === "yes";
-  return (
-    <details className="rounded-lg border p-3">
-      <summary className="cursor-pointer py-3 font-semibold text-primary">
-        Record visit
-      </summary>
-      <AdminForm
-        action={submitVisit}
-        label="Save visit report"
-        confirm="Save this visit permanently? Check dates, serial and outcome."
-      >
-        <Hidden context={context} />
-        <input type="hidden" name="kind" value="report" />
-        <p>Scheduled for {scheduled}</p>
-        <label>
-          Actual visit date
-          <input type="date" name="actualDate" required />
-        </label>
-        <label>
-          Customer available?
-          <select
+  const [available, setAvailable] = useState<"yes" | "no" | "">("");
+  const [inspected, setInspected] = useState<"yes" | "no" | "">(
+    inspectionOnly ? "yes" : "",
+  );
+  const [outcome, setOutcome] = useState<Outcome | "">(
+    inspectionOnly ? "FOLLOW_UP" : "",
+  );
+  const [serial, setSerial] = useState("");
+  const tomorrow = new Date(Date.parse(today) + 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const seen = available === "yes" && inspected === "yes";
+  const differs = !!expected && !!serial.trim() && serial.trim() !== expected;
+  const steps = [
+    {
+      title: "Did you meet the customer?",
+      content: (
+        <>
+          <label>
+            Date of visit
+            <input
+              type="date"
+              name="actualDate"
+              defaultValue={today}
+              max={today}
+              required
+            />
+          </label>
+          <Choice
             name="available"
-            required
+            legend="Customer"
             value={available}
-            onChange={(e) => {
-              setAvailable(e.target.value);
-              setInspection("");
-              setOutcome("");
-            }}
-          >
-            <option value="">Select availability</option>
-            <option value="yes">Yes</option>
-            <option value="no">No · Customer Not Available</option>
-          </select>
-        </label>
-        {absent ? (
-          <>
-            <input type="hidden" name="inspected" value="no" />
-            <input type="hidden" name="outcome" value="CUSTOMER_UNAVAILABLE" />
-            <p>Customer Not Available · The complaint stays open.</p>
-          </>
-        ) : (
-          available === "yes" && (
-            <>
-              <label>
-                Product inspected?
-                <select
-                  required
-                  name="inspected"
-                  value={inspection}
-                  onChange={(e) => {
-                    setInspection(e.target.value);
-                    setOutcome("");
-                  }}
-                >
-                  <option value="">Select inspection</option>
-                  <option value="yes">Yes</option>
-                  {!inspectionOnly && <option value="no">No</option>}
-                </select>
-              </label>
-              {inspected && (
-                <>
-                  <label>
-                    Observed serial number
-                    <input
-                      name="observedSerial"
-                      required={inspectionOnly}
-                      maxLength={256}
-                      autoCapitalize="none"
-                      spellCheck={false}
-                    />
-                  </label>
-                  {!inspectionOnly && (
-                    <p>Leave blank if unavailable and explain in remarks.</p>
-                  )}
-                  <Note name="condition" label="Product condition" required />
-                  <label>
-                    Reported problem
-                    <textarea
-                      name="problem"
-                      defaultValue={issue}
-                      className="rounded-lg border p-3 text-base"
-                      required
-                      maxLength={2000}
-                    />
-                  </label>
-                  <Note
-                    name="findings"
-                    label="Findings and actual fault"
-                    required
+            onChange={setAvailable}
+            options={[
+              { value: "yes", title: "Yes, customer was there" },
+              {
+                value: "no",
+                title: "No, customer was not available",
+                help: "The case stays open and you can book another visit.",
+              },
+            ]}
+          />
+        </>
+      ),
+    },
+    ...(available === "yes"
+      ? [
+          {
+            title: "What did you find?",
+            content: (
+              <>
+                {inspectionOnly ? (
+                  <Notice tone="info">
+                    Read the serial number only on this visit. The Plant Admin
+                    confirms the product before any repair starts.
+                  </Notice>
+                ) : (
+                  <Choice
+                    name="inspected"
+                    legend="Could you inspect the product?"
+                    value={inspected}
+                    onChange={(v) => {
+                      setInspected(v);
+                      if (v === "no" && outcome === "RESOLVED_SITE")
+                        setOutcome("");
+                    }}
+                    options={[
+                      { value: "yes", title: "Yes, I inspected it" },
+                      { value: "no", title: "No, I could not" },
+                    ]}
                   />
-                  {!inspectionOnly && (
+                )}
+                {seen && (
+                  <>
+                    <label>
+                      Serial number on the product
+                      <span className="hint">
+                        {expected
+                          ? "Our record says " +
+                            expected +
+                            ". Type what you see, exactly."
+                          : "Type it exactly as printed."}
+                        {!inspectionOnly &&
+                          " Leave blank only if you cannot read it."}
+                      </span>
+                      <input
+                        name="observedSerial"
+                        required={inspectionOnly}
+                        maxLength={256}
+                        autoCapitalize="none"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={serial}
+                        onChange={(e) => setSerial(e.target.value)}
+                      />
+                    </label>
+                    {differs && (
+                      <Notice>
+                        This is different from our record. Check for a typing
+                        mistake. If the product really shows this number, keep
+                        it and the Plant Admin will review it.
+                      </Notice>
+                    )}
+                    <Note
+                      name="condition"
+                      label="Condition of the product"
+                      hint="For example: working, damaged cable, burnt smell."
+                      required
+                    />
+                    <Note
+                      name="problem"
+                      label="Problem the customer reported"
+                      value={issue}
+                      required
+                    />
+                    <Note
+                      name="findings"
+                      label="What is actually wrong"
+                      required
+                    />
+                  </>
+                )}
+              </>
+            ),
+          },
+          ...(inspectionOnly
+            ? [
+                {
+                  title: "When will you return?",
+                  content: (
                     <>
                       <Note
-                        name="repair"
-                        label="Repair work and changes made"
-                        required={outcome === "RESOLVED_SITE"}
+                        name="reason"
+                        label="Why another visit is needed"
+                        value="Serial number needs confirmation before repair"
+                        required
                       />
-                      <Note
-                        name="resolution"
-                        label="Repair result and resolution"
-                        required={outcome === "RESOLVED_SITE"}
-                      />
+                      <label>
+                        Next visit date
+                        <input
+                          required
+                          name="followUp"
+                          type="date"
+                          min={tomorrow}
+                        />
+                      </label>
                     </>
-                  )}
-                </>
-              )}
-              <label>
-                Visit outcome
-                <select
-                  required
-                  name="outcome"
-                  value={outcome}
-                  onChange={(e) => setOutcome(e.target.value)}
-                >
-                  <option value="">Select outcome</option>
-                  {[
-                    "FOLLOW_UP",
-                    ...(inspectionOnly
-                      ? []
-                      : [
-                          ...(inspected ? ["RESOLVED_SITE"] : []),
-                          "RTP_RECOMMENDED",
-                        ]),
-                  ].map((o) => (
-                    <option value={o} key={o}>
-                      {labels[o]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {(outcome === "FOLLOW_UP" || outcome === "RTP_RECOMMENDED") && (
-                <Note
-                  required
-                  name="reason"
-                  label={
-                    outcome === "FOLLOW_UP"
-                      ? "Reason for further visit"
-                      : "Why is plant repair required?"
-                  }
-                />
-              )}
-              {outcome === "FOLLOW_UP" && (
-                <label>
-                  Follow-up date
-                  <input required name="followUp" type="date" />
-                </label>
-              )}
-            </>
-          )
-        )}
-        <Note
-          name="remarks"
-          label={
-            absent
-              ? "Attempt remarks"
-              : "Additional remarks · mention parts added or replaced here only"
-          }
-          required={!inspected}
-        />
-      </AdminForm>
-    </details>
+                  ),
+                },
+              ]
+            : [
+                {
+                  title: "What is the result?",
+                  content: (
+                    <>
+                      <Choice<Outcome>
+                        name="outcome"
+                        legend="Result"
+                        value={outcome}
+                        onChange={setOutcome}
+                        options={[
+                          ...(seen
+                            ? [
+                                {
+                                  value: "RESOLVED_SITE" as const,
+                                  title: "Fixed on site",
+                                  help: "The product works. The Plant Admin reviews and closes the case.",
+                                },
+                              ]
+                            : []),
+                          {
+                            value: "FOLLOW_UP",
+                            title: "Needs another visit",
+                            help: "For example, you need a part or more time.",
+                          },
+                          {
+                            value: "RTP_RECOMMENDED",
+                            title: "Must be repaired at the plant",
+                            help: "Your request goes straight to the Plant Admin for approval.",
+                          },
+                        ]}
+                      />
+                      {seen && outcome && (
+                        <Note
+                          name="repair"
+                          label={
+                            outcome === "RESOLVED_SITE"
+                              ? "What did you repair or change?"
+                              : "Work already done, if any"
+                          }
+                          hint="Include any parts you added or replaced."
+                          required={outcome === "RESOLVED_SITE"}
+                        />
+                      )}
+                      {seen && outcome === "RESOLVED_SITE" && (
+                        <Note
+                          name="resolution"
+                          label="How does it work now?"
+                          required
+                        />
+                      )}
+                      {(outcome === "FOLLOW_UP" ||
+                        outcome === "RTP_RECOMMENDED") && (
+                        <Note
+                          required
+                          name="reason"
+                          label={
+                            outcome === "FOLLOW_UP"
+                              ? "Why another visit is needed"
+                              : "Why it must be repaired at the plant"
+                          }
+                        />
+                      )}
+                      {outcome === "FOLLOW_UP" && (
+                        <label>
+                          Next visit date
+                          <input
+                            required
+                            name="followUp"
+                            type="date"
+                            min={tomorrow}
+                          />
+                        </label>
+                      )}
+                    </>
+                  ),
+                },
+              ]),
+        ]
+      : []),
+  ];
+  const explain = !seen || !serial.trim();
+
+  return (
+    <Wizard
+      action={submitVisit}
+      submit="Save visit"
+      steps={steps}
+      hidden={{
+        ...context,
+        kind: "report",
+        ...(available === "no" && {
+          inspected: "no",
+          outcome: "CUSTOMER_UNAVAILABLE",
+        }),
+        ...(inspectionOnly &&
+          available !== "no" && { inspected: "yes", outcome: "FOLLOW_UP" }),
+      }}
+      final={
+        <>
+          <Note
+            name="remarks"
+            label={
+              available === "no"
+                ? "What happened?"
+                : !seen
+                  ? "Why could you not inspect the product?"
+                  : explain
+                    ? "Why is there no serial number?"
+                    : "Anything else to add?"
+            }
+            hint={
+              available === "no"
+                ? "For example: door locked, phone not answered."
+                : undefined
+            }
+            required={explain}
+          />
+          <p className="hint">You cannot change a visit after you save it.</p>
+        </>
+      }
+    />
   );
 }

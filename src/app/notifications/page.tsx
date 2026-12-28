@@ -10,8 +10,8 @@ import {
 } from "@/features/notifications/server/management";
 import { policy } from "@/features/notifications/server/registry";
 import { update } from "./actions";
-const date = (time: Date | null) =>
-  time?.toISOString().slice(0, 16).replace("T", " ") ?? "—";
+import { stamp } from "@/lib/time";
+const date = (time: Date | null) => (time ? stamp(time) : "—");
 export default async function Page({
   searchParams,
 }: {
@@ -29,7 +29,7 @@ export default async function Page({
         <h2 className="text-xl font-semibold">
           Delivery history · {global ? "All plants" : "Your plants"}
         </h2>
-        <p>Times in UTC. SMTP acceptance does not confirm inbox delivery.</p>
+        <p>SMTP acceptance does not confirm inbox delivery.</p>
       </section>
       <details className="rounded-xl border bg-white p-5">
         <summary className="cursor-pointer font-semibold">

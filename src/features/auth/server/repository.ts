@@ -5,8 +5,35 @@ import type { Prisma } from "@/generated/prisma/client";
 import { resolveIdentity } from "./session";
 
 export type Transaction = Prisma.TransactionClient;
-export function transaction<T>(work: (tx: Transaction) => Promise<T>) {
-  return database().$transaction(work, { isolationLevel: "Serializable" });
+// Two people saving at the same moment can conflict without either being wrong.
+// The database rolls the loser back completely, so repeating the whole unit of work is safe.
+const conflicts = 3;
+function conflicted(error: unknown) {
+  const { code, message } = (error ?? {}) as {
+    code?: string;
+    message?: string;
+  };
+  return (
+    code === "P2034" ||
+    code === "40001" ||
+    /could not serialize access|TransactionWriteConflict/.test(message ?? "")
+  );
+}
+export async function transaction<T>(
+  work: (tx: Transaction) => Promise<T>,
+): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await database().$transaction(work, {
+        isolationLevel: "Serializable",
+      });
+    } catch (error) {
+      if (attempt > conflicts || !conflicted(error)) throw error;
+      await new Promise((done) =>
+        setTimeout(done, attempt * 20 + Math.random() * 30),
+      );
+    }
+  }
 }
 const identityFields = {
   id: true,

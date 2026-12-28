@@ -1,198 +1,330 @@
 import type { returns } from "../plant-receipts/repository";
 import { AdminForm } from "../admin/components/form";
 import { saveRepair } from "@/app/incoming/actions";
+import { ActionPicker } from "@/components/ui/action-picker";
+import { Facts, Timeline } from "@/components/ui/panel";
+import { dateLabel, stamp } from "@/lib/time";
 import { names, transitions, type Action } from "./schemas";
-const fields: Record<Action, string[]> = {
-  inspect: [],
-  diagnose: [
-    "condition",
-    "fault",
-    "cause",
-    "findings",
-    "recommendation",
-    "requiredParts",
-  ],
-  start: [],
-  work: ["work", "components", "changes", "observations"],
-  wait: ["part", "quantity", "code", "unit", "reason", "expected"],
-  resume: [],
-  part: ["part", "quantity", "code", "unit", "removed", "reason"],
-  complete: [
-    "work",
-    "components",
-    "changes",
-    "observations",
-    "result",
-    "usage",
-  ],
-  pass: ["observations", "checks", "result"],
-  fail: ["observations", "checks", "result", "reason"],
-  ready: [],
-  review: ["findings", "reason"],
+// Field name, label and whether the technician must fill it in.
+type Field = [name: string, label: string, required?: boolean];
+const forms: Record<
+  Action,
+  { title: string; help?: string; button: string; fields: Field[] }
+> = {
+  inspect: { title: "Start diagnosis", button: "Start diagnosis", fields: [] },
+  diagnose: {
+    title: "Record what is wrong",
+    help: "Saves the diagnosis so the repair can start.",
+    button: "Save diagnosis",
+    fields: [
+      ["fault", "What is the fault?", true],
+      ["cause", "What probably caused it?", true],
+      ["condition", "Condition of the product", true],
+      ["findings", "What did you check?", true],
+      ["recommendation", "What repair do you recommend?", true],
+      ["requiredParts", "Parts you expect to need"],
+    ],
+  },
+  ready: {
+    title: "Mark ready to send",
+    help: "Next you enter the delivery challan.",
+    button: "Mark ready",
+    fields: [["remarks", "Packing or handling notes", true]],
+  },
+  start: {
+    title: "Start the repair",
+    help: "The technician begins work now.",
+    button: "Start repair",
+    fields: [],
+  },
+  complete: {
+    title: "The repair is finished",
+    help: "Sends the product to quality check.",
+    button: "Finish repair",
+    fields: [
+      ["work", "What was repaired?", true],
+      ["result", "How does it work now?", true],
+      ["components", "Components repaired or replaced"],
+      ["changes", "Other changes made"],
+      ["observations", "Observations"],
+      ["remarks", "Final remarks", true],
+    ],
+  },
+  part: {
+    title: "Add a part used",
+    help: "One entry for each part.",
+    button: "Add part",
+    fields: [
+      ["part", "Part name", true],
+      ["quantity", "Quantity", true],
+      ["unit", "Unit, such as pcs or m"],
+      ["code", "Part code"],
+      ["removed", "Old component removed"],
+      ["reason", "Why was it needed?", true],
+    ],
+  },
+  work: {
+    title: "Add a work note",
+    help: "Progress so far. The repair stays open.",
+    button: "Save note",
+    fields: [
+      ["work", "What did you do?", true],
+      ["components", "Components repaired or replaced"],
+      ["changes", "Other changes made"],
+      ["observations", "Observations"],
+    ],
+  },
+  wait: {
+    title: "Pause, waiting for parts",
+    help: "The Plant Admin can see what is missing.",
+    button: "Pause repair",
+    fields: [
+      ["part", "Which part is missing?", true],
+      ["quantity", "Quantity", true],
+      ["unit", "Unit, such as pcs or m"],
+      ["code", "Part code"],
+      ["expected", "Expected date"],
+      ["reason", "Why is it needed?", true],
+    ],
+  },
+  resume: {
+    title: "The parts arrived",
+    help: "Continue the repair.",
+    button: "Resume repair",
+    fields: [],
+  },
+  pass: {
+    title: "Passed",
+    help: "The product works and can go back.",
+    button: "Save as passed",
+    fields: [
+      ["checks", "What did you test?", true],
+      ["result", "Test result", true],
+      ["observations", "Observations", true],
+    ],
+  },
+  fail: {
+    title: "Failed",
+    help: "The product goes back for rework.",
+    button: "Save as failed",
+    fields: [
+      ["reason", "Why did it fail?", true],
+      ["checks", "What did you test?", true],
+      ["result", "Test result", true],
+      ["observations", "Observations", true],
+    ],
+  },
+  review: {
+    title: "Ask the Plant Admin to decide",
+    help: "For products that cannot or should not be repaired.",
+    button: "Send for decision",
+    fields: [
+      ["findings", "What did you find?", true],
+      ["reason", "What needs a decision?", true],
+    ],
+  },
 };
+function inputs(fields: Field[]) {
+  return fields.map(([name, label, required]) => {
+    const wide = !["quantity", "unit", "code", "expected", "part"].includes(
+      name,
+    );
+    return (
+      <label key={name} className={wide ? "sm:col-span-2" : ""}>
+        {label}
+        {name === "quantity" ? (
+          <input
+            name={name}
+            type="number"
+            min="0.0001"
+            step="0.0001"
+            defaultValue={1}
+            required
+          />
+        ) : name === "expected" ? (
+          <input type="date" name={name} />
+        ) : wide ? (
+          <textarea
+            name={name}
+            required={!!required}
+            maxLength={2000}
+            rows={2}
+          />
+        ) : (
+          <input name={name} required={!!required} maxLength={2000} />
+        )}
+      </label>
+    );
+  });
+}
+// The forms are listed in working order, so the normal next action always comes first.
+const order = Object.keys(forms);
 const labels: Record<string, string> = {
-  condition: "Inspection condition",
-  fault: "Actual fault",
-  cause: "Probable cause",
+  condition: "Condition",
+  fault: "Fault",
+  cause: "Cause",
   findings: "Findings",
   recommendation: "Recommended repair",
-  requiredParts: "Estimated parts required",
-  work: "Work performed",
-  components: "Components repaired or replaced",
-  changes: "Changes made",
+  requiredParts: "Parts expected",
+  work: "Work done",
+  components: "Components",
+  changes: "Changes",
   observations: "Observations",
-  part: "Part name",
-  quantity: "Quantity",
+  part: "Part",
   code: "Part code",
-  unit: "Unit of measurement",
   reason: "Reason",
-  expected: "Expected availability",
-  removed: "Component removed",
+  expected: "Expected",
+  removed: "Removed",
   result: "Result",
-  checks: "Checks performed",
+  checks: "Tests",
   remarks: "Remarks",
-  usage: "Parts used in this cycle",
 };
 type Data = Awaited<ReturnType<typeof returns>>;
-export function RepairPanel({
+export function RepairActions({
   history,
   staff,
-  allowed,
   id,
   version,
   status,
-  reference,
+  today,
+  me,
 }: {
   history: Data["history"];
   staff: Data["brc"];
-  allowed: boolean;
   id: string;
   version: number;
   status: string;
-  reference: string;
+  today: string;
+  me: string;
 }) {
+  const begun = history.find((e) => e.kind === "start")?.version ?? 0;
   const started =
-    (history.find((e) => e.kind === "start")?.version ?? 0) >
-    (history.find((e) => e.kind === "complete")?.version ?? 0);
-  const actions = Object.keys(transitions(status, started)) as Action[];
+    begun > (history.find((e) => e.kind === "complete")?.version ?? 0);
+  const parts = history.filter((e) => e.kind === "part" && e.version > begun);
+  const actions = (Object.keys(transitions(status, started)) as Action[]).sort(
+    (a, b) => order.indexOf(a) - order.indexOf(b),
+  );
   return (
-    <section className="grid min-w-0 gap-3 border-t pt-4">
-      <h3 className="font-semibold">Repair job · {reference}</h3>
-      {allowed &&
-        actions.map((kind) => (
-          <details className="rounded-lg border p-4" key={kind + version}>
-            <summary className="cursor-pointer py-2 font-semibold text-primary">
-              {names[kind]}
-            </summary>
-            <AdminForm
-              action={saveRepair}
-              label={names[kind]}
-              confirm="Save this permanent repair entry?"
-            >
+    <ActionPicker
+      ask={status === "QC_PENDING"}
+      label={
+        status === "QC_PENDING"
+          ? "Result of the quality check"
+          : "What do you want to record?"
+      }
+      options={actions.map((kind) => {
+        const { title, help, button, fields } = forms[kind];
+        return {
+          key: kind,
+          title:
+            kind === "start" && status === "REWORK"
+              ? "Start the rework"
+              : kind === "start" && status === "QC_PASSED"
+                ? "Reopen the repair"
+                : title,
+          help,
+          content: (
+            <AdminForm action={saveRepair} label={button}>
               <input type="hidden" name="requestId" value={id} />
               <input type="hidden" name="version" value={version} />
               <input type="hidden" name="kind" value={kind} />
-              <label>
-                Activity date
-                <input name="actual" type="date" required />
-              </label>
-              <label>
-                Performed by
-                <select name="performerId" required defaultValue="">
-                  <option value="">Select BRC employee</option>
-                  {staff.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.displayName}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {[...fields[kind], "remarks"].map((k) => {
-                const optional =
-                  [
-                    "code",
-                    "unit",
-                    "expected",
-                    "removed",
-                    "changes",
-                    "components",
-                    "requiredParts",
-                  ].includes(k) ||
-                  (k === "observations" &&
-                    kind !== "pass" &&
-                    kind !== "fail") ||
-                  (k === "remarks" && kind !== "complete" && kind !== "ready");
-                return (
-                  <label key={k}>
-                    {k === "reason" && kind === "fail"
-                      ? "Failure reason"
-                      : labels[k]}
-                    {optional ? " (optional)" : ""}
-                    {k === "usage" ? (
-                      <select name={k} required defaultValue="">
-                        <option value="">Confirm consumption</option>
-                        <option value="none">No parts used</option>
-                        <option value="recorded">Usage recorded</option>
-                      </select>
-                    ) : k === "quantity" ? (
-                      <input
-                        name={k}
-                        type="number"
-                        min="0.0001"
-                        step="0.0001"
-                        required
-                      />
-                    ) : k === "expected" ? (
-                      <input type="date" name={k} />
-                    ) : (
-                      <textarea
-                        name={k}
-                        required={!optional}
-                        maxLength={2000}
-                        rows={2}
-                      />
-                    )}
-                  </label>
-                );
-              })}
+              {kind === "complete" && (
+                <>
+                  <input
+                    type="hidden"
+                    name="usage"
+                    value={parts.length ? "recorded" : "none"}
+                  />
+                  <p className="rounded-xl bg-tint p-3 text-sm">
+                    {parts.length
+                      ? "Parts recorded for this repair: " +
+                        parts
+                          .map(
+                            (p) => (p.details as Record<string, string>).part,
+                          )
+                          .join(", ") +
+                        "."
+                      : "No parts are recorded for this repair. If you used any, add them first with “Add a part used”."}
+                  </p>
+                </>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label>
+                  Date
+                  <input
+                    name="actual"
+                    type="date"
+                    required
+                    defaultValue={today}
+                    max={today}
+                  />
+                </label>
+                <label>
+                  {kind === "pass" || kind === "fail"
+                    ? "Checked by"
+                    : "Technician"}
+                  <select name="performerId" required defaultValue={me}>
+                    <option value="">Select employee</option>
+                    {staff.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.displayName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {inputs(fields.filter((f) => f[2]))}
+              </div>
+              {fields.some((f) => !f[2]) && (
+                <details>
+                  <summary className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">
+                    Add more detail (optional)
+                  </summary>
+                  <div className="mt-2 grid gap-4 sm:grid-cols-2">
+                    {inputs(fields.filter((f) => !f[2]))}
+                  </div>
+                </details>
+              )}
             </AdminForm>
-          </details>
-        ))}
-      {history.map((e) => (
-        <article
-          key={e.id}
-          className="grid gap-1 border-l-2 border-primary pl-4 text-sm"
-        >
-          <strong>
-            {e.version} · {names[e.kind as Action]} ·{" "}
-            {e.actual.toISOString().slice(0, 10)}
-          </strong>
-          <p>
-            Performed by {e.performer.displayName} · Recorded by{" "}
-            {e.actor.displayName} · {e.recordedAt.toISOString()}
-          </p>
-          {e.kind === "complete" && <p>Completion {e.id}</p>}
-          {e.completionId && (
-            <p>
-              QC {e.id} · Completion {e.completionId}
-            </p>
-          )}
-          {e.quantity && (
-            <p>
-              {e.kind === "wait" ? "Required" : "Consumed"} ·{" "}
-              {e.quantity.toString()}
-            </p>
-          )}
-          {Object.entries(e.details as Record<string, string>).map(
-            ([k, v]) =>
-              v && (
-                <p key={k}>
-                  {labels[k]} · {v}
-                </p>
-              ),
-          )}
-        </article>
-      ))}
-    </section>
+          ),
+        };
+      })}
+    />
+  );
+}
+export function RepairHistory({ history }: { history: Data["history"] }) {
+  return (
+    <Timeline
+      events={history.map((e) => {
+        const details = e.details as Record<string, string>;
+        return {
+          key: e.id,
+          at: e.recordedAt,
+          when: stamp(e.recordedAt),
+          by: e.performer.displayName,
+          title: names[e.kind as Action],
+          body: (
+            <div className="mt-2">
+              <Facts
+                data={{
+                  ...(e.quantity && {
+                    [e.kind === "wait" ? "Quantity needed" : "Quantity used"]:
+                      e.quantity.toString() +
+                      (details.unit ? " " + details.unit : ""),
+                  }),
+                  ...Object.fromEntries(
+                    Object.entries(details)
+                      .filter(([k]) => labels[k])
+                      .map(([k, v]) => [
+                        labels[k],
+                        k === "expected" && v ? dateLabel(v) : v,
+                      ]),
+                  ),
+                }}
+              />
+            </div>
+          ),
+        };
+      })}
+    />
   );
 }

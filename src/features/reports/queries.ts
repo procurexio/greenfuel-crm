@@ -36,7 +36,7 @@ export function statement(ctx: Context): Query {
     case "visits":
       return sql`SELECT ${c},u.display_name "Visit performer",v.actual_date "Visit",v.outcome "Outcome",v.verification "Serial check",v.follow_up "Follow up" ${visits} JOIN app_user u ON u.id=a.engineer_id WHERE ${during(sql`v.actual_date`)} ORDER BY v.actual_date DESC,v.id`;
     case "closed":
-      return sql`SELECT ${c},c.registered "Registered",${closed} "Closed",e.stage "Path",e.days "Days",e.band "SLA",c.status "Status" FROM cases c JOIN closure_event e ON e.complaint_id=c.id WHERE NOT e.reopened AND ${during(closed)} ORDER BY e.recorded_at DESC,e.id`;
+      return sql`SELECT ${c},c.registered "Registered",${closed} "Closed",e.stage "Path",initcap(e.outcome) "Outcome",e.days "Days",e.band "SLA",c.status "Status" FROM cases c JOIN closure_event e ON e.complaint_id=c.id WHERE NOT e.reopened AND ${during(closed)} ORDER BY e.recorded_at DESC,e.id`;
     case "rtp":
       return sql`SELECT ${c},${requested} "Requested",r.status "Decision",r.decided_at AT TIME ZONE 'Asia/Kolkata' "Decided" FROM cases c JOIN rtp_request r ON r.complaint_id=c.id WHERE ${during(requested)} ORDER BY r.requested_at DESC,r.id`;
     case "returns":

@@ -111,5 +111,8 @@ export function connectionOptions(address: string, production: boolean) {
     ssl: production ? { rejectUnauthorized: true } : false,
     max: 5,
     connectionTimeoutMillis: 3000,
+    // The driver discards the offset when it reads timestamptz, so every session must run in UTC.
+    // Without this, a server set to Asia/Calcutta returns each moment 5 hours 30 minutes ahead.
+    options: "-c TimeZone=UTC",
   };
 }

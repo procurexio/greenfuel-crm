@@ -5,7 +5,7 @@ export { allowance };
 import { transaction } from "../auth/server/repository";
 import { initialStatus } from "../complaints/schemas";
 import { complaintReference } from "../complaints/reference";
-import { localDay } from "../plant-receipts/service";
+import { plantDay } from "@/lib/time";
 import { digest } from "./credential";
 import { submission } from "./schema";
 
@@ -60,7 +60,7 @@ export async function register(input: unknown) {
     const [{ now }] = await tx.$queryRaw<
       { now: Date }[]
     >`SELECT clock_timestamp() AS now`;
-    const today = localDay(now);
+    const today = plantDay(now);
     if (report.purchaseDate > today) throw Error("Invalid date");
     const status = initialStatus();
     const details = {

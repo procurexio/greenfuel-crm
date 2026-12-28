@@ -59,6 +59,7 @@ model State {
 }
 
 model AppUser {
+  decisions           ComplaintDecision[]
   escalations         EscalationEvent[]
   confirmedDeliveries Delivery[]
   closures            ClosureEvent[]
@@ -155,6 +156,7 @@ model ProductModel {
 }
 
 model ProductUnit {
+  decisions       ComplaintDecision[]
   challan         Challan[]
   complaints      Complaint[]
   id              String       @id @default(uuid()) @db.Uuid
@@ -325,6 +327,7 @@ model CustomerPlant {
 }
 
 model Complaint {
+  decisions      ComplaintDecision[]
   deliveries     EmailDelivery[]
   escalations    EscalationEvent[]
   closures       ClosureEvent[]
@@ -521,8 +524,8 @@ model Challan {
   unit        ProductUnit   @relation(fields: [unitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   plantId     String        @map("plant_id") @db.Uuid
   plant       Plant         @relation(fields: [plantId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  qcId        String        @unique @map("qc_id") @db.Uuid
-  qc          RepairEvent   @relation(fields: [qcId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  qcId        String?       @unique @map("qc_id") @db.Uuid
+  qc          RepairEvent?  @relation(fields: [qcId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   number      String
   issued      DateTime      @db.Date
   destination Json
@@ -609,6 +612,7 @@ model ClosureEvent {
   resolved    DateTime  @db.Date
   days        Int?
   band        String?
+  outcome     String    @default("RESOLVED")
 
   @@unique([complaintId, version])
   @@index([actorId])
@@ -651,4 +655,24 @@ model EscalationEvent {
 
   @@unique([complaintId, version])
   @@map("escalation_event")
+}
+
+model ComplaintDecision {
+  id             String       @id @default(uuid()) @db.Uuid
+  complaintId    String       @map("complaint_id") @db.Uuid
+  complaint      Complaint    @relation(fields: [complaintId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actorId        String       @map("actor_id") @db.Uuid
+  actor          AppUser      @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  unitId         String?      @map("unit_id") @db.Uuid
+  unit           ProductUnit? @relation(fields: [unitId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  version        Int
+  kind           String
+  previousSerial String?      @map("previous_serial")
+  reason         String
+  recordedAt     DateTime     @default(now()) @map("recorded_at") @db.Timestamptz(3)
+
+  @@unique([complaintId, version])
+  @@index([actorId])
+  @@index([unitId])
+  @@map("complaint_decision")
 }

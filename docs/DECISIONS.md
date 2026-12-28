@@ -1,5 +1,20 @@
 # Decision log
 
+## Phase 25B workflow completion and interface, 28 December 2026
+
+Requested by the project requester, who asked for every blocked path to be fixed using standard after-sales practice. The rules below are standard-practice defaults. GreenFuel still needs to confirm them (UAT_FEEDBACK.md D2 to D4). They supersede the matching open items in Phases 13, 15, 17, 18, 19 and 20.
+
+- Serial checks. An observation is settled when it matches the linked unit, when an unreadable plate is followed by a matching reading, or when the Plant Admin records a decision with a reason. A real mismatch always needs a decision, even after a later match. Observations are never edited.
+- Product link. The Plant Admin can link or register the unit for a manual complaint, or correct a wrong link, until the Repair Centre accepts the product. The serial must equal the last one read from the product. The registry record itself never changes and ownership is not transferred.
+- Repair review. The Plant Admin sends the product back to diagnosis, returns it without repair, or settles the case (replacement, scrap, refund). A return without repair needs a challan but no quality check.
+- Cancellation. The Plant Admin can cancel while the product is still with the customer and no approval is pending. It freezes the SLA like a closure and can be reopened to the earlier stage.
+- Site review. The Plant Admin can send a site-resolved case back for another visit.
+- Delivery. BRC can record a delivery problem while the shipment stays open. A lost shipment is settled by the Plant Admin. A second dispatch on the same return is still out of scope.
+- Recommending plant repair sends the approval request in the same action. The separate request remains as a fallback.
+- Plant dates use India Standard Time regardless of the server timezone.
+
+Still open: warranty and paid repairs, ownership transfer, holidays and SLA holds, evidence uploads, escalation recipients.
+
 ## Phase 25 dealer inspection
 
 GreenFuel approval relayed by the requester on 27 December 2026 supersedes the earlier blanket pre-assignment unit requirement. Only public complaints with no reported serial qualify. After customer verification, the scoped Plant Admin may assign an inspection. Unavailable attempts and reassignment remain allowed. The engineer records the physical serial on an inspected FOLLOW_UP visit without repair or resolution. Further visits and RTP wait for scoped Plant Admin linkage or registration matching the exact case-sensitive observation. Preserve the original submission. Known serials still require linkage before assignment.

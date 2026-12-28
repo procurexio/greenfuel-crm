@@ -1,5 +1,16 @@
 # UI/UX design system — proposal
 
+## Phase 25B interface
+
+One question drives each screen: what do I do next?
+
+- My work is the home page for every role. It groups cases by action, with dated work first. Cases waiting for someone else are folded away. Plant Admins and IT also have an Overview tab with numbers and charts.
+- A case page has four parts in fixed order. Customer and progress, the green next-step panel with its form, customer and problem, then folded history. When it is someone else's turn the panel says who has it.
+- Use ActionPicker for alternatives so one form shows at a time. Pass ask for real decisions so nothing is preselected. Use Wizard for longer forms. It ends with a check page and saves once.
+- Dates default to today and people default to the signed-in employee where that is the usual answer.
+- Labels are plain questions or nouns. Show dates through src/lib/time.ts. Never show raw timestamps, UUIDs or status codes.
+- Shared pieces are in src/components/ui (badge, panel, list, choice, action-picker, wizard) and src/features/journey (steps, progress, case-header, board). Colours and controls are defined once in src/app/globals.css.
+
 ## Registration history
 
 Registered units link to the authorized unit detail with model code, plant code and UTC date. Newer and Older move through history. A registration label distinguishes initial associations from verified ownership.
@@ -38,7 +49,7 @@ Use labelled search and status filters, responsive linked records, visible text 
 
 ## Phase 10A workspace
 
-Use the shared dark brand and focus tokens, existing Card, responsive sidebar and 44px minimum actions. Below 768px use an inline keyboard disclosure with Escape returning focus. The two-page hierarchy needs no nested breadcrumbs or desktop collapse. Reuse the landscape for Home. Empty grants deny access. Loading uses an announced status and sign-out failures use an alert. Defer additional primitives until a real screen requires them.
+Use the shared dark brand and focus tokens, existing Card, responsive sidebar and 44px minimum actions. The sidebar menu scrolls without drawing a scrollbar. Below 768px use an inline keyboard disclosure with Escape returning focus. The two-page hierarchy needs no nested breadcrumbs or desktop collapse. Reuse the landscape for Home. Empty grants deny access. Loading uses an announced status and sign-out failures use an alert. Defer additional primitives until a real screen requires them.
 
 ## Phase 09B.3 login
 

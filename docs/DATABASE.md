@@ -1,5 +1,11 @@
 # Database design — PostgreSQL design baseline
 
+## Phase 25B
+
+0019_decisions adds complaint_decision, an append-only record of serial, repair, revisit and delivery decisions with one row per complaint version. Runtime grants are SELECT and INSERT only. closure_event gains outcome (RESOLVED, CANCELLED, SETTLED) with allowed stages per outcome. challan.qc_id becomes optional for returns without repair. intake_verified allows closing an unverified dealer submission. restrict_intake_links accepts a changed unit only with a matching serial.link decision for that exact version. Existing rows are unchanged.
+
+Sessions must run in UTC. @prisma/adapter-pg 7.10.1 drops the offset when it reads and writes timestamptz, so a server set to Asia/Calcutta returned database-generated times 5 hours 30 minutes ahead and stored application times 5 hours 30 minutes early. connectionOptions now sets TimeZone=UTC on every connection. Rows written earlier on such a server keep their stored values and will display 5 hours 30 minutes earlier. Check this before importing or keeping old local data.
+
 ## Phase 25
 
 0018_inspection replaces intake_verified and revises restrict_intake_links. Public unlinked units require verified customers and absent serials outside NEW and are limited to assignment, scheduling, unavailable and follow-up states. Post-inspection linkage checks the recorded observation and plant. No new grants or models.

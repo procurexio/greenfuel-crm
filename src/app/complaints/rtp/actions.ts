@@ -19,11 +19,11 @@ export async function saveRtp(data: FormData) {
       return "Check your reason, remarks and review confirmation.";
     return "Unable to save. Refresh to check access, assignment and current request status.";
   }
-  for (const path of ["/my-complaints", "/complaints", "/complaints/rtp"])
+  for (const path of ["/", "/my-complaints", "/complaints", "/complaints/rtp"])
     revalidatePath(path);
   redirect(
     result.action === "submit"
       ? "/my-complaints?id=" + result.id
-      : "/complaints/rtp?id=" + result.requestId,
+      : "/complaints?id=" + result.id,
   );
 }

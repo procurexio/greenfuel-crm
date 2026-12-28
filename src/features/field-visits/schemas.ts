@@ -22,15 +22,15 @@ export const assignedStates = [
   ...Object.keys(repairStages),
 ] as const;
 export const labels: Record<string, string> = {
-  RTP_PENDING: "RTP Approval Pending",
+  RTP_PENDING: "Waiting for plant repair approval",
   ...stages,
-  NEW: "New Complaint",
+  NEW: "New complaint",
   ASSIGNED: "Assigned",
   VISIT_SCHEDULED: "Visit scheduled",
-  CUSTOMER_UNAVAILABLE: "Customer Not Available",
-  FOLLOW_UP: "Further Visit Required",
-  RESOLVED_SITE: "Resolved at Site",
-  RTP_RECOMMENDED: "RTP Recommended",
+  CUSTOMER_UNAVAILABLE: "Customer not available",
+  FOLLOW_UP: "Another visit needed",
+  RESOLVED_SITE: "Fixed on site",
+  RTP_RECOMMENDED: "Plant repair recommended",
 };
 export function canSchedule(status: string) {
   return ["ASSIGNED", "CUSTOMER_UNAVAILABLE", "FOLLOW_UP"].includes(status);

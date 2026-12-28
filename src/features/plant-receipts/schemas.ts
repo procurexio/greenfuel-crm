@@ -2,21 +2,21 @@ import { repairStages } from "../repairs/schemas";
 import { z } from "zod";
 import { serial } from "../product-units/schemas";
 export const stages = {
-  RTP_APPROVED: "Approved RTP",
+  RTP_APPROVED: "Plant repair approved",
   PICKUP_PENDING: "Pickup pending",
-  DROP_OFF_PENDING: "Drop-off pending",
+  DROP_OFF_PENDING: "Customer drop-off pending",
   PICKED_UP: "Picked up",
   RECEIVED: "Received at plant",
-  HANDED_OVER: "Handed to BRC",
+  HANDED_OVER: "With Repair Centre",
   ...repairStages,
 };
 export const actions = {
   plan: "Schedule",
-  failed: "Failed pickup",
-  pickup: "Record pickup",
-  gate: "Gate receipt",
-  grn: "Record GRN",
-  handover: "BRC handover",
+  failed: "Pickup failed",
+  pickup: "Product collected",
+  gate: "Received at the gate",
+  grn: "GRN entered",
+  handover: "Handed to Repair Centre",
 };
 export const choices = {
   ...stages,

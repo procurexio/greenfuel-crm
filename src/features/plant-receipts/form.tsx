@@ -2,6 +2,20 @@ import { AdminForm } from "../admin/components/form";
 import { saveMovement } from "@/app/returns/actions";
 import { actions } from "./schemas";
 type Staff = { id: string; displayName: string }[];
+const buttons: Record<keyof typeof actions, string> = {
+  plan: "Save plan",
+  failed: "Save failed attempt",
+  pickup: "Save pickup",
+  gate: "Save receipt",
+  grn: "Save GRN",
+  handover: "Save handover",
+};
+const when: Partial<Record<keyof typeof actions, string>> = {
+  gate: "When did it arrive?",
+  failed: "When did you try?",
+  pickup: "When did you collect it?",
+  handover: "When did you hand it over?",
+};
 export function MovementForm({
   kind,
   id,
@@ -11,6 +25,9 @@ export function MovementForm({
   brc,
   address,
   contact,
+  now,
+  me,
+  expected,
 }: {
   kind: keyof typeof actions;
   id: string;
@@ -20,131 +37,180 @@ export function MovementForm({
   brc: Staff;
   address: string;
   contact: string;
+  // Plant local time, used as the starting value.
+  now: string;
+  me: string;
+  expected?: string | null;
 }) {
   const plan = kind === "plan",
     gate = kind === "gate",
     pickup = kind === "pickup",
     handover = kind === "handover";
-  const title = plan
-    ? mode === "pickup"
-      ? "Schedule pickup"
-      : "Schedule customer drop-off"
-    : actions[kind];
+  const today = now.slice(0, 10);
   return (
-    <details className="rounded-lg border p-4">
-      <summary className="cursor-pointer py-2 font-semibold text-primary">
-        {title}
-      </summary>
-      <AdminForm
-        action={saveMovement}
-        label={title}
-        confirm="Confirm this permanent record?"
-      >
-        {Object.entries({ kind, requestId: id, version }).map(([k, v]) => (
-          <input key={k} type="hidden" name={k} value={v} />
-        ))}
-        {plan ? (
-          <>
-            <input type="hidden" name="mode" value={mode} />
+    <AdminForm action={saveMovement} label={buttons[kind]}>
+      {Object.entries({ kind, requestId: id, version }).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
+      {plan && (
+        <>
+          <input type="hidden" name="mode" value={mode} />
+          <div className="grid gap-4 sm:grid-cols-2">
             <label>
-              Expected date
-              <input name="expected" type="date" required={mode === "pickup"} />
+              {mode === "pickup" ? "Pickup date" : "Expected date, if agreed"}
+              <input
+                name="expected"
+                type="date"
+                required={mode === "pickup"}
+                defaultValue={mode === "pickup" ? today : ""}
+              />
             </label>
             <label>
-              Collection address
-              <input name="address" defaultValue={address} required />
-            </label>
-            <label>
-              Contact
+              Customer contact
               <input name="contact" defaultValue={contact} required />
             </label>
-          </>
-        ) : kind === "grn" ? (
-          <>
-            <label>
-              External GRN number
-              <input required name="reference" />
-            </label>
-            <label>
-              GRN date
-              <input required name="date" type="date" />
-            </label>
-            <p>Quantity 1 · Serial and condition from the gate receipt</p>
-          </>
-        ) : (
+          </div>
           <label>
-            Actual {gate ? "arrival" : kind === "failed" ? "attempt" : kind}{" "}
-            date and time (plant local)
-            <input type="datetime-local" required name="actual" />
+            {mode === "pickup" ? "Pickup address" : "Customer address"}
+            <input name="address" defaultValue={address} required />
           </label>
-        )}
-        {(plan || pickup || handover) && (
           <label>
-            {handover ? "Receiving BRC employee" : "Responsible employee"}
-            <select name="employeeId" required={!plan}>
-              <option value="">Select employee</option>
-              {(handover ? brc : team).map((e) => (
+            Who is responsible? (optional)
+            <select name="employeeId" defaultValue={me}>
+              <option value="">Decide later</option>
+              {team.map((e) => (
                 <option value={e.id} key={e.id}>
                   {e.displayName}
                 </option>
               ))}
             </select>
           </label>
-        )}
-        {kind === "failed" && (
+        </>
+      )}
+      {kind === "grn" && (
+        <div className="grid gap-4 sm:grid-cols-2">
           <label>
-            Reason for failed attempt
-            <input required name="reason" />
+            GRN number
+            <input required name="reference" autoComplete="off" />
           </label>
-        )}
-        {(pickup || gate) && (
-          <>
-            <label>
-              {gate ? "Delivered by" : "Customer handover details"}
-              <input required name="person" />
-            </label>
-            <label>
-              Observed serial
-              <input name="serial" autoCapitalize="none" spellCheck={false} />
-            </label>
-            <label>
-              Movement or challan reference
-              <input name="challan" />
-            </label>
-          </>
-        )}
-        {(pickup || gate || handover) && (
-          <>
-            <label>
-              Physical condition
-              <input name="condition" required />
-            </label>
-            <label>
-              Accessories
-              <input name="accessories" />
-            </label>
-          </>
-        )}
-        {gate && (
-          <>
-            <label>
-              Visible damage
-              <input name="damage" />
-            </label>
-            <label>
-              <input type="checkbox" required name="confirmed" value="yes" />
-              Product physically received at this plant
-            </label>
-          </>
-        )}
+          <label>
+            GRN date
+            <input
+              required
+              name="date"
+              type="date"
+              defaultValue={today}
+              max={today}
+            />
+          </label>
+        </div>
+      )}
+      {when[kind] && (
         <label>
-          Remarks {gate && "· explain any missing serial"}
-          <textarea
-            className="rounded-lg border p-3 text-base"
-            name="remarks"
+          {when[kind]}
+          <input
+            type="datetime-local"
+            required
+            name="actual"
+            defaultValue={now}
           />
         </label>
-      </AdminForm>
-    </details>
+      )}
+      {pickup && (
+        <label>
+          Who collected it?
+          <select name="employeeId" required defaultValue={me}>
+            <option value="">Select employee</option>
+            {team.map((e) => (
+              <option value={e.id} key={e.id}>
+                {e.displayName}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {handover && (
+        <label>
+          Who received it at the Repair Centre?
+          <select
+            name="employeeId"
+            required
+            defaultValue={brc.length === 1 ? brc[0].id : ""}
+          >
+            <option value="">Select employee</option>
+            {brc.map((e) => (
+              <option value={e.id} key={e.id}>
+                {e.displayName}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {kind === "failed" && (
+        <label>
+          Why did the pickup fail?
+          <input required name="reason" />
+        </label>
+      )}
+      {(pickup || gate) && (
+        <>
+          <label>
+            {gate ? "Who brought it?" : "Who gave it to you?"}
+            <input required name="person" />
+          </label>
+          <label>
+            Serial number on the product
+            <span className="hint">
+              {expected ? "Our record says " + expected + ". " : ""}
+              Type what you see. Leave blank only if you cannot read it.
+            </span>
+            <input
+              name="serial"
+              autoCapitalize="none"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </label>
+        </>
+      )}
+      {(pickup || gate || handover) && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label>
+            Condition
+            <input
+              name="condition"
+              required
+              placeholder="For example: used, no damage"
+            />
+          </label>
+          <label>
+            Accessories received (optional)
+            <input name="accessories" />
+          </label>
+        </div>
+      )}
+      {gate && (
+        <label>
+          Visible damage (optional)
+          <input name="damage" />
+        </label>
+      )}
+      {(pickup || gate) && (
+        <label>
+          Challan or movement number (optional)
+          <input name="challan" />
+        </label>
+      )}
+      <label>
+        Remarks {gate ? "(needed if there is no serial number)" : "(optional)"}
+        <textarea name="remarks" rows={2} />
+      </label>
+      {gate && (
+        <label>
+          <input type="checkbox" required name="confirmed" value="yes" />
+          The product is physically at this plant
+        </label>
+      )}
+    </AdminForm>
   );
 }

@@ -35,15 +35,15 @@ export const teams = {
   ],
 };
 const titles: Record<string, string> = {
-  ASSIGNED: "Awaiting field visit",
-  RTP_APPROVED: "Arrange return",
-  PICKUP_PENDING: "Awaiting collection",
-  DROP_OFF_PENDING: "Awaiting customer drop-off",
-  PICKED_UP: "Awaiting gate receipt",
-  HANDED_OVER: "Awaiting diagnosis",
-  RESOLVED_SITE: "Pending closure",
-  DELIVERED: "Pending closure",
-  QC_PASSED: "Prepare dispatch",
+  ASSIGNED: "Waiting for the visit date",
+  RTP_APPROVED: "Return to be arranged",
+  PICKUP_PENDING: "Waiting for pickup",
+  DROP_OFF_PENDING: "Waiting for customer drop-off",
+  PICKED_UP: "On the way to the plant",
+  HANDED_OVER: "Waiting for diagnosis",
+  RESOLVED_SITE: "Waiting to be closed",
+  DELIVERED: "Waiting to be closed",
+  QC_PASSED: "To be marked ready",
 };
 type Workflow = {
   status: string;
@@ -59,6 +59,8 @@ type Workflow = {
     }[];
   }[];
   events: { action: string; occurredAt: Date }[];
+  // Set when the linked serial is confirmed, including by a recorded decision.
+  verified?: boolean;
 };
 export function stage(c: Workflow, now: number) {
   const { status } = c;
@@ -73,10 +75,10 @@ export function stage(c: Workflow, now: number) {
   }
   if (status === "NEW") {
     title = !c.customerId
-      ? "Pending customer verification"
+      ? "Customer to be verified"
       : !c.unitId
-        ? "Pending product verification"
-        : "Awaiting engineer assignment";
+        ? "Product to be verified"
+        : "Waiting for an engineer";
     since =
       c.events.find(
         (e) =>
@@ -88,13 +90,13 @@ export function stage(c: Workflow, now: number) {
     const movements = c.requests[0]?.movements ?? [];
     const gate = movements.find((m) => m.kind === "gate"),
       grn = movements.find((m) => m.kind === "grn");
-    if (gate && gate.verification !== "Matched") {
+    if (gate && gate.verification !== "Matched" && !c.verified) {
       team = "Plant Admin";
-      title = "Pending serial verification";
+      title = "Serial number check";
     } else if (grn) {
-      title = "Pending BRC handover";
+      title = "Waiting for handover to Repair Centre";
       since = grn.recordedAt;
-    } else if (gate) title = "Pending GRN";
+    } else if (gate) title = "Waiting for GRN";
   }
   return { team, title, days: since ? elapsedDays(since, now) : null };
 }

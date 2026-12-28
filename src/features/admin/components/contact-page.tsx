@@ -293,6 +293,7 @@ export async function ContactPage({
                       (r.active ? "Deactivate " : "Activate ") +
                       title.toLowerCase()
                     }
+                    tone="secondary"
                     confirm={"Change the status of " + r.name + "?"}
                   >
                     <input type="hidden" name="id" value={r.id} />

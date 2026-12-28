@@ -140,7 +140,7 @@ function Management({ data: d }: { data: NonNullable<Data["admin"]> }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-semibold tracking-tight">
-          {d.org ? "Global overview" : "Plant overview"}
+          {d.org ? "All plants" : "Plant overview"}
         </h2>
         <Link href={report("lifecycle")} className="primary">
           Open reports
@@ -148,7 +148,7 @@ function Management({ data: d }: { data: NonNullable<Data["admin"]> }) {
       </div>
       {d.org && (
         <section className="space-y-3">
-          <h3 className="text-sm font-medium">Organization · Current totals</h3>
+          <h3 className="text-sm font-medium">Your organisation</h3>
           <Metrics values={d.org} />
         </section>
       )}
@@ -168,23 +168,17 @@ function Management({ data: d }: { data: NonNullable<Data["admin"]> }) {
         <Controls f={f} plants={d.plants} home />
       </details>
       <div className="space-y-3">
-        <h3 className="font-semibold">
-          Registered in period · Current position
-        </h3>
+        <h3 className="font-semibold">Where cases are now</h3>
         <p className="text-sm text-muted-foreground">
-          Operational links open live queues across all dates. Times use
-          Asia/Kolkata.
+          Counts complaints registered in the chosen period. Select a number to
+          see the cases.
         </p>
         <Metrics values={d.summary} links={links} />
       </div>
-      <List
-        title="Critical complaints · Oldest five"
-        data={d.critical}
-        path="/complaints"
-      />
+      <List title="Most delayed cases" data={d.critical} path="/complaints" />
       <Figure
         data={d.trend}
-        title="Monthly activity · Latest 12 active months by event date"
+        title="Activity by month"
         trend
         href={report("monthly")}
       />
@@ -211,26 +205,11 @@ function Management({ data: d }: { data: NonNullable<Data["admin"]> }) {
           data={d.stages}
           href={report("pending")}
         />
-        <Figure
-          title="Plants · Top eight by volume"
-          data={d.distribution}
-          href={report("plants")}
-        />
-        <Figure
-          title="States · Top eight by volume"
-          data={d.states}
-          href={report("states")}
-        />
-        <Figure
-          title="Zones · Top eight by volume"
-          data={d.zones}
-          href={report("zones")}
-        />
+        <Figure title="Plants" data={d.distribution} href={report("plants")} />
+        <Figure title="States" data={d.states} href={report("states")} />
+        <Figure title="Zones" data={d.zones} href={report("zones")} />
       </div>
-      <List
-        title="Engineer workload · First eight by name"
-        data={d.engineers}
-      />
+      <List title="Engineer workload" data={d.engineers} />
       <Link className="text-primary underline" href={report("engineers")}>
         All engineer workloads
       </Link>

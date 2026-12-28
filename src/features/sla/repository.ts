@@ -8,6 +8,7 @@ import { size } from "../admin/schemas";
 import { sources } from "../complaints/schemas";
 import { activeKinds, bands, range, type Band } from "./clock";
 import { stage, teams } from "./stage";
+import { identities } from "../complaints/identity-repository";
 export const statuses = Object.values(teams).flat();
 const term = z.string().trim().max(150).default("");
 const filters = z.object({
@@ -38,7 +39,11 @@ export function monitor(token: string, input: unknown) {
     const review = {
       movements: { some: { kind: "gate", verification: { not: "Matched" } } },
     };
-    const serial = { status: "RECEIVED", requests: { some: review } };
+    const serial = {
+      status: "RECEIVED",
+      requests: { some: review },
+      decisions: { none: { kind: { startsWith: "serial." } } },
+    };
     const team = f.team
       ? { status: { in: teams[f.team as keyof typeof teams] } }
       : {};
@@ -153,6 +158,10 @@ export function monitor(token: string, input: unknown) {
         },
       },
     });
+    const known = await identities(
+      tx,
+      rows.map((r) => r.id),
+    );
     return {
       now,
       global: scope.global,
@@ -163,7 +172,7 @@ export function monitor(token: string, input: unknown) {
       more: f.page * size < total,
       rows: rows.map((c) => ({
         ...c,
-        stage: stage(c, now),
+        stage: stage({ ...c, verified: known.get(c.id)?.verified }, now),
         last: new Date(
           Math.max(
             c.registeredAt.getTime(),

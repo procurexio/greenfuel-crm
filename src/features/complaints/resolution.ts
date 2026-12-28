@@ -1,8 +1,13 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
-import { pending } from "../field-visits/schemas";
-import { latestPass } from "../dispatch/schemas";
+import { verified } from "./identity";
+import { clearance } from "../dispatch/schemas";
 export const evidence = {
+  unit: { select: { serialCanonical: true, plantId: true } },
+  decisions: {
+    orderBy: { version: "asc" },
+    include: { actor: { select: { displayName: true } } },
+  },
   closures: {
     orderBy: { version: "desc" },
     include: { actor: { select: { displayName: true } } },
@@ -40,11 +45,18 @@ export const evidence = {
       movements: {
         select: {
           kind: true,
+          version: true,
+          serial: true,
           verification: true,
           repairs: {
             orderBy: { version: "desc" },
             take: 3,
-            select: { id: true, kind: true, completionId: true },
+            select: {
+              id: true,
+              kind: true,
+              completionId: true,
+              actual: true,
+            },
           },
         },
       },
@@ -55,7 +67,13 @@ type Case = Prisma.ComplaintGetPayload<{ include: typeof evidence }>;
 export function resolution(
   c: Pick<
     Case,
-    "status" | "unitId" | "identification" | "assignments" | "requests"
+    | "status"
+    | "unitId"
+    | "unit"
+    | "decisions"
+    | "identification"
+    | "assignments"
+    | "requests"
   >,
 ) {
   const visits = c.assignments
@@ -64,7 +82,16 @@ export function resolution(
   if (
     !c.unitId ||
     c.identification !== "Linked" ||
-    visits.some((v) => pending.includes(v.verification ?? ""))
+    !verified(
+      c.unit?.serialCanonical ?? null,
+      [
+        ...visits.map((v) => ({ ...v, serial: v.observedSerial })),
+        ...c.requests.flatMap((r) =>
+          r.movements.filter((m) => m.kind === "gate"),
+        ),
+      ],
+      c.decisions,
+    )
   )
     return null;
   const v = visits[0];
@@ -73,8 +100,7 @@ export function resolution(
     !c.requests.length &&
     v?.outcome === "RESOLVED_SITE" &&
     v.findings?.trim() &&
-    v.resolution?.trim() &&
-    v.verification === "Matched"
+    v.resolution?.trim()
   )
     return v.actualDate;
   const r = c.requests[0],
@@ -86,11 +112,8 @@ export function resolution(
     r.status === "APPROVED" &&
     dc?.unitId === c.unitId &&
     events &&
-    latestPass(events) &&
-    events[1].id === dc.qcId &&
-    r.movements.some(
-      (m) => m.kind === "gate" && m.verification === "Matched",
-    ) &&
+    clearance(events, c.decisions)?.qcId === dc.qcId &&
+    r.movements.some((m) => m.kind === "gate") &&
     r.movements.some((m) => m.kind === "grn")
   )
     return dc.plan?.dispatch?.delivery?.delivered ?? null;

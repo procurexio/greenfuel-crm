@@ -12,6 +12,7 @@ import { digestToken } from "../auth/server/session";
 import { permits, requireAccess } from "../auth/server/policy";
 import { productHistory } from "../field-visits/repository";
 import { size } from "../admin/schemas";
+import { journeys } from "../journey/repository";
 import { choices, stages } from "./schemas";
 export async function operator(
   tx: Transaction,
@@ -141,6 +142,10 @@ export function returns(token: string, input: unknown, incoming = false) {
             plant: { select: { name: true } },
             model: { select: { name: true } },
             unit: { select: { serialCanonical: true } },
+            decisions: {
+              orderBy: { version: "asc" },
+              include: { actor: name },
+            },
             assignments: {
               where: { endedAt: null },
               select: { engineer: name },
@@ -231,8 +236,15 @@ export function returns(token: string, input: unknown, incoming = false) {
     const [{ now }] = await tx.$queryRaw<
       { now: Date }[]
     >`SELECT clock_timestamp() AS now`;
+    const works = await journeys(
+      tx,
+      rows.map((r) => r.complaintId),
+    );
     return {
       now,
+      works,
+      me: actor.id,
+      global,
       challans,
       shippingIds,
       showShipping: global || shippingScope.length > 0,

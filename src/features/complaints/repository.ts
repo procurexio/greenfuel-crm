@@ -1,4 +1,4 @@
-import { evidence, resolution } from "./resolution";
+import { evidence } from "./resolution";
 import { history as rtpHistory } from "../rtp/repository";
 import "server-only";
 import { adminVisits } from "../field-visits/repository";
@@ -10,6 +10,9 @@ import { requireAccess } from "../auth/server/policy";
 import { serial } from "../product-units/schemas";
 import { filters } from "./schemas";
 import { size } from "../admin/schemas";
+import { identities } from "./identity-repository";
+import { journeys } from "../journey/repository";
+import { plantDay } from "@/lib/time";
 import { z } from "zod";
 export function lookup(
   token: string,
@@ -108,8 +111,13 @@ export function complaints(token: string, input: unknown) {
       ...options,
       where: global ? {} : { active: true, id: { in: scope.ids } },
     });
+    const known = record
+      ? (await identities(tx, [record.id])).get(record.id)!
+      : null;
     const models =
-      f.new || (global && record?.identification === "Pending model")
+      f.new ||
+      (global && record?.identification === "Pending model") ||
+      (!global && record && (!record.unitId || !known?.verified))
         ? await tx.productModel.findMany(options)
         : [];
     const form = f.new
@@ -144,14 +152,6 @@ export function complaints(token: string, input: unknown) {
               ...(f.status === "PENDING_CLOSURE"
                 ? {
                     status: { in: ["RESOLVED_SITE", "DELIVERED"] },
-                    identification: "Linked",
-                    unitId: { not: null },
-                    assignments: {
-                      none: {
-                        visits: { some: { verification: { in: pending } } },
-                      },
-                    },
-                    requests: { none: { status: "PENDING" } },
                   }
                 : f.status === "ACTIVE"
                   ? { status: { not: "CLOSED" } }
@@ -171,6 +171,9 @@ export function complaints(token: string, input: unknown) {
                         OR: [
                           { identification: f.identification },
                           {
+                            decisions: {
+                              none: { kind: { startsWith: "serial." } },
+                            },
                             assignments: {
                               some: {
                                 visits: {
@@ -219,8 +222,15 @@ export function complaints(token: string, input: unknown) {
             skip: (f.page - 1) * size,
             take: size + 1,
           });
+    const works = await journeys(tx, [
+      ...(record ? [record.id] : []),
+      ...rows.map((r) => r.id),
+    ]);
     return {
       now: Date.now(),
+      today: plantDay(new Date()),
+      known,
+      works,
       f,
       global,
       plants,
@@ -238,9 +248,7 @@ export function complaints(token: string, input: unknown) {
           (record.customerId && (record.unitId || !record.reportedSerial)))
           ? await assignmentPanel(tx, record, global)
           : null,
-      rows: rows
-        .slice(0, size)
-        .filter((c) => f.status !== "PENDING_CLOSURE" || resolution(c)),
+      rows: rows.slice(0, size),
       more: rows.length > size,
     };
   });

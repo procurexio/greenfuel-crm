@@ -9,11 +9,13 @@ export function AdminForm({
   action,
   label,
   confirm,
+  tone = "primary",
   children,
 }: {
   action: (data: FormData) => Promise<string>;
   label: string;
   confirm?: string;
+  tone?: "primary" | "secondary" | "danger";
   children?: ReactNode;
 }) {
   const [ready, setReady] = useState(false);
@@ -28,7 +30,7 @@ export function AdminForm({
 
   return (
     <form
-      className="grid min-w-0 gap-5"
+      className="form grid min-w-0 gap-5"
       onSubmit={(event) => {
         event.preventDefault();
         if (pending) return;
@@ -43,20 +45,30 @@ export function AdminForm({
     >
       {children}
       {error && (
-        <p role="alert" className="text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900"
+        >
           {error}
         </p>
       )}
-      {ready && <p role="status">{confirm}</p>}
+      {ready && (
+        <p
+          role="status"
+          className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-950"
+        >
+          {confirm}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {confirm && !ready ? (
           <button
             type="button"
-            className="secondary"
+            className={tone}
             key="open"
             onClick={(e) => {
               e.preventDefault();
-              setReady(true);
+              if (e.currentTarget.form?.reportValidity()) setReady(true);
             }}
           >
             {label}
@@ -66,7 +78,7 @@ export function AdminForm({
             key="submit"
             type="submit"
             disabled={pending}
-            className="primary"
+            className={tone === "danger" ? "danger" : "primary"}
           >
             {pending
               ? "Saving…"

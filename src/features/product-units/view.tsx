@@ -1,3 +1,4 @@
+import { stamp } from "@/lib/time";
 import Link from "next/link";
 import { HistoryPages } from "./registered-units";
 import { notFound } from "next/navigation";
@@ -79,10 +80,7 @@ export function Registry({
                 " · " +
                 r.model.name +
                 (r.model.active ? "" : " (inactive)"),
-              "Registered (UTC)": r.createdAt
-                .toISOString()
-                .slice(0, 16)
-                .replace("T", " "),
+              Registered: stamp(r.createdAt),
               "Registering plant": r.plant.name,
               "Initial customer": customer
                 ? customer.code + " · " + customer.name

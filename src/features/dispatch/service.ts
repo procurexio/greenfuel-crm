@@ -3,17 +3,16 @@ import "server-only";
 import { transaction } from "../auth/server/repository";
 import { permits, requireAccess } from "../auth/server/policy";
 import { operator } from "../plant-receipts/repository";
-import { localDay } from "../plant-receipts/service";
+import { plantDay, plantInstant } from "@/lib/time";
 import { transitionDispatch } from "../complaints/workflow";
-import { pending } from "../field-visits/schemas";
-import { serial } from "../product-units/schemas";
+import { identities } from "../complaints/identity-repository";
 import { RuleError } from "../admin/schemas";
 import {
   destination,
   source,
   matches,
   courier,
-  latestPass,
+  clearance,
   shipping,
 } from "./schemas";
 export function recordShipping(token: string, input: unknown) {
@@ -32,14 +31,15 @@ export function recordShipping(token: string, input: unknown) {
           identification: "Linked",
           plantId: { in: ids },
           plant: { active: true },
-          assignments: {
-            none: { visits: { some: { verification: { in: pending } } } },
-          },
         },
       },
       include: {
         complaint: {
-          include: { unit: { include: { model: true } }, plant: true },
+          include: {
+            unit: { include: { model: true } },
+            plant: true,
+            decisions: { orderBy: { version: "asc" } },
+          },
         },
         movements: {
           include: { repairs: { orderBy: { version: "desc" }, take: 3 } },
@@ -57,16 +57,15 @@ export function recordShipping(token: string, input: unknown) {
     requireAccess(
       unit &&
         unit.plantId === plantId &&
-        gate?.verification === "Matched" &&
-        gate.serial &&
-        serial.parse(gate.serial) === unit.serialCanonical &&
+        gate &&
+        (await identities(tx, [c.id])).get(c.id)?.verified &&
         grn?.reference &&
         job?.occurredAt &&
         gate.version < grn.version &&
-        grn.version < job.version &&
-        latestPass(job.repairs),
+        grn.version < job.version,
     );
-    const [ready, pass] = job.repairs;
+    const cleared = clearance(job.repairs, c.decisions);
+    requireAccess(cleared);
     const dc = r.challan,
       plan = dc?.plan;
     const current = source(c.customerName, c.details, c.original);
@@ -81,7 +80,7 @@ export function recordShipping(token: string, input: unknown) {
           "Check the existing challan and original recipient details.",
         );
       const issued = new Date(data.issued);
-      if (issued < ready.actual || data.issued > localDay(now))
+      if (issued < cleared.ready || data.issued > plantDay(now))
         throw new RuleError(
           "Check the challan date against readiness and today.",
         );
@@ -94,7 +93,7 @@ export function recordShipping(token: string, input: unknown) {
           unitId: unit.id,
           serial: unit.serialCanonical,
           model: unit.model.name,
-          qcId: pass.id,
+          qcId: cleared.qcId,
           number: data.number,
           issued,
           reason: data.reason,
@@ -104,7 +103,7 @@ export function recordShipping(token: string, input: unknown) {
     } else {
       requireAccess(
         dc &&
-          dc.qcId === pass.id &&
+          dc.qcId === cleared.qcId &&
           dc.plantId === plantId &&
           dc.unitId === unit.id &&
           dc.serial === unit.serialCanonical &&
@@ -138,7 +137,7 @@ export function recordShipping(token: string, input: unknown) {
           throw new RuleError(
             "The physical serial does not match this repair.",
           );
-        const dispatchedAt = new Date(data.actual);
+        const dispatchedAt = plantInstant(data.actual);
         if (
           dispatchedAt > now ||
           dispatchedAt.getTime() + 59999 < plan.recordedAt.getTime() ||

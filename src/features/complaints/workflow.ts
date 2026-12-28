@@ -2,6 +2,7 @@ import { transitions, type Action } from "../repairs/schemas";
 import "server-only";
 import type { Transaction } from "../auth/server/repository";
 import { RuleError } from "../admin/schemas";
+import { cancellable } from "./identity";
 import {
   assignedStates,
   canSchedule,
@@ -126,9 +127,50 @@ export function transitionLifecycle(
     DISPATCHED: ["DELIVERED"],
     DELIVERED: ["CLOSED"],
     RESOLVED_SITE: ["CLOSED"],
-    CLOSED: ["DELIVERED", "RESOLVED_SITE"],
   };
   if (!allowed[row.status]?.includes(next))
     throw new RuleError("Review the latest complaint stage.");
   return transition(tx, row, actorId, next);
+}
+// Cancellation and settlement end a case early. The caller checks permission and records the outcome.
+export function transitionEarlyClosure(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  outcome: "CANCELLED" | "SETTLED",
+) {
+  const from =
+    outcome === "CANCELLED" ? cancellable : ["REPAIR_REVIEW", "DISPATCHED"];
+  if (!from.includes(row.status))
+    throw new RuleError(
+      outcome === "CANCELLED"
+        ? "This complaint can no longer be cancelled. The product is already with the plant or a decision is pending."
+        : "Settlement needs a repair review or a shipment in transit.",
+    );
+  return transition(tx, row, actorId, "CLOSED");
+}
+export function transitionReopened(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  stage: string,
+) {
+  if (row.status !== "CLOSED")
+    throw new RuleError("Only a closed complaint can be reopened.");
+  return transition(tx, row, actorId, stage);
+}
+export function transitionDecision(
+  tx: Transaction,
+  row: Current,
+  actorId: string,
+  kind: "review.repair" | "review.return" | "visit.again",
+) {
+  const [from, to] = {
+    "review.repair": ["REPAIR_REVIEW", "DIAGNOSIS"],
+    "review.return": ["REPAIR_REVIEW", "READY_DISPATCH"],
+    "visit.again": ["RESOLVED_SITE", "FOLLOW_UP"],
+  }[kind];
+  if (row.status !== from)
+    throw new RuleError("Refresh to review the current complaint stage.");
+  return transition(tx, row, actorId, to);
 }
