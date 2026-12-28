@@ -9,6 +9,21 @@ import {
 import { issueSession } from "@/features/auth/server/session";
 import * as repo from "@/features/auth/server/repository";
 
+import { allowance } from "@/lib/server/allowance";
+vi.mock("@/lib/server/allowance", () => ({
+  allowance: vi.fn(async () => true),
+}));
+it("denies exhausted shared login buckets before querying credentials", async () => {
+  vi.mocked(allowance).mockResolvedValueOnce(false);
+  expect(
+    await authenticate({ loginKey: "Demo.User", password: "synthetic" }),
+  ).toBeNull();
+  expect(allowance).toHaveBeenCalledWith(
+    expect.stringMatching(/^login-[a-f0-9]{5}$/),
+    5,
+  );
+  expect(repo.credentials).not.toHaveBeenCalled();
+});
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/auth/server/repository", () => ({
   transaction: vi.fn((fn) => fn({})),

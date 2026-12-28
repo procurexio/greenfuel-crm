@@ -12,6 +12,8 @@ import {
   type DirectoryPermission,
 } from "./policy";
 import * as repo from "./repository";
+import { allowance } from "@/lib/server/allowance";
+import { createHash } from "node:crypto";
 import { reserveAttempt } from "./throttle";
 
 export async function authenticate(input: unknown) {
@@ -21,6 +23,11 @@ export async function authenticate(input: unknown) {
   const release = reserveAttempt(loginKey);
   if (!release) return null;
   try {
+    const bucket = createHash("sha256")
+      .update(loginKey)
+      .digest("hex")
+      .slice(0, 5);
+    if (!(await allowance("login-" + bucket, 5))) return null;
     const account = await repo.credentials(loginKey);
     const matches = await verifyPassword(password, account?.passwordHash);
     const session = issueSession();

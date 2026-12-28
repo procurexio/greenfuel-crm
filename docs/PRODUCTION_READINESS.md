@@ -1,5 +1,7 @@
 # Production readiness — Windows 11 Pro
 
+**[Phase 26A](PRODUCTION_RUNBOOK.md)** Release blocked. Obtain current inventory, firewall recovery and TLS evidence, restore drill, service and worker monitoring, load results and UAT sign-off including unresolved business rules and real master data. Shared login budget implemented, operational verification pending. ExcelJS chain audit remains two high and one moderate. No forced upgrade.
+
 Host OS confirmed by the Phase 25 brief. No production inspection or changes authorized. Keep UAT loopback-only. Each open item requires an owner, dated evidence and approval before release.
 
 ## Dependency review

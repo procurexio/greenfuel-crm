@@ -20,6 +20,8 @@ it("requires an explicit production stage and certificate verification", () => {
 });
 it.each([
   { CRM_ENV: "test" },
+  { NODE_TLS_REJECT_UNAUTHORIZED: "0" },
+  { PRODUCTION_MIGRATION_URL: "unexpected" },
   { NODE_ENV: "test" },
   { VITEST: "true" },
   { DATABASE_URL: dev },

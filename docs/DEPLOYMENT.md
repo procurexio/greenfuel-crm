@@ -1,5 +1,7 @@
 # Deployment plan — shared Windows 11 Pro host
 
+**[Phase 26A](PRODUCTION_RUNBOOK.md)** Use the Windows runbook for discovery, TLS, release, supervision and recovery. All modifications require separate approval.
+
 ## Phase 24A
 
 Keep the existing private Gmail configuration and verified sender, port 587, mandatory STARTTLS and certificate checks. See NOTIFICATIONS.md. After separate approval supervise npm.cmd run email:worker on Windows with explicit production configuration, CONFIRM_EMAIL_WORKER=approved and EMAIL_NOTIFICATIONS_ENABLED=true. Review existing pending work before activation. No production task or service installed.

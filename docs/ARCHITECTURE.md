@@ -1,5 +1,7 @@
 # System architecture
 
+**[Phase 26A](PRODUCTION_RUNBOOK.md)** Login attempts consume a shared PostgreSQL intake_limit bucket before credential lookup, alongside process and proxy protections. Five attempts per minute per normalized login hash bucket. Collisions may share a budget. Storage failure blocks login.
+
 ## Phase 24A
 
 Workflow services publish with audit history inside the authorized transaction. The notification registry, recipient resolver, fenced outbox worker and templates share one SMTP transport. Only the supervised worker scans for SLA thresholds.

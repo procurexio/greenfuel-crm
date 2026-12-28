@@ -1,5 +1,7 @@
 # Changelog
 
+**[Phase 26A](PRODUCTION_RUNBOOK.md)** Added Windows operations templates, stricter production environment checks and a shared PostgreSQL login budget. No migration required.
+
 ## U25 demonstration
 
 Recorded partial operator confirmation of the unknown-serial workflow and handoff to independent testing. U25 demo prepared through local CRM screens. Added a reference worksheet and missing-serial walkthrough. No application, dependency or migration changes.

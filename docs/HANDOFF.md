@@ -1,5 +1,7 @@
 # GreenFuel CRM handoff
 
+**[Phase 26A](PRODUCTION_RUNBOOK.md)** Phase 25 acceptance remains operator-led. Collect sanitized discovery next. Phase 26B requires separate authorization. No production operations performed.
+
 ## U25 demonstration
 
 Use the existing U25 records in UAT.md. Do not seed again. The operator owns remaining testing. Do not restart guided walkthroughs unless requested. Unknown-serial steps 1–3 passed. Await resumption feedback. Record operator results in UAT_FEEDBACK.md. Mail stays off. No production work.

@@ -1,5 +1,7 @@
 # Email notifications
 
+**[Phase 26A](PRODUCTION_RUNBOOK.md)** Keep production delivery and scheduler disabled until separate approval. Use isolated worker credentials, inspect queued recipients before activation and monitor delivery leases.
+
 ## Phase 24A
 
 This section supersedes earlier plans. Only assignment and reassignment are confirmed and initially enabled. The remaining internal matrix is proposed and requires approval before activation. Global delivery still requires a separately enabled worker. No admin setting authorizes an external recipient.

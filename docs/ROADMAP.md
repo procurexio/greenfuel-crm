@@ -1,5 +1,7 @@
 # Development roadmap
 
+**[Phase 26A](PRODUCTION_RUNBOOK.md)** 26A preparation precedes separately authorized 26B configuration and migration. Phase 25 acceptance remains open.
+
 ## Phase 25 in progress
 
 Collect operator results and resolve the decision checklist before final consolidated testing. Phase 26A infrastructure planning awaits review of production blockers.

@@ -49,6 +49,8 @@ const productionUrl = z.string().refine((value) => {
       (name) =>
         url.pathname === "/" + name || url.username.startsWith(name + "_"),
     ) &&
+    !hosts.includes(url.hostname) &&
+    !/^[0-9.]+$/.test(url.hostname) &&
     /^[a-z][a-z0-9_]*_app$/.test(url.username)
   );
 }, "Expected a dedicated production database and runtime role");
@@ -62,6 +64,9 @@ export const environmentSchema = z
     CRM_DATABASE_HOST: z.string().min(1).optional(),
     NODE_ENV: z.string().optional(),
     VITEST: z.string().optional(),
+    NODE_TLS_REJECT_UNAUTHORIZED: z.string().optional(),
+    PRODUCTION_MIGRATION_URL: z.string().optional(),
+    LOCAL_MIGRATION_URL: z.string().optional(),
   })
   .refine((env) => {
     const live = env.CRM_ENV === "production";
@@ -69,6 +74,9 @@ export const environmentSchema = z
     return (
       env.NODE_ENV === "production" &&
       !env.VITEST &&
+      env.NODE_TLS_REJECT_UNAUTHORIZED !== "0" &&
+      !env.PRODUCTION_MIGRATION_URL &&
+      !env.LOCAL_MIGRATION_URL &&
       !env.DATABASE_URL &&
       !env.TEST_DATABASE_URL &&
       !!env.PRODUCTION_DATABASE_URL &&

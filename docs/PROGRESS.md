@@ -1,5 +1,7 @@
 # Project progress
 
+**[Phase 26A](PRODUCTION_RUNBOOK.md)** Prepared on main from 209f148. Windows deployment templates, production target checks and shared login throttling added. Targeted unit tests (46), Prisma validation, lint, TypeScript and PowerShell parsing passed. Default build ran out of memory. npm run build -- --webpack passed. Local PostgreSQL Throttle confirmation, host rehearsal, UAT and release approval remain open.
+
 ## U25 demonstration
 
 Main from 1c9d2d9. Operator confirmed private setup and Edge form run. Local inventory verified two U25 plants, six active employee memberships, one existing global administrator, one zone and state, two models, two dealers, six individuals and six companies, twelve units and fourteen complaints. Five assigned to E1, nine new including QR and dealer code. U25 email addresses were left unset. Five skipped notifications and no live deliveries. Existing non-demo user and plant counts unchanged. No staged outcomes or backdating.
