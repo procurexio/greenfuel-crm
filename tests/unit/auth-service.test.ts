@@ -65,6 +65,7 @@ it("checks storage again after logout and passes only the digest", async () => {
 it("denies an account disabled between password verification and session creation", async () => {
   vi.mocked(repo.credentials).mockResolvedValueOnce({
     id,
+    active: true,
     loginKey: "operator",
     passwordHash: "test-verifier",
   });
@@ -83,7 +84,12 @@ it("denies an account disabled between password verification and session creatio
   expect(repo.audit).toHaveBeenCalledWith({}, "session.denied", undefined, id);
 });
 it("shares one login budget between an email and its login ID", async () => {
-  const account = { id, loginKey: "operator", passwordHash: "test-verifier" };
+  const account = {
+    id,
+    active: true,
+    loginKey: "operator",
+    passwordHash: "test-verifier",
+  };
   vi.mocked(repo.credentials).mockResolvedValue(account);
   vi.mocked(repo.persistSession).mockResolvedValue(true);
   const input = { loginKey: "Operator@Example.com", password: "synthetic" };
@@ -123,4 +129,17 @@ it("refuses deactivation of the administrator from the service", async () => {
     "Access denied",
   );
   expect(repo.disableAccount).not.toHaveBeenCalled();
+});
+it("never gives the administrator a session for the password alone", async () => {
+  vi.mocked(repo.credentials).mockResolvedValueOnce({
+    id,
+    active: true,
+    loginKey: "it.admin",
+    passwordHash: "test-verifier",
+  });
+  vi.mocked(repo.isGlobal).mockResolvedValueOnce({ id });
+  expect(
+    await authenticate({ loginKey: "it.admin", password: "synthetic" }),
+  ).toBeNull();
+  expect(repo.persistSession).not.toHaveBeenCalled();
 });

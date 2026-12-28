@@ -8,6 +8,7 @@ import {
   requireTransferred,
   disableAccount,
   transaction,
+  voidLinks,
   type Transaction,
   audit,
   activePlant,
@@ -20,6 +21,7 @@ import {
 } from "@/features/auth/server/policy";
 import { RuleError } from "@/features/admin/schemas";
 import { employeeRecords, target, revokeAll } from "./repository";
+import { tellOldAddress } from "./notice";
 import { command } from "./schemas";
 
 export function employees(token: string, input: unknown) {
@@ -44,7 +46,7 @@ export async function requireWholeAccount(
         ? mayManage(
             actor,
             id,
-            grants.some((g) => g.role === "APPLICATION_ADMIN"),
+            grants.some((g) => !g.plantId),
           )
         : actor.id !== id &&
           grants.length > 0 &&
@@ -74,38 +76,27 @@ export async function changeEmployee(token: string, input: unknown) {
   }
   const { id } = data;
 
-  return transaction(async (tx) => {
+  let old: { name: string; address: string } | undefined;
+  const saved = await transaction(async (tx) => {
+    old = undefined;
     const { actor, scope } = await directoryActor(token, "staff.manage", tx);
     const user = await target(tx, id);
-    const global = user.memberships.some((m) => m.role === "APPLICATION_ADMIN");
-    const selfProfile =
-      actor.id === id &&
-      global &&
-      data.kind === "edit" &&
-      data.loginKey === user.loginKey;
+    const global = user.memberships.some((m) => !m.plantId);
     let plantId: string | undefined;
     if (scope.global) {
-      requireAccess(selfProfile || mayManage(actor, id, global));
+      // The administrator and developers are managed on the server only.
+      requireAccess(mayManage(actor, id, global));
     } else {
       const grants = user.memberships;
       requireAccess(
         actor.id !== id &&
           grants.every((g) => operationalRoles.includes(g.role)) &&
-          grants.some((g) => g.plantId && scope.ids.includes(g.plantId)),
+          grants.length > 0 &&
+          grants.every((g) => g.plantId && scope.ids.includes(g.plantId)),
       );
-      if (data.kind === "grant")
+      if (data.kind === "role")
         requireAccess(allowGrant(scope, data.role, data.plantId));
-      else if (data.kind === "end")
-        requireAccess(
-          grants.some(
-            (g) =>
-              g.id === data.membershipId &&
-              g.plantId &&
-              scope.ids.includes(g.plantId),
-          ),
-        );
       else {
-        requireAccess(new Set(grants.map((g) => g.plantId)).size === 1);
         plantId = grants[0].plantId!;
         if (data.kind === "edit")
           requireAccess(data.loginKey === user.loginKey);
@@ -116,10 +107,7 @@ export async function changeEmployee(token: string, input: unknown) {
     switch (data.kind) {
       case "edit": {
         const email = data.email ?? null;
-        if (
-          user.active &&
-          (email !== user.email || data.loginKey !== user.loginKey)
-        )
+        if (email !== user.email || data.loginKey !== user.loginKey)
           await requireOwnSignIn(tx, { loginKey: data.loginKey, email }, id);
         await tx.appUser.update({
           where: { id },
@@ -130,9 +118,14 @@ export async function changeEmployee(token: string, input: unknown) {
           },
           select: { id: true },
         });
-        if (email !== user.email)
+        if (email !== user.email) {
           await audit(tx, "employee.email.changed", actor.id, id, plantId);
-        revoke = user.loginKey !== data.loginKey;
+          // A link sent to the old mailbox must not open the account any more.
+          await voidLinks(tx, id);
+          if (user.email && user.active)
+            old = { name: data.displayName, address: user.email };
+        }
+        revoke = user.loginKey !== data.loginKey || email !== user.email;
         break;
       }
       case "deactivate":
@@ -152,34 +145,40 @@ export async function changeEmployee(token: string, input: unknown) {
           select: { id: true },
         });
         break;
-      case "grant":
-        plantId = data.plantId;
-        if (!user.active || !(await activePlant(tx, plantId)))
+      case "role": {
+        const [current] = user.memberships;
+        if (!user.active || !(await activePlant(tx, data.plantId)))
           throw new RuleError("Choose an active employee and plant.");
-        await tx.membership.create({
-          data: { userId: id, plantId, role: data.role, grantedBy: actor.id },
-          select: { id: true },
-        });
-        action += "." + data.role;
-        break;
-      case "end": {
-        const grant = user.memberships.find((m) => m.id === data.membershipId);
-        if (
-          !grant?.plantId ||
-          !user.memberships.some((m) => m.id !== grant.id && m.plant?.active)
-        )
-          throw new RuleError(
-            "Keep one active plant role. Add a replacement first or deactivate the employee.",
+        if (current?.role === data.role && current.plantId === data.plantId)
+          throw new RuleError("They already have this role at this plant.");
+        if (current) {
+          if (current.role === "FIELD_ENGINEER")
+            await requireTransferred(tx, id, current.plantId ?? undefined);
+          await tx.membership.update({
+            where: { id: current.id, userId: id, endedAt: null },
+            data: { endedBy: actor.id, endedAt: new Date() },
+            select: { id: true },
+          });
+          await audit(
+            tx,
+            "employee.end." + current.role,
+            actor.id,
+            id,
+            current.plantId ?? undefined,
           );
-        plantId = grant.plantId;
-        if (grant.role === "FIELD_ENGINEER")
-          await requireTransferred(tx, id, plantId);
-        action += "." + grant.role;
-        await tx.membership.update({
-          where: { id: grant.id, userId: id, endedAt: null },
-          data: { endedBy: actor.id, endedAt: new Date() },
+        }
+        // The database allows one open role per person.
+        await tx.membership.create({
+          data: {
+            userId: id,
+            plantId: data.plantId,
+            role: data.role,
+            grantedBy: actor.id,
+          },
           select: { id: true },
         });
+        plantId = data.plantId;
+        action = "employee.grant." + data.role;
         break;
       }
       case "revoke":
@@ -187,17 +186,8 @@ export async function changeEmployee(token: string, input: unknown) {
     }
     if (revoke) await revokeAll(tx, id);
     await audit(tx, action, actor.id, id, plantId);
-    if (
-      data.kind === "end" &&
-      !scope.global &&
-      !user.memberships.some(
-        (g) =>
-          g.id !== data.membershipId &&
-          g.plantId &&
-          scope.ids.includes(g.plantId),
-      )
-    )
-      return "";
     return id;
   });
+  if (old) await tellOldAddress(old.name, old.address);
+  return saved;
 }

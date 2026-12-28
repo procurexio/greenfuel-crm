@@ -1,8 +1,23 @@
 import { it, expect, vi } from "vitest";
 import { randomUUID, randomBytes } from "node:crypto";
-import { ownerConnection, bootstrap } from "../../scripts/first-admin.mts";
+import {
+  addDeveloper,
+  bootstrap,
+  ownerConnection,
+  removeDeveloper,
+  setAdminEmail,
+} from "../../scripts/accounts.mts";
+import { activity } from "@/features/activity/service";
+import { searchCases } from "@/features/cases/service";
+import { complaints } from "@/features/complaints/repository";
+import { employees } from "@/features/employees/service";
+import { changePlant } from "@/features/plants/service";
+import { errors, health, solve } from "@/features/system/service";
+import { save } from "@/lib/server/errors";
+import { confirmCode } from "@/features/auth/server/second-step";
 import {
   authenticate,
+  beginSignIn,
   currentEmployee,
   deactivateEmployee,
   logout,
@@ -45,7 +60,11 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
     expect(await owner.authSession.count()).toBe(0);
     expect(await owner.auditEvent.count()).toBe(0);
     const first = () =>
-      bootstrap(owner, { ...admin, displayName: "Synthetic administrator" });
+      bootstrap(owner, {
+        ...admin,
+        displayName: "Synthetic administrator",
+        email: "synthetic.admin@example.invalid",
+      });
     const attempts = await Promise.allSettled([first(), first()]);
     expect(attempts.filter((a) => a.status === "fulfilled")).toHaveLength(1);
     const root = await owner.appUser.findUniqueOrThrow({
@@ -78,8 +97,14 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
     const plant = await owner.plant.create({
       data: { code: "TEST", name: "Synthetic", active: true },
     });
-    const token = await authenticate(admin);
-    if (!token) throw new Error("Administrator sign-in failed");
+    // The administrator never gets a session from the password alone.
+    expect(await authenticate(admin)).toBeNull();
+    let code = "";
+    const step = await beginSignIn(admin, async (_to, value) => {
+      code = value;
+    });
+    if (!step || !("challenge" in step)) throw Error("Second step missing");
+    const token = await confirmCode(step.challenge, code);
     const employee = await provisionEmployee(token, {
       ...worker,
       displayName: "Synthetic worker",
@@ -96,6 +121,52 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
         },
       }),
     ).rejects.toMatchObject({ code: "P2002" });
+    // Accounts above the plants come only from the owner, with an email nobody else has.
+    const login = credentials("synthetic.developer");
+    const developer = {
+      ...login,
+      displayName: "Synthetic developer",
+      email: "synthetic.developer@example.invalid",
+    };
+    await expect(
+      addDeveloper(owner, {
+        ...developer,
+        email: "synthetic.admin@example.invalid",
+      }),
+    ).rejects.toThrow("already uses");
+    await addDeveloper(owner, developer);
+    await expect(setAdminEmail(owner, developer.email)).rejects.toThrow(
+      "already uses",
+    );
+    // The developer sees the system and no cases.
+    const dev = await beginSignIn(login, async (_to, value) => {
+      code = value;
+    });
+    if (!dev || !("challenge" in dev)) throw Error("Second step missing");
+    const devToken = await confirmCode(dev.challenge, code);
+    for (const name of ["Ravi Kumar", "Asha Nair"])
+      await save(Error("Broken for '" + name + "'"), "Test");
+    const list = await errors(devToken, {});
+    expect(list.rows).toMatchObject([
+      { message: "Broken for <value>", count: 2, solvedAt: null },
+    ]);
+    await solve(devToken, list.rows[0].fingerprint);
+    expect((await errors(devToken, {})).rows).toEqual([]);
+    expect((await health(devToken)).counts.errors).toBe(0);
+    const log = await activity(devToken, { area: "people" });
+    expect(log.rows.map((r) => r.action)).toContain("developer.created");
+    for (const read of [
+      complaints(devToken, {}),
+      employees(devToken, {}),
+      changePlant(devToken, { kind: "create", code: "X", name: "X" }),
+    ])
+      await expect(read).rejects.toThrow("Access denied");
+    expect(await searchCases(devToken, "synthetic")).toMatchObject({
+      hits: [],
+    });
+    await removeDeveloper(owner, developer.loginKey);
+    expect(await currentEmployee(devToken)).toBeNull();
+    expect(await beginSignIn(login, async () => {})).toBeNull();
     await expect(
       app.plant.deleteMany({ where: { id: randomUUID() } }),
     ).rejects.toThrow();
@@ -147,7 +218,9 @@ it("exercises bootstrap, administrator races, rollback and employee sessions on 
       data: { active: true },
     });
     expect(await currentEmployee(second)).toBeNull();
-    await logout(token);
+    // A new address for the codes ends every sign-in of the administrator.
+    await setAdminEmail(owner, "synthetic.new@example.invalid");
+    expect(await currentEmployee(token)).toBeNull();
     for (const action of [
       "session.login",
       "session.logout",

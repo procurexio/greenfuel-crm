@@ -36,7 +36,7 @@ it("separates IT governance from delegated operations and shared identity", asyn
       loginKey: key + ".admin",
     });
     const employee = await changeEmployee(local, create);
-    const grant = { kind: "grant", plantId, role: "PLANT_TEAM", id: employee };
+    const grant = { kind: "role", plantId, role: "PLANT_TEAM", id: employee };
     const worker = await currentEmployee(local);
     for (const denied of [
       { ...create, role: "PLANT_ADMIN" },
@@ -80,42 +80,28 @@ it("separates IT governance from delegated operations and shared identity", asyn
     await expect(employees(session, {})).rejects.toThrow("Access denied");
     await changeEmployee(local, grant);
     expect(await currentEmployee(session)).toBeNull();
-    const roles = async () =>
+    const role = async () =>
       (await employees(itToken, { id: employee })).employee!.memberships;
-    await changeEmployee(local, {
-      kind: "end",
-      id: employee,
-      membershipId: (await roles()).find((m) => m.role === "PLANT_TEAM")!.id,
-    });
+    expect(await role()).toMatchObject([{ role: "PLANT_TEAM", plantId }]);
     await changeEmployee(local, { kind: "deactivate", id: employee });
     await changeEmployee(local, { kind: "activate", id: employee });
+    // IT moves the employee. The old plant loses sight of them at once.
     await changeEmployee(itToken, { ...grant, plantId: other, role: "BRC" });
-    expect(
-      (await employees(local, { id: employee })).employee?.memberships,
-    ).toHaveLength(1);
+    expect(await role()).toMatchObject([{ role: "BRC", plantId: other }]);
+    expect((await employees(local, { id: employee })).employee).toBeNull();
     for (const denied of [
       edit,
+      grant,
       { kind: "deactivate", id: employee },
       { kind: "revoke", id: employee },
-      {
-        kind: "end",
-        id: employee,
-        membershipId: (await roles()).find((m) => m.plantId === other)!.id,
-      },
-    ]) {
+    ])
       await expect(changeEmployee(local, denied)).rejects.toThrow(
         "Access denied",
       );
-    }
-    await expect(changeEmployee(managerToken, edit)).rejects.toThrow(
-      "Access denied",
-    );
-    await changeEmployee(local, {
-      kind: "end",
-      id: employee,
-      membershipId: (await roles()).find((m) => m.plantId === plantId)!.id,
+    await changeEmployee(managerToken, {
+      ...edit,
+      email: key + ".b@example.invalid",
     });
-    expect((await employees(local, { id: employee })).employee).toBeNull();
     await expect(changeEmployee(local, edit)).rejects.toThrow("Access denied");
     const customer = {
       action: "save",

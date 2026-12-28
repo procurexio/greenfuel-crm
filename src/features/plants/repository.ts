@@ -12,21 +12,19 @@ export async function plantRecords(tx: Transaction, input: unknown) {
       [k]: { contains: q, mode: "insensitive" },
     })),
   };
-  if (id || filters.new)
+  if (id)
     return {
       filters,
-      plant: id
-        ? await tx.plant.findUnique({
-            where: { id },
-            select: {
-              ...fields,
-              events: {
-                ...history(filters.log),
-                where: { action: { startsWith: "plant." } },
-              },
-            },
-          })
-        : null,
+      plant: await tx.plant.findUnique({
+        where: { id },
+        select: {
+          ...fields,
+          events: {
+            ...history(filters.log),
+            where: { action: { startsWith: "plant." } },
+          },
+        },
+      }),
       rows: [],
       count: 0,
     };
@@ -48,6 +46,7 @@ export function hasDependencies(tx: Transaction, id: string) {
     where: {
       id,
       OR: [
+        { complaints: { some: { status: { not: "CLOSED" } } } },
         { customers: { some: { active: true } } },
         { dealers: { some: { active: true } } },
         { memberships: { some: { endedAt: null } } },

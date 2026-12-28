@@ -181,13 +181,16 @@ it("restricts verified units to registration plants and fences duplicate serials
           await page
             .locator("input[name=serialDisplay]")
             .fill(key + "-" + width);
-          await page.locator("select[name=plantId]").selectOption(plantId);
+          await page
+            .locator("dialog select[name=plantId]")
+            .selectOption(plantId);
           await page.locator("select[name=modelId]").selectOption(modelId);
           await capture(page, "unit-registration");
+          for (let step = 0; step < 2; step++)
+            await page.getByRole("button", { name: "Continue" }).click();
           await page
             .getByRole("button", { name: "Register unit", exact: true })
             .click();
-          await page.getByText("Confirm register unit").click();
           await page.getByText("Registration history").waitFor();
           await capture(page, "unit");
           await page.goto(

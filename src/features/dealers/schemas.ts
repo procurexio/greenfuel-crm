@@ -4,6 +4,7 @@ export const dealerCommand = z.union([
   statusChange,
   profile.extend({
     plantId: z.uuid(),
+    confirmed: z.literal("yes").optional(),
     contact: z
       .string()
       .trim()

@@ -1,3 +1,4 @@
+import { Modal } from "@/components/ui/modal";
 import { Paged } from "@/components/ui/paged";
 import type { ReactNode } from "react";
 import { activeKinds, delayed } from "../sla/clock";
@@ -557,27 +558,6 @@ export function ComplaintView(data: Listing) {
   const { f, now, record, global, form, plants, rows, more, works } = data;
   if (f.id && !record) notFound();
   if (record) return <Case data={data} row={record} />;
-  if (form)
-    return (
-      <>
-        <Link
-          href="/complaints"
-          className="justify-self-start text-sm font-semibold text-primary hover:underline"
-        >
-          ← All complaints
-        </Link>
-        <Panel className="sm:p-8">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Register a complaint
-          </h2>
-          <Register
-            options={form}
-            requestId={randomUUID()}
-            today={data.today}
-          />
-        </Panel>
-      </>
-    );
   const link = (page: number) =>
     "/complaints?" +
     new URLSearchParams({
@@ -595,9 +575,22 @@ export function ComplaintView(data: Listing) {
   return (
     <>
       {!global && (
-        <Link className="primary sm:justify-self-end" href="/complaints?new=1">
-          Register complaint
+        <Link
+          className="primary sm:justify-self-end"
+          scroll={false}
+          href={link(f.page) + "&new=1"}
+        >
+          + Register complaint
         </Link>
+      )}
+      {form && (
+        <Modal title="Register a complaint" close={link(f.page)}>
+          <Register
+            options={form}
+            requestId={randomUUID()}
+            today={data.today}
+          />
+        </Modal>
       )}
       <form
         action="/complaints"

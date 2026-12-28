@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { RuleError } from "@/features/admin/schemas";
 import { adminToken, submit } from "@/features/admin/server";
 import { changeEmployee } from "@/features/employees/service";
@@ -24,6 +25,7 @@ export async function passwordLink(
     return await sendPasswordLink(token, { id, share });
   } catch (error) {
     if (error instanceof RuleError) return { error: error.message };
+    report(error, "Password link");
     return { error: "No link was made. Refresh the page and try again." };
   }
 }

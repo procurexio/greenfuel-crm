@@ -19,6 +19,15 @@ export const filters = z.object({
 const sentences: Record<string, string> = {
   "session.login": "Signed in",
   "session.logout": "Signed out",
+  "session.code.sent": "Was sent a sign-in code",
+  "session.code.wrong": "Entered a wrong sign-in code",
+  "administrator.email": "Set the administrator's email on the server",
+  "administrator.password": "Set a new password on the server",
+  "developer.created": "Added a developer on the server",
+  "developer.removed": "Removed a developer on the server",
+  "system.error.solved": "Marked an error as solved",
+  "employee.email.cleared":
+    "Email removed because another employee has the same one",
   "session.denied": "Sign-in was refused",
   "session.ended.own": "Signed out their other devices",
   "administrator.bootstrap": "Created the first administrator",
@@ -26,7 +35,6 @@ const sentences: Record<string, string> = {
   "employee.edit": "Changed an employee's profile",
   "employee.email.changed": "Changed an employee's email address",
   "employee.activate": "Reactivated an employee",
-  "employee.end": "Ended a role",
   "employee.deactivated": "Deactivated an employee",
   "employee.revoke": "Signed an employee out everywhere",
   "employee.password.changed": "Changed their own password",
@@ -129,9 +137,9 @@ export function describe(action: string) {
       mailReasons[rest[1] as keyof typeof mailReasons] ??
       "Password email was not sent"
     );
-  if (action.startsWith("employee.grant."))
+  if (/^employee[.](grant|end)[.]/.test(action))
     return (
-      "Gave the role " +
+      (second === "grant" ? "Gave the role " : "Ended the role ") +
       (roleNames[rest[0] as keyof typeof roleNames] ?? plain(rest[0]))
     );
   if (first === "report")

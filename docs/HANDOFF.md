@@ -4,7 +4,7 @@ For whoever continues, person or agent. Read AGENTS.md, then this file, then PRO
 
 ## What it is
 
-An after-sales complaint system for GreenFuel, a battery maker. A complaint goes from registration through site visit, plant repair and delivery to closure. Five roles work on it, each at their own plants. It will run at crm.sugamgreenfuel.in.
+An after-sales complaint system for GreenFuel, a battery maker. A complaint goes from registration through site visit, plant repair and delivery to closure. Four roles work on it, each at their own plant. One administrator oversees all plants, and developers see only the system. It will run at crm.sugamgreenfuel.in.
 
 Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4, Prisma 7 on PostgreSQL 17, Zod 4. One deployable application (modular monolith). Node 24 on Windows.
 
@@ -18,6 +18,8 @@ Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4, Prisma 7 on Post
 | `src/features/auth/server/policy.ts` | What each role may do |
 | `src/features/cases/access.ts` | Which cases a person may open, and where. Used by search, bell, photos, notes and papers |
 | `src/features/notifications/server/registry.ts` | Every event with its title, text, tone and audience, for bell and email |
+| `src/features/system`, `src/lib/server/errors.ts` | What a developer sees: health and recorded errors |
+| `src/features/auth/server/second-step.ts` | Sign-in codes of the administrator and developers |
 | `src/features/tracking` | The customer's side: signed links, read-only page, rating, emails |
 | `src/features/calendar`, `activity`, `print` | Read-only views over existing records |
 | `next.config.ts`, `src/lib/server/limit.ts` | Security headers and limits per person |
@@ -25,7 +27,7 @@ Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4, Prisma 7 on Post
 | `src/components/ui`, `src/components/layout` | Shared building blocks, top bar, sidebar, logo |
 | `src/lib` | Time (India), database, storage, email transport, request helpers |
 | `prisma/migrations` | Reviewed SQL. Never edit an applied one |
-| `scripts` | Local migration, tests, first administrator, email worker |
+| `scripts` | Local migration, tests, accounts above the plants, email worker |
 | `deployment/windows` | Production templates. `grants.sql` is the one list of runtime database rights, also used locally |
 
 ## Rules that are easy to break

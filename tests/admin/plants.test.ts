@@ -37,7 +37,7 @@ it("protects plant reads and mutations, lifecycle, audits and responsive UI", as
     });
     await expect(
       changePlant(token, { id: linked.id, kind: "deactivate" }),
-    ).rejects.toThrow("memberships");
+    ).rejects.toThrow("Close open complaints");
     await expect(
       db.plant.deleteMany({ where: { id: randomUUID() } }),
     ).rejects.toThrow();

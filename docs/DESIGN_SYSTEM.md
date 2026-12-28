@@ -81,3 +81,7 @@ Design wireframes for complaint list/detail and mobile visit first, then validat
 | `Paged` (ui/paged.tsx) | The rows are already loaded because they belong to one case or person. `latest` opens on the last page, for notes |
 
 Lists show 10 rows (reports 25, photos 12, search 8, sign-ins, emails and earlier service 5). The controls disappear when one page is enough. Never page form fields: a hidden checkbox is not sent. Printed papers are never paged by these components.
+
+## Adding something
+
+Every new record opens in `Modal` (ui/modal.tsx) above its list, with a `Wizard` inside. Two or more groups of questions become steps with a closing check. One group is saved directly. The address holds `new=1`, so links and Back work. Closing asks first when something was typed. On phones the window comes from the bottom. After saving, the record opens. Use `Directory`'s `form` for a new list.

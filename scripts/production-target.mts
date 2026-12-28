@@ -1,7 +1,8 @@
 import { isIP } from "node:net";
+import type { Operation } from "./accounts.mts";
 export function productionTarget(
   env: NodeJS.ProcessEnv,
-  operation: "bootstrap" | "status" | "deploy",
+  operation: Operation | "status" | "deploy",
 ) {
   const host = env.CRM_DATABASE_HOST;
   const url = URL.parse(env.PRODUCTION_MIGRATION_URL ?? "");
@@ -29,7 +30,7 @@ export function productionTarget(
     env.PRODUCTION_DATABASE_URL ||
     env.VITEST ||
     env.CRM_APPROVAL !==
-      operation + "@" + host + "/greenfuel_prod/0022_customer_care"
+      operation + "@" + host + "/greenfuel_prod/0024_account_security"
   )
     throw Error("Production operation not approved or isolated");
   return url;

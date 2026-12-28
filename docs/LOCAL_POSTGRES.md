@@ -13,7 +13,18 @@ Test comes first. Development needs approval after the test suites pass. The scr
 
 Restart `npm run dev` afterwards. Close privileged windows first.
 
-The first administrator is created once with `scripts/local-access.ps1 -Stage development -Operation Bootstrap` on an empty database. Do not repeat it on the existing one.
+The accounts above the plants are managed only here:
+
+| Command | Does |
+|---|---|
+| `scripts\local-access.ps1 -Stage development -Operation Bootstrap` | Creates the one administrator with login ID, name, email and password. Only on an empty database |
+| `... -Operation AdminEmail` | Changes where the administrator's sign-in codes go |
+| `... -Operation AdminPassword` | Sets a new administrator password |
+| `... -Operation AddDeveloper` | Adds a developer |
+| `... -Operation DeveloperPassword`, `RemoveDeveloper` | New password, or end of access |
+| `... -Operation CheckAdmin` | Checks that one administrator with an email exists |
+
+All ask for the password of the migrator login. Each account needs its own email address.
 
 ## New computer
 

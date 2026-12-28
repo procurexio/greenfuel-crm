@@ -2,33 +2,30 @@
 
 Read this first for what works today and what is next. Older phase logs are in Git (`git show 3bbb771:docs/PROGRESS.md`).
 
-## Now: Phase 25D, 29 December 2026
+## Now: Phase 25E, 29 December 2026
 
-On main after 8040d4b. Paging is not committed yet. Built, not yet accepted by GreenFuel.
+On main after 01174c6, not committed. Built, not yet accepted by GreenFuel.
 
-- Job sheet, GRN and delivery challan as A4 pages for print or PDF.
-- Visit calendar for engineers, Plant Admins and IT.
-- Public read-only tracking page, emails to customer and dealer, one rating per closed case.
-- Serial number scanning where the browser has a barcode reader (Chrome on Android).
-- Activity log for IT and, for their own plants, Plant Admins.
-- Security headers, limits per person, new Nginx limits.
-- Paging on every list, with two shared components.
+- Sign-in code for the administrator and developers. Accounts above the plants only through the server script.
+- One role per person, one person per email, both enforced by the database.
+- Developer role with System (health, errors) and the activity log.
+- Employees grouped by plant and role. Every new record opens in one kind of window.
+- Paging on every list.
 
-Migration 0022_customer_care is needed. The app does not work without it.
+Migrations 0023 and 0024 are needed. The app does not work without them. 0024 may clear the administrator's email when an employee has the same one. Set a new one with AdminEmail before signing in.
 
 ### Checks run
 
-On an isolated PostgreSQL 16 copy with all 22 migrations and the restricted grants: every database suite except the browser part of Admin, the unit tests that need no module mocks, and a click-through in Chromium of a complaint from dealer form to closure, the new pages at phone and desktop width, the three papers as PDF, and scanning with a simulated camera. In the project folder: Prettier, ESLint and strict TypeScript. On the running development server: the public pages, the security headers, and that signed-out visitors are sent away from the new pages.
+On an isolated PostgreSQL 16 copy with all 24 migrations and the restricted grants: every database suite except the browser parts, the fresh-installation suite, 0024 on a database with shared emails and several roles, the accounts script in a terminal, and a click-through in Chromium of the windows, employee list, System and code page at phone and desktop width. In the project folder: Prettier, ESLint and strict TypeScript.
 
-Not run: `next build`, the real Vitest and Playwright runners (a stand-in ran the suites), the PowerShell scripts, the Nginx template, live email, and scanning on a real phone.
+Not run: `next build`, the real Vitest and Playwright runners (a stand-in ran the suites), the PowerShell scripts, the Nginx template, and live email including a real sign-in code.
 
 ### Next action
 
-1. `scripts/migrate-local.ps1 -Stage test -Operation Migrate`, then the Signin, Cases and Customer suites in `scripts/test-access.ps1`.
-2. The same script with `-Stage development`. Restart `npm run dev`.
-3. `npm run verify`.
-4. Set DEALER_QR_KEY and EMAIL_TEST_RECIPIENT in .env.local, then check a tracking email.
-5. Collect GreenFuel's answers to the open rules in UAT_FEEDBACK.md.
+1. `scripts/migrate-local.ps1 -Stage test -Operation Migrate`, then `scripts/local-access.ps1 -Stage test -Operation AdminEmail`, then the Signin, Cases and Customer suites.
+2. `scripts/migrate-local.ps1 -Stage development -Operation Migrate`, then `scripts/local-access.ps1 -Stage development -Operation AdminEmail` and `-Operation AddDeveloper`.
+3. `npm run dev`, sign in as administrator with a real code, then `npm run verify`.
+4. Collect GreenFuel's answers to the open rules in UAT_FEEDBACK.md.
 
 ## Delivered so far
 
@@ -46,6 +43,7 @@ Not run: `next build`, the real Vitest and Playwright runners (a stand-in ran th
 | 25 | U25 demonstration data, unknown-serial inspection |
 | 25B | No dead ends in the workflow, one next step per person, new interface, India time fix |
 | 25C | Bell, search, photos, notes, password links, clearer emails, one migration script |
+| 25D | Papers, calendar, tracking page, customer emails, rating, scanning, activity log, limits, paging |
 | 26A | Production preparation: Windows templates, target checks, shared login limit. No production operation has been performed |
 
 ## Open

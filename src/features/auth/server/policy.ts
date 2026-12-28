@@ -13,6 +13,8 @@ const rights = {
     "settings.manage",
     "reports.global",
   ],
+  // Sees how the system runs and what went wrong. No customer data and no changes to cases.
+  DEVELOPER: ["system.read", "audit.read"],
   PLANT_ADMIN: [
     "models.read",
     "returns.read",
@@ -47,6 +49,8 @@ const rights = {
     "delivery.record",
   ],
 } as const satisfies Record<Grant["role"], readonly string[]>;
+// Neither belongs to a plant. Both are created on the server only and need a second step to sign in.
+export const globalRoles: Grant["role"][] = ["APPLICATION_ADMIN", "DEVELOPER"];
 export type Permission = (typeof rights)[keyof typeof rights][number];
 type Scope = { plantId?: string; assignedEngineerId?: string };
 
@@ -62,7 +66,7 @@ export function permits(
       !(rights[role] as readonly string[]).includes(permission)
     )
       return false;
-    if (role === "APPLICATION_ADMIN")
+    if (globalRoles.includes(role))
       return plantId === null && scope.plantId === undefined;
     if (!plantId || plantId !== scope.plantId) return false;
     return role !== "FIELD_ENGINEER" || scope.assignedEngineerId === actor.id;
@@ -90,7 +94,7 @@ export function hasAccountAccess(actor: Identity | null) {
     actor.grants.every(
       (g) =>
         Object.hasOwn(rights, g.role) &&
-        (g.role === "APPLICATION_ADMIN"
+        (globalRoles.includes(g.role)
           ? g.plantId === null
           : Boolean(g.plantId)),
     ),
@@ -133,7 +137,7 @@ export function allowGrant(
   plantId: string,
 ) {
   return (
-    role !== "APPLICATION_ADMIN" &&
+    !globalRoles.includes(role) &&
     (scope.global ||
       (operationalRoles.includes(role) && scope.ids.includes(plantId)))
   );

@@ -1,3 +1,4 @@
+import { report } from "@/lib/server/errors";
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -56,6 +57,7 @@ export async function submit(
       return "This serial is already registered. Contact IT for verification.";
     if ((error as { code?: string })?.code === "P2002")
       return "This code, login or membership is already in use.";
+    report(error, "Save " + path);
     return "Could not save. Check your access and refresh the page.";
   }
   revalidatePath(path);

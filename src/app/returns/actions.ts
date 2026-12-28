@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { cookies } from "next/headers";
 import { cookieName } from "@/features/auth/server/config";
 import { recordReturn } from "@/features/plant-receipts/service";
@@ -22,6 +23,7 @@ export async function saveMovement(form: FormData) {
           ", ",
         )
       );
+    report(e, "Returns");
     return "Unable to record. Check access, duplicate references and current status before retrying.";
   }
   for (const p of [

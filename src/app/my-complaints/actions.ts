@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -32,6 +33,7 @@ export async function submitVisit(data: FormData) {
   } catch (e) {
     if (e instanceof RuleError) return e.message;
     if (e instanceof ZodError) return e.issues.map((i) => i.message).join(" ");
+    report(e, "Engineer visit");
     return "Could not save. Refresh to check the current assignment and visit.";
   }
   if (data.get("outcome") === "RTP_RECOMMENDED")

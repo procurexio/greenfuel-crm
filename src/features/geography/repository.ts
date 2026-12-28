@@ -11,14 +11,13 @@ export async function records(
 ) {
   const filters = directory.parse(input);
   const { id, page, status, q } = filters;
-  if (id || filters.new) {
+  if (id) {
     const args = {
       where: { id },
       select: { ...fields, events: history(filters.log) },
     };
-    const record = !id
-      ? null
-      : type === "state"
+    const record =
+      type === "state"
         ? await tx.state.findUnique(args)
         : await tx.zone.findUnique(args);
     return { filters, record, count: 0, rows: [] };

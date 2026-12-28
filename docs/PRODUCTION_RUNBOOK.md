@@ -67,7 +67,7 @@ $argsDb=@{DbHost=$dns;Commit=$commit;Psql=$psql}
 .\deployment\windows\migrate.ps1 @argsDb -Operation status
 ~~~
 
-Initial status may exit nonzero. Investigate and confirm only expected pending migrations 0001 through 0022. Review SQL and checksums against release. After separate approval run the deploy line once. Require successful status and compare all migration names, hashes, completion and rollback flags before grants. The wrapper clears PGSSL variables.
+Initial status may exit nonzero. Investigate and confirm only expected pending migrations 0001 through 0024. Review SQL and checksums against release. After separate approval run the deploy line once. Require successful status and compare all migration names, hashes, completion and rollback flags before grants. The wrapper clears PGSSL variables.
 
 ~~~powershell
 .\deployment\windows\migrate.ps1 @argsDb -Operation deploy
@@ -85,7 +85,7 @@ After named administrator authorization and verifying empty installation run onl
 .\deployment\windows\migrate.ps1 @argsDb -Operation bootstrap
 ~~~
 
-Use hidden inputs. Add an email address to the first administrator afterwards, because the forgot-password page is their only recovery. Confirm one active global membership, bootstrap audit, login and logout. Investigate any partial outcome without retry. Close migration console and remove standing access.
+The script asks for the email address of the administrator. Every sign-in needs a code sent there, so test the mail settings before opening the CRM. Recovery is only on the server: the same command with admin-email or admin-password. add-developer, developer-password and remove-developer manage developers. Confirm one active global membership, bootstrap audit, login and logout. Investigate any partial outcome without retry. Close migration console and remove standing access.
 
 ## Supervised runtime
 

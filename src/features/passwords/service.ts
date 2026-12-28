@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { mailConfig } from "@/lib/server/email/config";
+import { mailConfig, mailState } from "@/lib/server/email/config";
 import { smtp } from "@/lib/server/email/transport";
 import { allowance } from "@/lib/server/allowance";
 import { limit } from "@/lib/server/limit";
@@ -11,6 +11,7 @@ import { hashPassword } from "../auth/server/password";
 import {
   audit,
   credentials,
+  globalRole,
   newLink,
   redeemLink,
   transaction,
@@ -30,13 +31,7 @@ import {
 } from "./schemas";
 const path = (token: string) => "/set-password?token=" + token;
 type Person = { displayName: string; loginKey: string; email: string | null };
-export function mailState(): "ready" | "off" | "wrong" {
-  try {
-    return mailConfig(process.env) ? "ready" : "off";
-  } catch {
-    return "wrong";
-  }
-}
+export { mailState };
 export const mailReady = () => mailState() === "ready";
 // Sent at once, not through the outbox, so the link itself is never stored.
 async function send(
@@ -172,7 +167,14 @@ export async function forgot(input: unknown) {
   if (!account || !(await allowance("forgot-" + bucket(account.id), 2))) return;
   const made = await transaction(async (tx) => {
     const user = await tx.appUser.findFirst({
-      where: { id: account.id, active: true, email: { not: null } },
+      where: {
+        id: account.id,
+        active: true,
+        email: { not: null },
+        // Their sign-in code goes to the same mailbox, so a link there would undo the second step.
+        // They get a new password on the server. The page does not say so to a stranger.
+        memberships: { none: globalRole },
+      },
       select: { id: true, displayName: true, loginKey: true, email: true },
     });
     if (!user) return null;

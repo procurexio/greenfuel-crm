@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Workspace } from "@/components/layout/workspace";
 import { Tabs } from "@/components/ui/tabs";
 import { cookieName } from "@/features/auth/server/config";
-import { directoryScope } from "@/features/auth/server/policy";
+import { directoryScope, permits } from "@/features/auth/server/policy";
 import { viewer } from "@/features/auth/server/viewer";
 import type { Params } from "@/features/admin/schemas";
 import { dashboard } from "@/features/dashboards/service";
@@ -19,6 +19,7 @@ export default async function Home({
   const token = (await cookies()).get(cookieName)?.value;
   const user = await viewer();
   if (!token || !user) redirect("/login");
+  if (permits(user, "system.read")) redirect("/system");
   const { view, batch, ...filters } = await searchParams;
   // Numbers and charts are for people who oversee a plant. Everyone else sees only their work.
   const oversees = !!directoryScope(user, "complaints.read");

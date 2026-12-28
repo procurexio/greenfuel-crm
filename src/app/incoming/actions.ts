@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { cookies } from "next/headers";
 import { cookieName } from "@/features/auth/server/config";
 import { recordRepair } from "@/features/repairs/service";
@@ -22,6 +23,7 @@ export async function saveRepair(form: FormData) {
           ", ",
         )
       );
+    report(e, "Repair Centre");
     return "Unable to record. Check access, duplicate references and current status before retrying.";
   }
   for (const p of [

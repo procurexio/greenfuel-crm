@@ -2,11 +2,12 @@ import { z } from "zod";
 import { employeeSchema } from "@/features/auth/schemas";
 import { directory } from "@/features/admin/schemas";
 export const employeeFilters = directory.extend({
-  sort: z.enum(["name", "login", "recent"]).default("name"),
+  plantId: z.union([z.uuid(), z.literal("")]).optional(),
   role: z
     .union([
       employeeSchema.shape.role,
       z.literal("APPLICATION_ADMIN"),
+      z.literal("DEVELOPER"),
       z.literal(""),
     ])
     .default(""),
@@ -31,7 +32,6 @@ export const command = z.discriminatedUnion("kind", [
   employeeSchema
     .pick({ plantId: true, role: true })
     .strip()
-    .extend({ id, kind: z.literal("grant") }),
-  z.object({ kind: z.literal("end"), id, membershipId: z.uuid() }),
+    .extend({ id, kind: z.literal("role") }),
   z.object({ kind: z.enum(["activate", "deactivate", "revoke"]), id }),
 ]);

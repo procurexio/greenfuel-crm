@@ -27,6 +27,7 @@ const icons: Record<string, string> = {
   Complaints: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
   "Pending Complaints": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2",
   "RTP Approvals": "M5 3h14v18H5zM8 12l3 3 5-6",
+  System: "M4 5h16v10H4zM8 19h8M12 15v4",
   "Visit Calendar": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   "Activity Log": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3",
   Reports: "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
@@ -43,7 +44,7 @@ const icons: Record<string, string> = {
   Plants: "M3 21V10l6 3v-3l6 3V4h5v17zM8 17h2M13 17h2",
 };
 const groups: [string, string[]][] = [
-  ["", ["Home"]],
+  ["", ["Home", "System"]],
   [
     "Cases",
     [

@@ -27,7 +27,7 @@ export async function employeeRecords(
   scope: DirectoryScope,
 ) {
   const filters = employeeFilters.parse(input);
-  const { id, page, status, q, role, sort } = filters;
+  const { id, page, status, q, role, plantId } = filters;
   const visible = {
     endedAt: null,
     ...(!scope.global && {
@@ -43,18 +43,39 @@ export async function employeeRecords(
           none: { endedAt: null, role: { notIn: operationalRoles } },
         },
       };
-  const where: Prisma.AppUserWhereInput = {
-    active: status === "all" ? undefined : status === "active",
-    AND: [
-      allowed,
-      ...(role
-        ? [{ memberships: { some: { AND: [visible, { role }] } } }]
-        : []),
-    ],
-    OR: ["loginKey", "displayName", "email"].map((k) => ({
-      [k]: { contains: q, mode: "insensitive" },
-    })),
+  // Everyone has one role, so the list reads roles and can group them by plant.
+  const where: Prisma.MembershipWhereInput = {
+    ...visible,
+    AND: role ? [{ role }] : [],
+    user: {
+      active: status === "all" ? undefined : status === "active",
+      OR: ["loginKey", "displayName", "email"].map((k) => ({
+        [k]: { contains: q, mode: "insensitive" },
+      })),
+    },
   };
+  const inPlants = {
+    ...where,
+    plantId: scope.global
+      ? plantId || { not: null }
+      : { in: scope.ids.filter((p) => !plantId || p === plantId) },
+  } satisfies Prisma.MembershipWhereInput;
+  const listed = {
+    id: true,
+    role: true,
+    plantId: true,
+    plant: { select: { code: true, name: true, active: true } },
+    user: {
+      select: {
+        ...profile,
+        sessions: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { createdAt: true },
+        },
+      },
+    },
+  } as const satisfies Prisma.MembershipSelect;
   const detail = Boolean(id || filters.new);
   const employee = id
     ? await tx.appUser.findFirst({
@@ -109,37 +130,61 @@ export async function employeeRecords(
         orderBy: { code: "asc" },
       })
     : [];
-  const rows = detail
+  const rows = id
     ? []
-    : await tx.appUser.findMany({
-        where,
-        select: {
-          ...profile,
-          memberships: { select: { role: true }, where: visible },
-        },
+    : await tx.membership.findMany({
+        where: inPlants,
+        select: listed,
         orderBy: [
-          sort === "recent"
-            ? { createdAt: "desc" }
-            : sort === "login"
-              ? { loginKey: "asc" }
-              : { displayName: "asc" },
+          { plant: { name: "asc" } },
+          { plantId: "asc" },
+          { role: "asc" },
+          { user: { displayName: "asc" } },
           { id: "asc" },
         ],
         skip: (page - 1) * size,
         take: size,
       });
+  // The administrator and developers stand above the plants on the first page.
+  const office =
+    id || !scope.global || plantId || page > 1
+      ? []
+      : await tx.membership.findMany({
+          where: { ...where, plantId: null },
+          select: listed,
+          orderBy: [{ role: "asc" }, { user: { displayName: "asc" } }],
+          take: 20,
+        });
+  const places = id
+    ? []
+    : await tx.plant.findMany({
+        where: {
+          active: true,
+          ...(!scope.global && { id: { in: scope.ids } }),
+        },
+        orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+          memberships: {
+            where: { ...visible, user: { active: true } },
+            select: { role: true },
+          },
+        },
+      });
   return {
     globalAccess: scope.global,
-    shared:
-      !!employee &&
-      !scope.global &&
-      (employee._count.memberships !== employee.memberships.length ||
-        new Set(employee.memberships.map((m) => m.plantId)).size !== 1),
     filters,
     employee,
     plants,
+    office,
     rows,
-    count: detail ? 0 : await tx.appUser.count({ where }),
+    places: places.map(({ memberships, ...p }) => ({
+      ...p,
+      people: memberships.length,
+      admins: memberships.filter((m) => m.role === "PLANT_ADMIN").length,
+    })),
+    count: id ? 0 : await tx.membership.count({ where: inPlants }),
   };
 }
 export function target(tx: Transaction, id: string) {

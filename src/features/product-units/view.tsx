@@ -1,4 +1,4 @@
-import { Scan } from "@/components/ui/scan";
+import { NewUnit } from "./new";
 import { stamp } from "@/lib/time";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,12 +21,17 @@ export function Registry({
   count,
 }: Awaited<ReturnType<typeof units>>) {
   if (filters.id && !r) notFound();
-  if (!r && !filters.new)
+  if (!r)
     return (
       <Directory
         title="Product Unit"
         section={manage ? "Plant operations" : "Global registry"}
         canCreate={manage}
+        form={{
+          title: "Register verified unit",
+          intro: "Only after you have seen the serial number on the product.",
+          content: <NewUnit plants={plants} models={models} />,
+        }}
         path={path}
         filters={filters}
         count={count}
@@ -61,7 +66,7 @@ export function Registry({
         ))}
       </Directory>
     );
-  const purchased = r?.purchaseDate?.toISOString().slice(0, 10);
+  const purchased = r.purchaseDate?.toISOString().slice(0, 10);
   return (
     <>
       <Link href={path} className="text-sm font-medium text-primary">
@@ -69,156 +74,81 @@ export function Registry({
       </Link>
       <Card className="min-w-0 px-6">
         <h2 className="whitespace-pre-wrap text-xl font-semibold">
-          {r?.serialCanonical ?? "Register verified unit"}
+          {r.serialCanonical}
         </h2>
-        {r && (
-          <dl className="grid gap-4 sm:grid-cols-2">
-            {Object.entries({
-              Model:
-                r.model.code +
-                " · " +
-                r.model.name +
-                (r.model.active ? "" : " (inactive)"),
-              Registered: stamp(r.createdAt),
-              "Registering plant": r.plant.name,
-              "Initial customer": customer
-                ? customer.code + " · " + customer.name
-                : "—",
-              "Initial dealer": dealer
-                ? dealer.code + " · " + dealer.name
-                : "—",
-              ...(!manage && {
-                "SAP invoice reference": r.invoiceRef,
-                "Purchase date": purchased,
-                Remarks: r.remarks,
-              }),
-            }).map(([key, value]) => (
-              <div key={key}>
-                <dt className="text-sm text-muted-foreground">{key}</dt>
-                <dd>{value || "—"}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {manage &&
-          (!r && !models.length ? (
-            <p>No active models. Contact IT to verify the catalog.</p>
-          ) : (
-            <AdminForm
-              action={saveUnit}
-              label={r ? "Save changes" : "Register unit"}
-              confirm={
-                r
-                  ? undefined
-                  : "Verify the serial, model, plant and initial associations. These cannot be edited after registration."
-              }
-            >
-              <input
-                type="hidden"
-                name="kind"
-                value={r ? "edit" : "register"}
-              />
-              {r ? (
-                <input type="hidden" name="id" value={r.id} />
-              ) : (
-                <>
-                  <label>
-                    Verified serial number
-                    <input
-                      required
-                      name="serialDisplay"
-                      autoCapitalize="none"
-                      autoComplete="off"
-                      spellCheck={false}
-                    />
-                    <Scan />
-                    <span className="text-xs text-muted-foreground">
-                      Case-sensitive. Keep leading zeros and internal spaces. Up
-                      to 128 printable ASCII characters.
-                    </span>
-                  </label>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label>
-                      Registering plant
-                      <select required name="plantId" defaultValue="">
-                        <option value="">Choose plant</option>
-                        {plants.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.code} · {p.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Product model
-                      <select required name="modelId" defaultValue="">
-                        <option value="">Choose active model</option>
-                        {models.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.code} · {m.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Customer reference (optional)
-                      <input name="customerCode" maxLength={64} />
-                    </label>
-                    <label>
-                      Dealer code (optional)
-                      <input name="dealerCode" maxLength={64} />
-                    </label>
-                  </div>
-                </>
-              )}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label>
-                  SAP invoice reference (optional)
-                  <input
-                    name="invoiceRef"
-                    maxLength={128}
-                    defaultValue={r?.invoiceRef ?? ""}
-                  />
-                </label>
-                <label>
-                  Purchase date (optional)
-                  <input
-                    name="purchaseDate"
-                    type="date"
-                    defaultValue={purchased}
-                  />
-                </label>
-              </div>
+        <dl className="grid gap-4 sm:grid-cols-2">
+          {Object.entries({
+            Model:
+              r.model.code +
+              " · " +
+              r.model.name +
+              (r.model.active ? "" : " (inactive)"),
+            Registered: stamp(r.createdAt),
+            "Registering plant": r.plant.name,
+            "Initial customer": customer
+              ? customer.code + " · " + customer.name
+              : "—",
+            "Initial dealer": dealer ? dealer.code + " · " + dealer.name : "—",
+            ...(!manage && {
+              "SAP invoice reference": r.invoiceRef,
+              "Purchase date": purchased,
+              Remarks: r.remarks,
+            }),
+          }).map(([key, value]) => (
+            <div key={key}>
+              <dt className="text-sm text-muted-foreground">{key}</dt>
+              <dd>{value || "—"}</dd>
+            </div>
+          ))}
+        </dl>
+        {manage && (
+          <AdminForm action={saveUnit} label="Save changes">
+            <input type="hidden" name="kind" value="edit" />
+            <input type="hidden" name="id" value={r.id} />
+            <div className="grid gap-4 sm:grid-cols-2">
               <label>
-                Remarks (optional)
-                <textarea
-                  name="remarks"
-                  maxLength={1000}
-                  defaultValue={r?.remarks ?? ""}
-                  className="min-h-24 rounded-lg border p-3 text-base font-normal"
+                SAP invoice reference (optional)
+                <input
+                  name="invoiceRef"
+                  maxLength={128}
+                  defaultValue={r.invoiceRef ?? ""}
                 />
               </label>
-            </AdminForm>
-          ))}
+              <label>
+                Purchase date (optional)
+                <input
+                  name="purchaseDate"
+                  type="date"
+                  defaultValue={purchased}
+                />
+              </label>
+            </div>
+            <label>
+              Remarks (optional)
+              <textarea
+                name="remarks"
+                rows={3}
+                maxLength={1000}
+                defaultValue={r.remarks ?? ""}
+              />
+            </label>
+          </AdminForm>
+        )}
       </Card>
-      {r && (
-        <>
-          <History
-            title="Registration history"
-            page={filters.log}
-            path={path + "?id=" + r.id}
-            events={events.map((e) => ({
-              ...e,
-              action:
-                e.action === "unit.register"
-                  ? "Unit registered"
-                  : e.action === "unit.edit"
-                    ? "Registration details edited"
-                    : e.action,
-            }))}
-          />
-        </>
-      )}
+      <History
+        title="Registration history"
+        page={filters.log}
+        path={path + "?id=" + r.id}
+        events={events.map((e) => ({
+          ...e,
+          action:
+            e.action === "unit.register"
+              ? "Unit registered"
+              : e.action === "unit.edit"
+                ? "Registration details edited"
+                : e.action,
+        }))}
+      />
     </>
   );
 }

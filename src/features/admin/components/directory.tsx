@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Pager } from "@/components/ui/list";
+import { Modal } from "@/components/ui/modal";
 import { describe } from "@/features/activity/schemas";
 import { size } from "../schemas";
 import { stamp } from "@/lib/time";
@@ -22,6 +23,7 @@ export function Directory({
   filters,
   count,
   children,
+  form,
   controls,
   statusLabel = "Status",
   searchMax = 100,
@@ -36,9 +38,13 @@ export function Directory({
     status: string;
     sort?: string;
     role?: string;
+    plantId?: string;
+    new?: string;
   };
   count: number;
   children: ReactNode;
+  // The window for a new record. Shown when the address asks for it.
+  form?: { title: string; intro?: ReactNode; content: ReactNode };
   controls?: ReactNode;
   statusLabel?: string;
   searchMax?: number;
@@ -56,16 +62,22 @@ export function Directory({
       page: String(n),
       ...(filters.sort && { sort: filters.sort }),
       ...(filters.role && { role: filters.role }),
+      ...(filters.plantId && { plantId: filters.plantId }),
     });
   return (
     <section className="grid min-w-0 gap-5">
+      {form && filters.new && canCreate && (
+        <Modal title={form.title} intro={form.intro} close={href(page)}>
+          {form.content}
+        </Modal>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">{section}</p>
           <h2 className="text-2xl font-semibold">{title} directory</h2>
         </div>
         {canCreate && (
-          <Link className="primary" href={path + "?new=1"}>
+          <Link className="primary" scroll={false} href={href(page) + "&new=1"}>
             + Add {title}
           </Link>
         )}

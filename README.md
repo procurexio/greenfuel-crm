@@ -8,7 +8,8 @@ After-sales complaint and repair management for GreenFuel. A complaint moves fro
 | Field Engineer | Visits, records the result, asks for plant repair |
 | Plant Team | Collects, receives, enters GRN, hands over |
 | Repair Centre | Diagnoses, repairs, checks quality, sends back |
-| Application Administrator (IT) | Plants, zones, states, product models, Plant Admins, oversight |
+| Application Administrator (IT) | Plants, zones, states, product models, Plant Admins, oversight. One account, signs in with an emailed code |
+| Developer | System health, errors and the activity log. No customer data |
 
 Dealers register complaints through a QR code without an account. Customers and dealers follow a complaint on a public, read-only tracking page.
 
@@ -45,7 +46,7 @@ Use [.env.example](.env.example) locally. CRM_ENV defaults to development even f
 
 Only the future supervised server uses [.env.production.example](.env.production.example). It requires CRM_ENV=production, NODE_ENV=production, CRM_DATABASE_HOST and a separate PRODUCTION_DATABASE_URL with certificate verification. Do not set production values on development machines. See the [deployment plan](docs/DEPLOYMENT.md).
 
-After authorization follow the [test-first setup and administrator procedure](docs/LOCAL_POSTGRES.md). The opt-in `npm run test:db` mutates a fresh, isolated test database. It is excluded from `verify`. The local-only `npm run bootstrap:local -- development` uses hidden interactive prompts. Do not run it before approval.
+After authorization follow the [test-first setup and administrator procedure](docs/LOCAL_POSTGRES.md). The opt-in `npm run test:db` mutates a fresh, isolated test database. It is excluded from `verify`. The administrator and developers are created and changed only with `scripts\local-access.ps1` (see the same guide), never in the CRM.
 
 ## Verification
 

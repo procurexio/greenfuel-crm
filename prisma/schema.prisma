@@ -11,6 +11,7 @@ datasource db {
 
 enum Role {
   APPLICATION_ADMIN
+  DEVELOPER
   PLANT_ADMIN
   FIELD_ENGINEER
   PLANT_TEAM
@@ -81,7 +82,8 @@ model AppUser {
   assignedByMe        Assignment[]           @relation("Dispatcher")
   transitions         ComplaintStatusEvent[]
   complaints          Complaint[]
-  email               String?                @db.VarChar(254)
+  email               String?                @unique @db.VarChar(254)
+  signInCodes         SignInCode[]
   deliveries          EmailDelivery[]
   id                  String                 @id @default(uuid()) @db.Uuid
   loginKey            String                 @unique @map("login_key")
@@ -787,4 +789,37 @@ model ComplaintRating {
 
   @@index([createdAt(sort: Desc)])
   @@map("complaint_rating")
+}
+
+model SignInCode {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  user             AppUser   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  challengeDigest  String    @unique @map("challenge_digest")
+  codeDigest       String    @map("code_digest")
+  credentialDigest String    @map("credential_digest")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  attempts         Int       @default(0) @db.SmallInt
+  usedAt           DateTime? @map("used_at") @db.Timestamptz(3)
+  voidedAt         DateTime? @map("voided_at") @db.Timestamptz(3)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("sign_in_code")
+}
+
+model AppError {
+  fingerprint String    @id
+  place       String
+  name        String
+  code        String?
+  message     String
+  trace       String
+  count       Int       @default(1)
+  firstAt     DateTime  @default(now()) @map("first_at") @db.Timestamptz(3)
+  lastAt      DateTime  @default(now()) @map("last_at") @db.Timestamptz(3)
+  solvedAt    DateTime? @map("solved_at") @db.Timestamptz(3)
+
+  @@index([lastAt(sort: Desc)])
+  @@map("app_error")
 }

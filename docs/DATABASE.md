@@ -2,6 +2,32 @@
 
 `prisma/schema.prisma` is the model and `prisma/migrations` is how it came to be. This file records why, newest first. The first design draft with its candidate tables is in Git history (`git show 2c82d0a:docs/DATABASE.md`).
 
+## Tables today
+
+| Area | Tables | Notes |
+|---|---|---|
+| People | app_user, membership, auth_session, password_link, sign_in_code | One email and one login ID per person, for ever. One open role per person. Sessions, links and codes are stored only as digests |
+| Company | plant, zone, state, setting | A plant with open complaints, employees, customers or dealers cannot be switched off |
+| Records | customer, customer_plant, dealer, dealer_token, product_model, product_unit | Codes and serial numbers never change |
+| Case | complaint, complaint_status_event, assignment, field_visit, rtp_request, complaint_decision, escalation_event, closure_event | complaint holds the present state and a version. Everything else is history and only grows |
+| Return and repair | return_event, repair_event, challan, dispatch_plan, dispatch, delivery | One chain per approved request |
+| Around a case | case_note, case_photo, notice, email_delivery, customer_message, complaint_rating, mail_policy | |
+| Running the CRM | audit_event, intake_limit, app_error | audit_event cannot be changed or deleted by the CRM |
+
+What the database refuses by itself, whatever the application does: a second role for a person, a shared email, a login ID that is someone's email, more than one administrator, an administrator or developer made or changed by the CRM, a password written by the CRM, a duplicate serial, GRN or challan number, and changes to history.
+
+## Phase 25E
+
+0023_developer_role adds the role DEVELOPER. It stands alone, because PostgreSQL lets a new enum value be used only in a later transaction.
+
+0024_account_security
+
+- one_active_role and app_user_email_key. People with several roles keep the one with open visits, otherwise the newest. A shared email stays with an active plant employee and is removed from the others, the administrator included. Each change is in the activity log (employee.end.*, employee.email.cleared).
+- guard_sign_in_name keeps login IDs and emails of different people apart. protect_global_account lets only the table owner change email, login ID or active state of the administrator and developers.
+- sign_in_code: 10 minutes, 5 guesses, one use. code_digest is an HMAC with the secret in the browser, so the row alone does not reveal the code.
+- app_error: one row per kind of error with a counter. Quoted values, numbers and addresses are removed before saving. Runtime may update count, last_at, message, trace and solved_at.
+- Runtime may read the migration names, for the System page.
+
 ## Phase 25D
 
 0022_customer_care adds
@@ -138,7 +164,7 @@ Local PostgreSQL 17.12 installed. Aman confirmed SCRAM password encryption and n
 
 The Prisma 7.10.1 offline empty-to-schema diff matched the generated portion of 0001 including eight tables and nine restrictive FKs. Checked plant and employee references, membership actor history, session owner, configuration editor and nullable audit references. The role and partial indexes enforce one live global grant and one live plant grant per employee/role/plant. The partial indexes and trigger functions require separate PostgreSQL testing.
 
-An empty database has zero administrators until first bootstrap. The [local bootstrap](../scripts/first-admin.mts) locks the same advisory key before counting users under READ COMMITTED, then writes employee, global membership and audit in one transaction. The next contender rechecks after the lock. The new guard restricts global inserts and updates to the membership table owner. Runtime receives no membership UPDATE, DELETE or TRUNCATE. Only the owner may perform an approved succession. Disablement or password changes revoke outstanding sessions. Deferred account and grant checks reject loss of the final active administrator on commit. Verify these behaviors, including atomic audit rollback and runtime privileges, on PostgreSQL before relying on them.
+An empty database has zero administrators until first bootstrap. The [accounts script](../scripts/accounts.mts) locks the same advisory key before counting users under READ COMMITTED, then writes employee, global membership and audit in one transaction. The next contender rechecks after the lock. The new guard restricts global inserts and updates to the membership table owner. Runtime receives no membership UPDATE, DELETE or TRUNCATE. Only the owner may perform an approved succession. Disablement or password changes revoke outstanding sessions. Deferred account and grant checks reject loss of the final active administrator on commit. Verify these behaviors, including atomic audit rollback and runtime privileges, on PostgreSQL before relying on them.
 
 ## Phase 09 executable subset — 25 December 2026
 

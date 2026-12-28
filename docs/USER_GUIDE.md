@@ -70,9 +70,17 @@ If a product should not be repaired, choose “Ask the Plant Admin to decide”.
 
 ## IT Administrator
 
+**Signing in:** after the password, type the 6 numbers from the email. This happens every time. If no email comes, check spam, then "Send a new code". Your email, login ID and password are changed only on the server.
+
+**Employees** are grouped by plant and role. Choose a plant at the top. Each person has one role: use "Change role" when someone moves. A yellow line shows plants without a Plant Admin.
+
 My work lists complaints whose product model is missing. Add the model under Product models, then choose it on the complaint. Plants, Zones, States and Employees are in the menu. You can view every case but not change it.
 
 **Activity log** shows every change by every person, with filters. **Email notifications** switches customer emails on or off.
+
+## Developer
+
+**System** shows whether the application, database, email and photo storage are well. **Errors** lists what went wrong and where in the code. Mark an error as solved after the fix. If it comes back, it opens again. You do not see customers or cases.
 
 ## Dealer
 

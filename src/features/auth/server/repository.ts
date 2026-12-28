@@ -49,28 +49,22 @@ const identityFields = {
   },
 } as const;
 
-// Accepts a login ID or an email address. A login ID always wins. An email counts only
-// when exactly one active account holds it, so it can never lead to the wrong person.
+// Accepts a login ID or an email address. The database makes sure that each belongs to one person,
+// and that nobody's login ID is another person's email.
 export async function credentials(identifier: string) {
-  const matches = await database().appUser.findMany({
-    where: {
-      OR: [{ loginKey: identifier }, { email: identifier, active: true }],
-    },
-    select: { id: true, loginKey: true, passwordHash: true },
-    take: 3,
+  return database().appUser.findFirst({
+    where: { OR: [{ loginKey: identifier }, { email: identifier }] },
+    select: { id: true, active: true, loginKey: true, passwordHash: true },
   });
-  return (
-    matches.find((m) => m.loginKey === identifier) ??
-    (matches.length === 1 ? matches[0] : null)
-  );
 }
-// Every way of signing in must point to one person. Run inside a Serializable transaction.
+// Every way of signing in must point to one person, also after someone has left. The database
+// refuses a duplicate as well. This gives the reason in words.
 export async function requireOwnSignIn(
   tx: Transaction,
   { loginKey, email }: { loginKey: string; email?: string | null },
   id?: string,
 ) {
-  const other = { active: true, id: { not: id } };
+  const other = { id: { not: id } };
   if (
     email &&
     (await tx.appUser.findFirst({
@@ -79,7 +73,7 @@ export async function requireOwnSignIn(
     }))
   )
     throw new RuleError(
-      "Another active employee already uses this email address. Each employee needs their own.",
+      "Another employee already uses this email address, or used it before they were deactivated. Each employee needs their own.",
     );
   if (
     await tx.appUser.findFirst({
@@ -148,10 +142,7 @@ export async function persistSession(
       memberships: {
         some: {
           endedAt: null,
-          OR: [
-            { role: "APPLICATION_ADMIN", plantId: null },
-            { plant: { active: true } },
-          ],
+          OR: [{ plantId: null }, { plant: { active: true } }],
         },
       },
     },
@@ -252,9 +243,11 @@ export function activePlant(tx: Transaction, id: string) {
     select: { id: true },
   });
 }
-export function isGlobal(tx: Transaction, userId: string) {
+// The administrator and developers belong to no plant.
+export const globalRole = { plantId: null, endedAt: null } as const;
+export function isGlobal(userId: string, tx: Transaction = database()) {
   return tx.membership.findFirst({
-    where: { userId, role: "APPLICATION_ADMIN", endedAt: null },
+    where: { userId, ...globalRole },
     select: { id: true },
   });
 }

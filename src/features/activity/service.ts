@@ -1,8 +1,9 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { plantInstant } from "@/lib/time";
-import { transaction } from "../auth/server/repository";
-import { directoryActor } from "../auth/server/service";
+import { directoryScope, permits, requireAccess } from "../auth/server/policy";
+import { sessionOwner, transaction } from "../auth/server/repository";
+import { digestToken } from "../auth/server/session";
 import { filters, type Area } from "./schemas";
 const size = 30;
 const starts = (...names: string[]) => ({
@@ -10,19 +11,26 @@ const starts = (...names: string[]) => ({
 });
 const within: Record<Area, Prisma.AuditEventWhereInput> = {
   cases: { complaintId: { not: null } },
-  people: starts("employee.", "administrator."),
+  people: starts("employee.", "administrator.", "developer."),
   signins: starts("session."),
   records: {
     complaintId: null,
     ...starts("customer.", "dealer.", "unit.", "model."),
   },
-  setup: starts("plant.", "zone.", "state.", "mail.", "report."),
+  setup: starts("plant.", "zone.", "state.", "mail.", "report.", "system."),
 };
 const name = { select: { name: true, code: true } };
 // IT sees everything. A Plant Admin sees what belongs to their plants.
 export function activity(token: string, input: unknown) {
   return transaction(async (tx) => {
-    const { scope } = await directoryActor(token, "complaints.read", tx);
+    const digest = digestToken(token);
+    const actor = digest ? await sessionOwner(digest, tx) : null;
+    // A developer sees what happened and when, but not to which customer.
+    const developer = permits(actor, "system.read");
+    const scope = developer
+      ? { global: true, ids: [] }
+      : directoryScope(actor, "complaints.read");
+    requireAccess(scope);
     const f = filters.parse(input);
     const match = { contains: f.q, mode: "insensitive" as const };
     const where: Prisma.AuditEventWhereInput = {
@@ -41,7 +49,7 @@ export function activity(token: string, input: unknown) {
                 { actor: { displayName: match } },
                 { subject: { displayName: match } },
                 { complaint: { reference: match } },
-                { customer: { name: match } },
+                ...(developer ? [] : [{ customer: { name: match } }]),
                 { dealer: { name: match } },
                 { unit: { serialCanonical: match } },
               ],
@@ -76,7 +84,19 @@ export function activity(token: string, input: unknown) {
       global: scope.global,
       f,
       more: rows.length > size,
-      rows: rows.slice(0, size),
+      developer,
+      rows: rows.slice(0, size).map((r) =>
+        developer
+          ? {
+              ...r,
+              customer: r.customer && {
+                name: "Customer",
+                code: r.customer.code,
+              },
+              complaint: r.complaint && { ...r.complaint, customerName: "" },
+            }
+          : r,
+      ),
     };
   });
 }

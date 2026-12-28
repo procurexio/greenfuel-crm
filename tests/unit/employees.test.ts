@@ -18,8 +18,9 @@ it("normalizes employee contacts and rejects malformed access commands", () => {
   for (const input of [
     { ...edit, email: "bad" },
     { ...edit, loginKey: "bad user" },
-    { kind: "grant", id, plantId: id, role: "APPLICATION_ADMIN" },
-    { kind: "end", id },
+    { kind: "role", id, plantId: id, role: "APPLICATION_ADMIN" },
+    { kind: "role", id, plantId: id, role: "DEVELOPER" },
+    { kind: "grant", id, plantId: id, role: "BRC" },
     { kind: "reset", id },
   ])
     expect(command.safeParse(input).success).toBe(false);

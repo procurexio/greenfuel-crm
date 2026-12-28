@@ -1,5 +1,4 @@
 import { Paged } from "@/components/ui/paged";
-import Link from "next/link";
 import { endSession, savePassword, saveSettings } from "@/app/account/actions";
 import { roleNames } from "@/config/roles";
 import { Badge } from "@/components/ui/badge";
@@ -88,18 +87,11 @@ function Profile({ user, profile, sessions }: Data) {
           {profile.email
             ? "You can sign in with your login ID or your email. "
             : "Once an email is added, you can also sign in with it. "}
-          {held.has("APPLICATION_ADMIN") ? (
-            <Link
-              className="font-semibold text-primary underline"
-              href={"/administration/employees?id=" + user.id}
-            >
-              Edit name or email
-            </Link>
-          ) : held.has("PLANT_ADMIN") ? (
-            "To change your name or email, contact IT."
-          ) : (
-            "To change your name or email, contact your Plant Admin."
-          )}
+          {held.has("APPLICATION_ADMIN") || held.has("DEVELOPER")
+            ? "Every sign-in also needs a code from this mailbox. Your name, email and login ID are changed only on the server."
+            : held.has("PLANT_ADMIN")
+              ? "To change your name or email, contact IT."
+              : "To change your name or email, contact your Plant Admin."}
         </p>
       </Panel>
       <Panel title="Your access">
@@ -110,7 +102,13 @@ function Profile({ user, profile, sessions }: Data) {
               key={g.role + g.plantId}
             >
               <Badge tone="brand">{roleNames[g.role]}</Badge>
-              <span>{g.plantId ? g.plantName : "All plants"}</span>
+              <span>
+                {g.plantId
+                  ? g.plantName
+                  : g.role === "DEVELOPER"
+                    ? "System"
+                    : "All plants"}
+              </span>
             </li>
           ))}
         </ul>

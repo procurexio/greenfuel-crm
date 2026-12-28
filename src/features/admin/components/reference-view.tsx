@@ -1,3 +1,4 @@
+import { Wizard } from "@/components/ui/wizard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card } from "@/components/ui/card";
@@ -28,9 +29,51 @@ export function ReferenceView({
   const label = title.toLowerCase();
   const path = "/administration/" + label + "s";
   if (filters.id && !record) notFound();
-  if (!record && !filters.new)
+  const fields = (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <label>
+        {title} code
+        <input
+          required
+          name="code"
+          disabled={!!record && title !== "Plant"}
+          maxLength={64}
+          defaultValue={record?.code}
+        />
+        {!record && title !== "Plant" && (
+          <span className="hint">It cannot change later.</span>
+        )}
+      </label>
+      <label>
+        {title} name
+        <input
+          required
+          name="name"
+          maxLength={150}
+          defaultValue={record?.name}
+        />
+      </label>
+    </div>
+  );
+  if (!record)
     return (
-      <Directory title={title} path={path} filters={filters} count={count}>
+      <Directory
+        title={title}
+        path={path}
+        filters={filters}
+        count={count}
+        form={{
+          title: "Add " + label,
+          content: (
+            <Wizard
+              action={save}
+              submit={"Create " + label}
+              hidden={{ kind: "create" }}
+              steps={[{ title, content: fields }]}
+            />
+          ),
+        }}
+      >
         {rows.map((p) => (
           <li key={p.id}>
             <Link
@@ -55,64 +98,34 @@ export function ReferenceView({
       </Link>
       <Card className="px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-semibold">
-            {record?.name ?? "Add " + label}
-          </h2>
-          {record && <Status active={record.active} />}
+          <h2 className="text-2xl font-semibold">{record.name}</h2>
+          <Status active={record.active} />
         </div>
-        <AdminForm
-          key={record?.id}
-          action={save}
-          label={record ? "Save changes" : "Create " + label}
-        >
-          <input type="hidden" name="kind" value={record ? "edit" : "create"} />
-          {record && <input type="hidden" name="id" value={record.id} />}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label>
-              {title} code
-              <input
-                required
-                name="code"
-                disabled={!!record && title !== "Plant"}
-                maxLength={64}
-                defaultValue={record?.code}
-              />
-            </label>
-            <label>
-              {title} name
-              <input
-                required
-                name="name"
-                maxLength={150}
-                defaultValue={record?.name}
-              />
-            </label>
-          </div>
+        <AdminForm key={record.id} action={save} label="Save changes">
+          <input type="hidden" name="kind" value="edit" />
+          <input type="hidden" name="id" value={record.id} />
+          {fields}
         </AdminForm>
-        {record && (
-          <AdminForm
-            key={String(record.active)}
-            action={save}
-            label={record.active ? "Deactivate " + label : "Activate " + label}
-            tone="secondary"
-            confirm={"Change the status of " + record.name + "?"}
-          >
-            <input
-              type="hidden"
-              name="kind"
-              value={record.active ? "deactivate" : "activate"}
-            />
-            <input type="hidden" name="id" value={record.id} />
-          </AdminForm>
-        )}
+        <AdminForm
+          key={String(record.active)}
+          action={save}
+          label={record.active ? "Deactivate " + label : "Activate " + label}
+          tone="secondary"
+          confirm={"Change the status of " + record.name + "?"}
+        >
+          <input
+            type="hidden"
+            name="kind"
+            value={record.active ? "deactivate" : "activate"}
+          />
+          <input type="hidden" name="id" value={record.id} />
+        </AdminForm>
       </Card>
-      {record && (
-        <History
-          events={record.events}
-          page={filters.log}
-          path={path + "?id=" + record.id}
-        />
-      )}
+      <History
+        events={record.events}
+        page={filters.log}
+        path={path + "?id=" + record.id}
+      />
     </>
   );
 }

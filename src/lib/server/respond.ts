@@ -1,3 +1,4 @@
+import { report } from "@/lib/server/errors";
 import "server-only";
 import { cookies } from "next/headers";
 import { ZodError } from "zod";
@@ -18,6 +19,7 @@ export async function respond(
   } catch (error) {
     if (error instanceof RuleError)
       return Response.json({ error: error.message }, { status: 409, headers });
+    report(error, "Request");
     const denied = error instanceof Error && error.message === "Access denied";
     return new Response(null, {
       status: denied ? 403 : error instanceof ZodError ? 400 : 500,

@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { verifyIntake } from "@/features/dealer-intake/review";
 import { escalate } from "@/features/sla/service";
 import { decide } from "@/features/decisions/service";
@@ -54,6 +55,7 @@ export async function save(form: FormData) {
           ", ",
         )
       );
+    report(e, "Complaint " + String(form.get("action")));
     return "Unable to save. Check your plant, references and serial or refresh if this record changed.";
   }
   for (const path of [

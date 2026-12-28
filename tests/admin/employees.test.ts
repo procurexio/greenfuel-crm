@@ -40,16 +40,13 @@ it("administers employees with real sessions, protected grants, history and resp
     const record = async () => (await employees(token, { id })).employee!;
     expect((await record()).email).toBe(q + "@example.invalid");
     expect(
-      (await employees(token, { q, role: "FIELD_ENGINEER", sort: "login" }))
-        .count,
+      (await employees(token, { q, role: "FIELD_ENGINEER", plantId })).count,
     ).toBe(1);
     await expect(
       changeEmployee(token, { ...data, email: "", loginKey: q.toUpperCase() }),
     ).rejects.toMatchObject({ code: "P2002" });
-    const grant = { kind: "grant", id, role: "FIELD_ENGINEER", plantId };
-    await expect(changeEmployee(token, grant)).rejects.toMatchObject({
-      code: "P2002",
-    });
+    const grant = { kind: "role", id, role: "FIELD_ENGINEER", plantId };
+    await expect(changeEmployee(token, grant)).rejects.toThrow("already have");
     await expect(
       changeEmployee(token, { ...grant, role: "APPLICATION_ADMIN" }),
     ).rejects.toThrow();
@@ -80,19 +77,54 @@ it("administers employees with real sessions, protected grants, history and resp
     const old = await login();
     await changeEmployee(token, { ...grant, plantId: other, role: "BRC" });
     expect(await currentEmployee(old)).toBeNull();
-    const multi = await login();
-    expect((await currentEmployee(multi))?.grants).toHaveLength(2);
-    const before = await record();
-    await changeEmployee(token, {
-      kind: "end",
-      id,
-      membershipId: before.memberships.find((m) => m.plantId === other)!.id,
-    });
-    expect(await currentEmployee(multi)).toBeNull();
-    const last = (await record()).memberships[0];
+    // The new role replaced the old one.
+    const moved = await login();
+    expect((await currentEmployee(moved))?.grants).toEqual([
+      { role: "BRC", plantId: other, plantName: "Synthetic service site" },
+    ]);
+    const actions = (await record()).affected.map((a) => a.action);
+    expect(actions).toContain("employee.end.FIELD_ENGINEER");
+    expect(actions).toContain("employee.grant.BRC");
+    // The database refuses a second open role by itself.
     await expect(
-      changeEmployee(token, { kind: "end", id, membershipId: last.id }),
-    ).rejects.toThrow("Keep one");
+      db.membership.create({
+        data: { userId: id, plantId, role: "BRC", grantedBy: admin.id },
+        select: { id: true },
+      }),
+    ).rejects.toMatchObject({ code: "P2002" });
+    await changeEmployee(token, grant);
+    expect(await currentEmployee(moved)).toBeNull();
+
+    // The administrator's own sign-in data is out of reach, for them as well.
+    for (const change of [
+      {
+        kind: "edit",
+        displayName: "x",
+        loginKey: "synthetic.admin",
+        email: "",
+      },
+      { ...grant, role: "BRC" },
+      { kind: "revoke" },
+    ])
+      await expect(
+        changeEmployee(token, { ...change, id: admin.id }),
+      ).rejects.toThrow("Access denied");
+    for (const data of [
+      { email: q + ".admin@example.invalid" },
+      { loginKey: q + ".admin" },
+      { active: false },
+    ])
+      await expect(
+        db.appUser.update({
+          where: { id: admin.id },
+          data,
+          select: { id: true },
+        }),
+      ).rejects.toThrow("managed on the server");
+    const shown = await employees(token, {});
+    expect(shown.office.map((m) => m.role)).toContain("APPLICATION_ADMIN");
+    expect(shown.rows.every((m) => m.plantId)).toBe(true);
+    expect((await employees(worker, {})).office).toEqual([]);
     const third = await login();
     await changeEmployee(token, { kind: "revoke", id });
     expect(await currentEmployee(third)).toBeNull();
@@ -124,8 +156,12 @@ it("administers employees with real sessions, protected grants, history and resp
         await page
           .getByLabel("Email address")
           .fill(q + "." + width + "@example.invalid");
-        await page.locator("select[name=role]").selectOption("FIELD_ENGINEER");
-        await page.locator("select[name=plantId]").selectOption(plantId);
+        await page.getByRole("button", { name: "Continue" }).click();
+        await page
+          .locator("dialog select[name=role]")
+          .selectOption("FIELD_ENGINEER");
+        await page.locator("dialog select[name=plantId]").selectOption(plantId);
+        await page.getByRole("button", { name: "Continue" }).click();
         await page
           .getByText("Add employee and invite", { exact: true })
           .click();

@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { deliver } from "@/features/complaints/lifecycle";
 import { deliveryProblem } from "@/features/decisions/service";
 
@@ -28,6 +29,7 @@ export async function saveShipping(form: FormData) {
           ", ",
         )
       );
+    report(e, "Repair Centre");
     return "Unable to record. Check access, duplicate references and current status before retrying.";
   }
   for (const p of [

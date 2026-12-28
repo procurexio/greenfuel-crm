@@ -25,13 +25,15 @@ Develop and test on the local Windows PC only. Use greenfuel_test for authorized
 - `src/features/cases/access.ts` decides which cases a person may open. Use it for anything new that shows case data.
 - One entry in `src/features/notifications/server/registry.ts` defines an event for the bell and the email.
 - `deployment/windows/grants.sql` is the only list of runtime database rights. History, notes and photo records stay append-only and `password_hash` stays unwritable.
+- One person has one role and one email. The Application Administrator and developers are created and changed only by scripts/accounts.mts. Never add a way to do it in the CRM, and never give them a session without the code (`beginSignIn`).
+- A new record opens in `Modal` with a `Wizard`. Unhandled errors in an action go to `report()` from `src/lib/server/errors.ts`.
 - Employees choose their own password from a one-time link. Never add a way for someone else to type or see it.
 - `/track` is public and read only: no forms, server actions or personal data. Rating has its own signed link.
 - Security headers live in `next.config.ts`. New costly or public entry points call `limit()` from `src/lib/server/limit.ts`. Every list is paged: `Pager` when the server reads each page, `Paged` when the rows are already on the page. Read one row more than the page to know whether there is a next one, and always sort by a unique column last.
 - A new audit action gets a sentence in `src/features/activity/schemas.ts`.
 - Files go through `src/lib/server/storage.ts`. Dates go through `src/lib/time.ts` (India time).
 - Words on screen are plain: Plant repair, Repair Centre, case. Keep RTP and BRC for code.
-- New migration: add the folder, update the pinned name and count in `deployment/windows/{migrate.ps1,grants.sql}`, `scripts/{production-target,bootstrap-production}.mts` and their test. `scripts/migrate-local.ps1` needs no change.
+- New migration: add the folder, update the pinned name and count in `deployment/windows/{migrate.ps1,grants.sql}`, `scripts/{production-target,production-accounts}.mts` and their test. `scripts/migrate-local.ps1` needs no change.
 
 ## Commands
 `npm run dev`, `npm run verify` (format, lint, types, unit tests, build), `scripts/migrate-local.ps1 -Stage test|development -Operation Migrate|Verify`, `scripts/test-access.ps1 -Suite <name>`. The scripts ask for passwords and are run by the operator, not by an agent.

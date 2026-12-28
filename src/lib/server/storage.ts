@@ -4,7 +4,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 // Files live outside the web root and are only served after an access check.
 // Production must name a permanent folder, because each release replaces the project folder.
-function root() {
+export function storageRoot() {
   const folder = process.env.CRM_STORAGE_DIR;
   if (folder) {
     if (!isAbsolute(folder)) throw Error("CRM_STORAGE_DIR must be absolute");
@@ -18,7 +18,7 @@ function root() {
 const pattern = /^cases\/\d{4}\/[A-Za-z0-9-]{1,64}\/\d{3}-[a-z]+\.jpg$/;
 function place(file: string) {
   if (!pattern.test(file)) throw Error("Unexpected file path");
-  return join(root(), ...file.split("/"));
+  return join(storageRoot(), ...file.split("/"));
 }
 export const fingerprint = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");

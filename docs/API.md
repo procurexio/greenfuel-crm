@@ -2,6 +2,10 @@
 
 There is no public API. Everything needs a session except the pages marked public.
 
+## Phase 25E
+
+/login/code is the second step. Server actions: signIn, confirm, sendAgain. /system and /system?tab=errors are for developers. `new=1` on a directory or /complaints opens the window for a new record above the list and keeps its filters. Employees take `plantId` and `role`. The employee action `role` replaces `grant` and `end`.
+
 ## Phase 25D
 
 | Entry | Purpose |

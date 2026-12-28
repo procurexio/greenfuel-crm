@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ZodError } from "zod";
@@ -23,6 +24,7 @@ export async function savePassword(data: FormData) {
     if (error instanceof RuleError) return error.message;
     if (error instanceof ZodError)
       return "Use a new password of 15 to 256 characters.";
+    report(error, "Change password");
     return "Your password was not changed. Try again or contact your administrator.";
   }
   redirect("/account?tab=security&done=password");

@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 # Run from a verified release in a private, isolated process after authorization.
-param([Parameter(Mandatory)][ValidateSet('status','deploy','bootstrap')]$Operation,
+param([Parameter(Mandatory)][ValidateSet('status','deploy','bootstrap','admin-email','admin-password','add-developer','developer-password','remove-developer')]$Operation,
  [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$Commit,
  [Parameter(Mandatory)][string]$DbHost,[Parameter(Mandatory)][string]$Psql)
 $ErrorActionPreference='Stop'
@@ -11,9 +11,9 @@ if($LASTEXITCODE -or $head -cne $Commit){throw 'Release mismatch'}
 $dirty=git status --porcelain
 if($LASTEXITCODE -or $dirty -or (Get-ChildItem -Force -Filter '.env*' | Where-Object Name -NotMatch '\.example$')){throw 'Require clean release without dotenv files'}
 $files=@(Get-ChildItem prisma/migrations -Directory | Sort-Object Name)
-if($files.Count -ne 22 -or $files[-1].Name -cne '0022_customer_care'){throw 'Unapproved history'}
+if($files.Count -ne 24 -or $files[-1].Name -cne '0024_account_security'){throw 'Unapproved history'}
 $role='greenfuel_prod_migrator'
-$target="$Operation@$DbHost/greenfuel_prod/0022_customer_care"
+$target="$Operation@$DbHost/greenfuel_prod/0024_account_security"
 if((Read-Host "After authorization and recovery review type $target") -cne $target){throw 'Cancelled'}
 try{
  $env:PGSSLMODE='verify-full'
@@ -29,7 +29,7 @@ try{
  $env:PRODUCTION_MIGRATION_URL="postgresql://$role"+':'+[Uri]::EscapeDataString($env:PGPASSWORD)+"@$DbHost"+':5432/greenfuel_prod'
  $env:PGPASSWORD=$null
  $env:CRM_APPROVAL=$target
- if($Operation -eq 'bootstrap'){& node.exe --conditions=react-server scripts/bootstrap-production.mts}
+ if($Operation -notin 'status','deploy'){& node.exe --conditions=react-server scripts/production-accounts.mts $Operation}
  else{& .\node_modules\.bin\prisma.cmd migrate $Operation --config prisma.production.config.ts}
  if($LASTEXITCODE){throw 'Stop and review status, never retry blindly'}
 }finally{

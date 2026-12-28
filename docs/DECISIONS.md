@@ -1,5 +1,15 @@
 # Decision log
 
+## Phase 25E, 29 December 2026
+
+Requested by the project requester.
+
+- Sign-in code by email for the Application Administrator, at every sign-in. It applies to developers as well, because they also see the whole system.
+- The administrator's email is given at creation on the server and is never editable in the CRM. The same holds for login ID, password reset and role.
+- One role per person. Someone who really does two jobs needs a decision, not two roles.
+- An email is never reused, so nobody inherits an earlier person's account or messages.
+- Developers see no customer data. Errors are stored without names, numbers and addresses.
+
 ## Phase 25D, 29 December 2026
 
 Requested by the project requester. GreenFuel confirmation is open as D8 in UAT_FEEDBACK.md.

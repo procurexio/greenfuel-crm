@@ -141,94 +141,93 @@ export function complaints(token: string, input: unknown) {
         }
       : null;
     const match = { contains: f.q, mode: "insensitive" as const };
-    const rows =
-      f.id || f.new
-        ? []
-        : await tx.complaint.findMany({
-            where: {
-              ...allowed,
-              ...(f.portal && { creatorId: null }),
-              ...(f.portal === "customer" && { customerId: null }),
-              ...(f.portal === "product" && { unitId: null }),
-              ...(f.portal === "catalog" && {
-                catalogRequest: { not: null },
-                modelId: null,
-              }),
-              ...(f.portal === "unassigned" && { assignments: { none: {} } }),
-              ...(f.plantId && { plantId: f.plantId }),
-              ...(f.status === "PENDING_CLOSURE"
-                ? {
-                    status: { in: ["RESOLVED_SITE", "DELIVERED"] },
-                  }
-                : f.status === "ACTIVE"
-                  ? { status: { not: "CLOSED" } }
-                  : f.status === "REPEATS"
-                    ? { previousId: { not: null } }
-                    : f.status === "REOPENED"
-                      ? {
-                          status: { not: "CLOSED" },
-                          closures: { some: { reopened: true } },
-                        }
-                      : { status: f.status || undefined }),
-              source: f.source || undefined,
-              ...(f.identification === "Pending verification"
-                ? {
-                    AND: [
-                      {
-                        OR: [
-                          { identification: f.identification },
-                          {
-                            decisions: {
-                              none: { kind: { startsWith: "serial." } },
-                            },
-                            assignments: {
-                              some: {
-                                visits: {
-                                  some: { verification: { in: pending } },
-                                },
+    const rows = f.id
+      ? []
+      : await tx.complaint.findMany({
+          where: {
+            ...allowed,
+            ...(f.portal && { creatorId: null }),
+            ...(f.portal === "customer" && { customerId: null }),
+            ...(f.portal === "product" && { unitId: null }),
+            ...(f.portal === "catalog" && {
+              catalogRequest: { not: null },
+              modelId: null,
+            }),
+            ...(f.portal === "unassigned" && { assignments: { none: {} } }),
+            ...(f.plantId && { plantId: f.plantId }),
+            ...(f.status === "PENDING_CLOSURE"
+              ? {
+                  status: { in: ["RESOLVED_SITE", "DELIVERED"] },
+                }
+              : f.status === "ACTIVE"
+                ? { status: { not: "CLOSED" } }
+                : f.status === "REPEATS"
+                  ? { previousId: { not: null } }
+                  : f.status === "REOPENED"
+                    ? {
+                        status: { not: "CLOSED" },
+                        closures: { some: { reopened: true } },
+                      }
+                    : { status: f.status || undefined }),
+            source: f.source || undefined,
+            ...(f.identification === "Pending verification"
+              ? {
+                  AND: [
+                    {
+                      OR: [
+                        { identification: f.identification },
+                        {
+                          decisions: {
+                            none: { kind: { startsWith: "serial." } },
+                          },
+                          assignments: {
+                            some: {
+                              visits: {
+                                some: { verification: { in: pending } },
                               },
                             },
                           },
-                        ],
-                      },
-                    ],
-                  }
-                : f.identification && f.status !== "PENDING_CLOSURE"
-                  ? { identification: f.identification }
-                  : {}),
-              ...(f.q && {
-                OR: [
-                  { reference: match },
-                  { dealerCode: match },
-                  { dealer: { name: match } },
-                  { customerName: match },
-                  { reportedSerial: { contains: f.q } },
-                  { reportedModel: match },
-                ],
-              }),
-            },
-            select: {
-              id: true,
-              reference: true,
-              customerName: true,
-              dealerCode: true,
-              creatorId: true,
-              customerId: true,
-              reportedModel: true,
-              reportedSerial: true,
-              complaintDate: true,
-              ...evidence,
-              unitId: true,
-              registeredAt: true,
-              plant,
-              source: true,
-              status: true,
-              identification: true,
-            },
-            orderBy: [{ registeredAt: "desc" }, { id: "desc" }],
-            skip: (f.page - 1) * size,
-            take: size + 1,
-          });
+                        },
+                      ],
+                    },
+                  ],
+                }
+              : f.identification && f.status !== "PENDING_CLOSURE"
+                ? { identification: f.identification }
+                : {}),
+            ...(f.q && {
+              OR: [
+                { reference: match },
+                { dealerCode: match },
+                { dealer: { name: match } },
+                { customerName: match },
+                { reportedSerial: { contains: f.q } },
+                { reportedModel: match },
+              ],
+            }),
+          },
+          select: {
+            id: true,
+            reference: true,
+            customerName: true,
+            dealerCode: true,
+            creatorId: true,
+            customerId: true,
+            reportedModel: true,
+            reportedSerial: true,
+            complaintDate: true,
+            ...evidence,
+            unitId: true,
+            registeredAt: true,
+            plant,
+            source: true,
+            status: true,
+            identification: true,
+          },
+          orderBy: [{ registeredAt: "desc" }, { id: "desc" }],
+          skip: (f.page - 1) * size,
+          take: size + 1,
+        });
     const works = await journeys(tx, [
       ...(record ? [record.id] : []),
       ...rows.map((r) => r.id),

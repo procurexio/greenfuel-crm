@@ -12,6 +12,12 @@ const basePages = [
 ] as const;
 export function navigation(user: Identity | null) {
   if (!hasAccountAccess(user)) return [];
+  if (permits(user, "system.read"))
+    return [
+      { title: "System", href: "/system" },
+      { title: "Activity Log", href: "/activity" },
+      basePages[1],
+    ];
   const personal = engineerPlants(user).length
     ? [
         ...basePages,

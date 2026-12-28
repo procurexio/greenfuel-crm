@@ -116,6 +116,13 @@
     outline: 3px solid #38915c;
     outline-offset: 2px;
   }
+  /* The buttons of a form in a window stay in reach while its fields scroll. */
+  .modal form .actions {
+    @apply sticky bottom-0 -mx-5 border-t bg-white px-5 py-4 sm:-mx-7 sm:justify-end sm:px-7;
+  }
+  .actions {
+    @apply flex flex-col-reverse gap-2 sm:flex-row;
+  }
   /* Scrolls as usual without drawing a scrollbar. */
   .quiet-scroll {
     scrollbar-width: none;

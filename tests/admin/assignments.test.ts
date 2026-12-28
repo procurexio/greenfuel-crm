@@ -73,7 +73,7 @@ it("fences assignment races, transfers access, protects offboarding and queues o
         manageAssignment(local, { ...cmd, engineerId: remote.id }),
       ).rejects.toThrow();
       await changeEmployee(admin, {
-        kind: "grant",
+        kind: "role",
         role: "FIELD_ENGINEER",
         plantId: plant.id,
         id: remote.id,

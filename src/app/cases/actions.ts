@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { cookies } from "next/headers";
 import { ZodError } from "zod";
 import { sendTracking } from "@/features/tracking/service";
@@ -12,6 +13,7 @@ export async function sendTrackingLink(id: string) {
     await sendTracking(token, id);
     return "";
   } catch (error) {
+    report(error, "Tracking link");
     return error instanceof RuleError
       ? error.message
       : "The link was not sent. Refresh the page and try again.";
@@ -27,6 +29,7 @@ export async function saveNote(id: string, body: string) {
     if (error instanceof RuleError) return error.message;
     if (error instanceof ZodError)
       return "Write a note of up to 2000 characters.";
+    report(error, "Note");
     return "The note was not saved. Refresh the page and try again.";
   }
 }

@@ -5,12 +5,12 @@ SELECT :'answer'='GRANT-greenfuel_prod' AND current_database()='greenfuel_prod'
  AND inet_server_addr()='127.0.0.1' AND inet_server_port()=5432
  AND pg_get_userbyid(datdba)='greenfuel_prod_owner'
  AND EXISTS(SELECT FROM pg_stat_ssl WHERE pid=pg_backend_pid() AND ssl)
- AND (SELECT count(*)=22 AND bool_and(finished_at IS NOT NULL AND rolled_back_at IS NULL) AND bool_or(migration_name='0022_customer_care') FROM public._prisma_migrations)
+ AND (SELECT count(*)=24 AND bool_and(finished_at IS NOT NULL AND rolled_back_at IS NULL) AND bool_or(migration_name='0024_account_security') FROM public._prisma_migrations)
  AS ready FROM pg_database WHERE datname=current_database() \gset
 \if :ready
 BEGIN;
 SET LOCAL search_path=public;
-GRANT SELECT,INSERT ON plant,app_user,membership,auth_session,audit_event,assignment,product_model,complaint_status_event,complaint,customer,dealer,customer_plant,dealer_token,intake_limit,challan,dispatch_plan,dispatch,email_delivery,escalation_event,zone,state,delivery,closure_event,mail_policy,repair_event,return_event,rtp_request,product_unit,field_visit,complaint_decision,notice,case_note,case_photo,password_link,customer_message,complaint_rating TO greenfuel_prod_app;
+GRANT SELECT,INSERT ON plant,app_user,membership,auth_session,audit_event,assignment,product_model,complaint_status_event,complaint,customer,dealer,customer_plant,dealer_token,intake_limit,challan,dispatch_plan,dispatch,email_delivery,escalation_event,zone,state,delivery,closure_event,mail_policy,repair_event,return_event,rtp_request,product_unit,field_visit,complaint_decision,notice,case_note,case_photo,password_link,customer_message,complaint_rating,sign_in_code,app_error TO greenfuel_prod_app;
 GRANT UPDATE(code,name,active) ON plant TO greenfuel_prod_app;
 GRANT UPDATE(display_name,login_key,email,active) ON app_user TO greenfuel_prod_app;
 GRANT UPDATE(ended_at,ended_by) ON membership TO greenfuel_prod_app;
@@ -29,6 +29,9 @@ GRANT UPDATE(status,decided_by,decided_at,decision_notes) ON rtp_request TO gree
 GRANT UPDATE(invoice_ref,purchase_date,remarks,updated_at) ON product_unit TO greenfuel_prod_app;
 GRANT UPDATE(read_at) ON notice TO greenfuel_prod_app;
 GRANT UPDATE(status,attempts,next_attempt_at,sent_at,last_error) ON customer_message TO greenfuel_prod_app;
+GRANT UPDATE(attempts,used_at,voided_at) ON sign_in_code TO greenfuel_prod_app;
+GRANT UPDATE(count,last_at,message,trace,solved_at) ON app_error TO greenfuel_prod_app;
+GRANT SELECT(migration_name,finished_at,rolled_back_at) ON _prisma_migrations TO greenfuel_prod_app;
 GRANT UPDATE(voided_at) ON password_link TO greenfuel_prod_app;
 GRANT EXECUTE ON FUNCTION change_own_password(text,text,text),redeem_password_link(text,text) TO greenfuel_prod_app;
 COMMIT;

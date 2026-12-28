@@ -24,8 +24,7 @@ export async function catalog(
           where: { productModelId: model.id },
         })
       : [];
-  if (id || filters.new)
-    return { filters, manage, model, events, rows: [], count: 0 };
+  if (id) return { filters, manage, model, events, rows: [], count: 0 };
   const contains = {
     contains: q.replace(/[\\%_]/g, "\\$&"),
     mode: "insensitive" as const,

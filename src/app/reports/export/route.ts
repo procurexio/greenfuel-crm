@@ -1,3 +1,4 @@
+import { report as recordError } from "@/lib/server/errors";
 import { cookies } from "next/headers";
 import { cookieName } from "@/features/auth/server/config";
 import { report, ExportLimit } from "@/features/reports/service";
@@ -38,6 +39,7 @@ export async function GET(request: Request) {
       return new Response("Check report filters.", { status: 400, headers });
     if (e instanceof Error && e.message === "Access denied")
       return new Response("Access denied.", { status: 403, headers });
+    recordError(e, "Report download");
     return new Response("Export unavailable. Check access or try again.", {
       status: 500,
       headers,

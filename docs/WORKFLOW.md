@@ -30,6 +30,8 @@ The customer or dealer follows the case on a read-only page (features/tracking/s
 
 ## People
 
+Signing in: login ID or email, then the password. The administrator and developers then type the code from their email. Five wrong codes, ten minutes or a changed password end the attempt.
+
 1. An administrator adds an employee with name, login ID, email, role and plant. No password.
 2. The employee opens the invitation, chooses a password and signs in.
 3. A forgotten password is reset the same way, from the sign-in page or by the administrator.

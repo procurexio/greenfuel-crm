@@ -8,3 +8,10 @@ export const cookieOptions = {
   path: "/",
   maxAge: sessionSeconds,
 } as const;
+// Holds the first step of signing in while the code is on its way. It opens nothing by itself.
+export const stepCookie = "greenfuel_signin";
+export const stepOptions = {
+  ...cookieOptions,
+  path: "/login",
+  maxAge: 10 * 60,
+} as const;

@@ -70,7 +70,7 @@ it("limits shared contacts and dealer routing to authorized plants", async () =>
     ).toBe(did);
     await expect(
       changePlant(token, { kind: "deactivate", id: other }),
-    ).rejects.toThrow("customer links");
+    ).rejects.toThrow("Close open complaints");
     await changeCustomer(token, {
       ...customer,
       id: cid,
@@ -119,6 +119,8 @@ it("limits shared contacts and dealer routing to authorized plants", async () =>
             await page.getByLabel("Dealer code").fill(code + "-" + width);
             await page.getByLabel("Routing plant").selectOption(plant);
           }
+          for (let step = 0; step < 2; step++)
+            await page.getByRole("button", { name: "Continue" }).click();
           await page
             .getByRole("button", { name: "Create " + title.toLowerCase() })
             .click();

@@ -27,8 +27,27 @@ export function changeDealer(token: string, input: unknown) {
     let record;
     let event: string = command.action;
     if (command.action === "save") {
-      const { id, code, action, ...fields } = command;
+      const { id, code, action, confirmed, ...fields } = command;
       await checkReferences(tx, fields.stateId, [fields.plantId]);
+      const same = [
+        ...(fields.phone ? [{ phone: fields.phone }] : []),
+        ...(fields.email ? [{ email: fields.email }] : []),
+      ];
+      if (
+        !confirmed &&
+        same.length &&
+        (await tx.dealer.findFirst({
+          where: {
+            OR: same,
+            id: { not: id },
+            ...(!scope.global && { plantId: { in: scope.ids } }),
+          },
+          select,
+        }))
+      )
+        throw new RuleError(
+          "Another dealer already uses this phone or email. Check whether the dealer exists. If this is a separate one, tick the box about it.",
+        );
       if (id) {
         const old = await tx.dealer.findUniqueOrThrow({
           where: { id },

@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 25E
+
+Added a sign-in code by email for the administrator and developers, and the Developer role with a System page for health and errors. The administrator's email, login ID and password are now set only on the server. Fixed a shared email being accepted when its owner was deactivated: the database now refuses it. Each employee has one role, with Change role instead of Add role. The employee list is grouped by plant and role. Every Add form opens in a window with steps. A plant with open complaints cannot be switched off, and a dealer with a phone or email in use needs a confirmation. Replaced first-admin, bootstrap-admin and bootstrap-production with accounts, local-accounts and production-accounts. Requires migrations 0023_developer_role and 0024_account_security.
+
 ## Phase 25D
 
 Added printable job sheet, GRN and delivery challan, a visit calendar, a read-only tracking page for customers and dealers with emails, customer ratings, serial number scanning and an activity log. Added security headers, limits per person on search, photos, notes, password links and report downloads, and separate Nginx limits for public pages and staff. Dashboard labels no longer use RTP and DC. Removed outdated drafts from DATABASE.md and API.md. Requires migration 0022_customer_care.

@@ -1,5 +1,18 @@
 # Role-based access control (RBAC)
 
+## Accounts and roles
+
+- One person, one role, one plant. "Change role" on the employee replaces the old role in one step and signs them out. An engineer must hand over open complaints first.
+- There is one Application Administrator. Developers are separate accounts. Both are created and changed only with scripts/local-access.ps1, or deployment/windows/migrate.ps1 on the server. The CRM shows them and cannot change them. The database refuses it too.
+- Both need a second step at every sign-in: a code of 6 numbers to their email. No remembered devices. "Forgot password" does nothing for them, because the link would go to the same mailbox as the code.
+- An email belongs to one person, also after they leave. Changing an employee's email signs them out, ends open password links and tells the old address.
+
+| Developer | |
+|---|---|
+| Sees | System: health of the application, database, email and storage, which settings exist, sign-in counts. Errors: kind, place in the code, how often. Activity log without customer names |
+| Can do | Mark an error as solved |
+| Cannot | Open cases, customers, employees or reports, or change anything else |
+
 ## Own account
 
 Every employee can view their own profile and access, change their own password after entering the current one, and end their own other sign-ins. Name, email and login ID stay with administrators.

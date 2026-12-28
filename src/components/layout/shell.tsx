@@ -17,6 +17,7 @@ export type Page =
   | "Activity Log"
   | "Email Notifications"
   | "Home"
+  | "System"
   | "Account"
   | "Product Units"
   | "Product Models"
@@ -44,8 +45,13 @@ export function Shell({
   children?: React.ReactNode;
 }) {
   const oversight = user.grants.some((g) => g.role === "APPLICATION_ADMIN");
+  // Developers have no cases, so search and bell would always be empty.
+  const developer = user.grants.every((g) => g.role === "DEVELOPER");
   const access = user.grants.map(
-    (g) => roles[g.role] + " · " + (g.plantName ?? "All plants"),
+    (g) =>
+      roles[g.role] +
+      " · " +
+      (g.plantName ?? (g.role === "DEVELOPER" ? "System" : "All plants")),
   );
   return (
     <div
@@ -67,8 +73,12 @@ export function Shell({
             {pageName(page)}
           </h1>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <CaseSearch />
-            <AlertBell />
+            {!developer && (
+              <>
+                <CaseSearch />
+                <AlertBell />
+              </>
+            )}
             <AccountMenu name={user.displayName} access={access} />
           </div>
         </header>

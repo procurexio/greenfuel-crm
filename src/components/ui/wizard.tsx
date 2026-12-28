@@ -34,7 +34,7 @@ function answers(root: ParentNode): Answer[] {
     return value && label ? [{ label, value }] : [];
   });
 }
-// Asks one thing at a time. Every answer stays in one form, so nothing is saved until the last step.
+// Asks one thing at a time. A single step is saved without the closing check. Every answer stays in one form, so nothing is saved until the last step.
 export function Wizard({
   action,
   submit,
@@ -57,7 +57,8 @@ export function Wizard({
     async (_: string, data: FormData) => action(data),
     "",
   );
-  const last = steps.length;
+  const only = steps.length === 1;
+  const last = only ? 0 : steps.length;
   const position = Math.min(at, last);
   const titles = [...steps.map((s) => s.title), "Check and save"];
   function valid(index: number) {
@@ -95,31 +96,33 @@ export function Wizard({
       {Object.entries(hidden ?? {}).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <div className="grid gap-3">
-        <div className="flex gap-1.5" aria-hidden>
-          {titles.map((t, i) => (
-            <span
-              key={t}
-              className={
-                "h-1.5 flex-1 rounded-full " +
-                (i <= position ? "bg-primary" : "bg-border")
-              }
-            />
-          ))}
+      {!only && (
+        <div className="grid gap-3">
+          <div className="flex gap-1.5" aria-hidden>
+            {titles.map((t, i) => (
+              <span
+                key={t}
+                className={
+                  "h-1.5 flex-1 rounded-full " +
+                  (i <= position ? "bg-primary" : "bg-border")
+                }
+              />
+            ))}
+          </div>
+          <div>
+            <p className="hint">
+              Step {position + 1} of {titles.length}
+            </p>
+            <h4
+              ref={heading}
+              tabIndex={-1}
+              className="text-xl font-semibold outline-none"
+            >
+              {titles[position]}
+            </h4>
+          </div>
         </div>
-        <div>
-          <p className="hint">
-            Step {position + 1} of {titles.length}
-          </p>
-          <h4
-            ref={heading}
-            tabIndex={-1}
-            className="text-xl font-semibold outline-none"
-          >
-            {titles[position]}
-          </h4>
-        </div>
-      </div>
+      )}
       {steps.map((s, i) => (
         <div
           key={s.title}
@@ -130,23 +133,25 @@ export function Wizard({
           {s.content}
         </div>
       ))}
-      <div
-        data-step={last}
-        hidden={position !== last}
-        className={position === last ? "grid min-w-0 gap-5" : "hidden"}
-      >
-        <dl className="grid divide-y rounded-xl border px-4 text-sm">
-          {given.map((a, i) => (
-            <div key={a.label + i} className="grid gap-1 py-3 sm:grid-cols-3">
-              <dt className="text-muted-foreground">{a.label}</dt>
-              <dd className="font-medium whitespace-pre-wrap sm:col-span-2">
-                {a.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {final}
-      </div>
+      {!only && (
+        <div
+          data-step={last}
+          hidden={position !== last}
+          className={position === last ? "grid min-w-0 gap-5" : "hidden"}
+        >
+          <dl className="grid divide-y rounded-xl border px-4 text-sm">
+            {given.map((a, i) => (
+              <div key={a.label + i} className="grid gap-1 py-3 sm:grid-cols-3">
+                <dt className="text-muted-foreground">{a.label}</dt>
+                <dd className="font-medium whitespace-pre-wrap sm:col-span-2">
+                  {a.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {final}
+        </div>
+      )}
       {error && (
         <p
           role="alert"
@@ -155,7 +160,7 @@ export function Wizard({
           {error}
         </p>
       )}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row">
+      <div className="actions">
         {position > 0 && (
           <button
             type="button"

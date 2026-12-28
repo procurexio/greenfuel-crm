@@ -13,6 +13,8 @@ import type { Params } from "../schemas";
 import { readContacts, type DirectoryType } from "../contact-reader";
 import { Directory, History, Status } from "./directory";
 import { AdminForm } from "./form";
+import { Address, Reach, Shared } from "./contact-fields";
+import { NewCustomer, NewDealer } from "./contact-new";
 export async function ContactPage({
   type,
   params,
@@ -41,9 +43,17 @@ export async function ContactPage({
   const linked = r && "links" in r ? r.links.map((l) => l.plantId) : [];
   return (
     <Workspace page={customer ? "Customers" : "Dealers"}>
-      {!r && !filters.new ? (
+      {!r ? (
         <Directory
           canCreate
+          form={{
+            title: "Add " + title.toLowerCase(),
+            content: customer ? (
+              <NewCustomer save={save} plants={plants} states={states} />
+            ) : (
+              <NewDealer save={save} plants={plants} states={states} />
+            ),
+          }}
           title={title}
           path={path}
           filters={filters}
@@ -82,13 +92,11 @@ export async function ContactPage({
           </Link>
           <Card className="px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-semibold">
-                {r?.name ?? "Add " + title.toLowerCase()}
-              </h2>
-              {r && <Status active={r.active} />}
+              <h2 className="text-2xl font-semibold">{r.name}</h2>
+              <Status active={r.active} />
             </div>
-            {r && <p className="text-sm text-muted-foreground">{r.code}</p>}
-            {!manage && r ? (
+            <p className="text-sm text-muted-foreground">{r.code}</p>
+            {!manage ? (
               <>
                 <p>
                   Shared customer. Contact IT for identity corrections or a
@@ -137,13 +145,9 @@ export async function ContactPage({
               </>
             ) : (
               <>
-                <AdminForm
-                  key={r?.id}
-                  action={save}
-                  label={r ? "Save changes" : "Create " + title.toLowerCase()}
-                >
+                <AdminForm key={r.id} action={save} label="Save changes">
                   <input type="hidden" name="action" value="save" />
-                  {r && <input type="hidden" name="id" value={r.id} />}
+                  <input type="hidden" name="id" value={r.id} />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label>
                       {title} name
@@ -151,7 +155,7 @@ export async function ContactPage({
                         name="name"
                         required
                         maxLength={150}
-                        defaultValue={r?.name}
+                        defaultValue={r.name}
                       />
                     </label>
                     {customer ? (
@@ -160,7 +164,7 @@ export async function ContactPage({
                         <select
                           name="kind"
                           required
-                          defaultValue={r && "kind" in r ? r.kind : ""}
+                          defaultValue={"kind" in r ? r.kind : ""}
                         >
                           <option value="">Choose type</option>
                           <option value="INDIVIDUAL">Individual</option>
@@ -174,8 +178,8 @@ export async function ContactPage({
                           <input
                             required
                             name="code"
-                            readOnly={!!r}
-                            defaultValue={r?.code}
+                            readOnly
+                            defaultValue={r.code}
                             maxLength={64}
                           />
                         </label>
@@ -184,7 +188,7 @@ export async function ContactPage({
                           <input
                             name="contact"
                             defaultValue={
-                              r && "contact" in r ? (r.contact ?? "") : ""
+                              "contact" in r ? (r.contact ?? "") : ""
                             }
                           />
                         </label>
@@ -193,14 +197,13 @@ export async function ContactPage({
                           <select
                             required
                             name="plantId"
-                            defaultValue={r && "plantId" in r ? r.plantId : ""}
+                            defaultValue={"plantId" in r ? r.plantId : ""}
                           >
                             <option value="">Choose plant</option>
                             {plants
                               .filter(
                                 (p) =>
                                   data.globalAccess ||
-                                  !r ||
                                   ("plantId" in r && r.plantId === p.id),
                               )
                               .map((p) => (
@@ -212,48 +215,8 @@ export async function ContactPage({
                         </label>
                       </>
                     )}
-                    <label>
-                      Primary phone
-                      <input
-                        type="tel"
-                        name="phone"
-                        defaultValue={r?.phone ?? ""}
-                      />
-                    </label>
-                    <label>
-                      Email
-                      <input
-                        type="email"
-                        name="email"
-                        defaultValue={r?.email ?? ""}
-                      />
-                    </label>
-                    <label>
-                      Address
-                      <input name="address" defaultValue={r?.address ?? ""} />
-                    </label>
-                    <label>
-                      City
-                      <input name="city" defaultValue={r?.city ?? ""} />
-                    </label>
-                    <label>
-                      State
-                      <select name="stateId" defaultValue={r?.stateId ?? ""}>
-                        <option value="">Unspecified</option>
-                        {states.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name} · {s.code}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Postal code
-                      <input
-                        name="postalCode"
-                        defaultValue={r?.postalCode ?? ""}
-                      />
-                    </label>
+                    <Reach r={r} />
+                    <Address r={r} states={states} />
                   </div>
                   {customer && (
                     <>
@@ -278,51 +241,41 @@ export async function ContactPage({
                         ))}
                         {!plants.length && "No active plants"}
                       </fieldset>
-                      <label className="flex items-center gap-2">
-                        <input type="checkbox" name="confirmed" value="yes" />I
-                        verified this shared contact belongs to a separate
-                        customer
-                      </label>
                     </>
                   )}
+                  <Shared what={customer ? "customer" : "dealer"} />
                 </AdminForm>
-                {r && (
-                  <AdminForm
-                    action={save}
-                    label={
-                      (r.active ? "Deactivate " : "Activate ") +
-                      title.toLowerCase()
-                    }
-                    tone="secondary"
-                    confirm={"Change the status of " + r.name + "?"}
-                  >
-                    <input type="hidden" name="id" value={r.id} />
-                    <input
-                      type="hidden"
-                      name="action"
-                      value={r.active ? "deactivate" : "activate"}
-                    />
-                  </AdminForm>
-                )}
+                <AdminForm
+                  action={save}
+                  label={
+                    (r.active ? "Deactivate " : "Activate ") +
+                    title.toLowerCase()
+                  }
+                  tone="secondary"
+                  confirm={"Change the status of " + r.name + "?"}
+                >
+                  <input type="hidden" name="id" value={r.id} />
+                  <input
+                    type="hidden"
+                    name="action"
+                    value={r.active ? "deactivate" : "activate"}
+                  />
+                </AdminForm>
               </>
             )}
           </Card>
-          {r && (
-            <RegisteredUnits
-              rows={data.registrations}
-              more={data.moreUnits}
-              page={filters.page}
-              path={path + "?id=" + r.id + "&log=" + filters.log}
-            />
-          )}
-          {r && "tokens" in r && <DealerPortal dealer={r} />}
-          {r && (
-            <History
-              events={data.events}
-              page={filters.log}
-              path={path + "?id=" + r.id + "&page=" + filters.page}
-            />
-          )}
+          <RegisteredUnits
+            rows={data.registrations}
+            more={data.moreUnits}
+            page={filters.page}
+            path={path + "?id=" + r.id + "&log=" + filters.log}
+          />
+          {"tokens" in r && <DealerPortal dealer={r} />}
+          <History
+            events={data.events}
+            page={filters.log}
+            path={path + "?id=" + r.id + "&page=" + filters.page}
+          />
         </>
       )}
     </Workspace>

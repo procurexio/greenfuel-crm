@@ -44,3 +44,10 @@ export function testRecipient(env: NodeJS.ProcessEnv) {
     throw Error("Local email test disabled");
   return address.parse(env.EMAIL_TEST_RECIPIENT);
 }
+export function mailState(): "ready" | "off" | "wrong" {
+  try {
+    return mailConfig(process.env) ? "ready" : "off";
+  } catch {
+    return "wrong";
+  }
+}

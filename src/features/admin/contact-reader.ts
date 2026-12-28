@@ -55,12 +55,12 @@ export function readContacts(
       skip: (page - 1) * size,
     };
     const form = !!id || !!filters.new;
-    const rows = form
+    const rows = id
       ? []
       : type === "customers"
         ? await tx.customer.findMany({ ...list, where: customerWhere })
         : await tx.dealer.findMany({ ...list, where: dealerWhere });
-    const count = form
+    const count = id
       ? 0
       : type === "customers"
         ? await tx.customer.count({ where: customerWhere })

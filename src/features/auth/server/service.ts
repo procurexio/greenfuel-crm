@@ -16,10 +16,16 @@ import * as repo from "./repository";
 import { allowance } from "@/lib/server/allowance";
 import { createHash, randomBytes } from "node:crypto";
 import { reserveAttempt } from "./throttle";
+import { sendCode, type Deliver } from "./second-step";
 
 export const bucket = (key: string) =>
   "login-" + createHash("sha256").update(key).digest("hex").slice(0, 5);
-export async function authenticate(input: unknown) {
+// The first step. The administrator and developers get a challenge instead of a session.
+export async function beginSignIn(
+  input: unknown,
+  // Null refuses accounts that need a code instead of sending one.
+  deliver?: Deliver | null,
+): Promise<{ token: string } | { challenge: string } | null> {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return null;
   const { loginKey, password } = parsed.data;
@@ -35,6 +41,10 @@ export async function authenticate(input: unknown) {
       (await allowance(bucket(account.loginKey), 5));
     const matches =
       (await verifyPassword(password, account?.passwordHash)) && permitted;
+    if (matches && account?.active && (await repo.isGlobal(account.id)))
+      return deliver === null
+        ? null
+        : { challenge: await sendCode(account, deliver) };
     const session = issueSession();
     return await repo.transaction(async (tx) => {
       if (
@@ -53,11 +63,16 @@ export async function authenticate(input: unknown) {
         return null;
       }
       await repo.audit(tx, "session.login", account.id);
-      return session.token;
+      return { token: session.token };
     });
   } finally {
     release();
   }
+}
+// For accounts with one step. Never signs in the administrator or a developer.
+export async function authenticate(input: unknown) {
+  const result = await beginSignIn(input, null);
+  return result && "token" in result ? result.token : null;
 }
 
 export async function currentEmployee(token?: string) {
@@ -172,7 +187,7 @@ export async function deactivateEmployee(token: string, employeeId: string) {
   const id = z.uuid().parse(employeeId);
   return repo.transaction(async (tx) => {
     const actor = await administrator(token, tx);
-    if (!mayManage(actor, id, Boolean(await repo.isGlobal(tx, id))))
+    if (!mayManage(actor, id, Boolean(await repo.isGlobal(id, tx))))
       throw new Error("Access denied");
     await repo.disableAccount(tx, id);
     await repo.audit(tx, "employee.deactivated", actor.id, id);

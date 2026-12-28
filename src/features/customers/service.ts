@@ -106,7 +106,7 @@ export async function saveCustomerInTransaction(
     }))
   )
     throw new RuleError(
-      "A customer already uses this phone or email. Check the shared contact box to save separately.",
+      "Another customer already uses this phone or email. Check whether the customer exists. If this is a separate one, tick the box about it.",
     );
 
   if (id) await tx.customer.update({ where: { id }, data: fields, select });

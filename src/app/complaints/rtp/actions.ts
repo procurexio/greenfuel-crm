@@ -1,4 +1,5 @@
 "use server";
+import { report } from "@/lib/server/errors";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -17,6 +18,7 @@ export async function saveRtp(data: FormData) {
     if (error instanceof RuleError) return error.message;
     if (error instanceof ZodError)
       return "Check your reason, remarks and review confirmation.";
+    report(error, "Plant repair request");
     return "Unable to save. Refresh to check access, assignment and current request status.";
   }
   for (const path of ["/", "/my-complaints", "/complaints", "/complaints/rtp"])

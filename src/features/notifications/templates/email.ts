@@ -205,6 +205,36 @@ export function passwordMail(m: {
       : "You received this because a password reset was requested for your account.",
   });
 }
+export function codeMail(m: {
+  name: string;
+  code: string;
+  minutes: number;
+}): Message {
+  return layout({
+    title: "Your sign-in code",
+    subject: "GreenFuel CRM sign-in code",
+    tone: "action",
+    greeting: "Hello " + m.name + ",",
+    copy: "Someone entered your password on the GreenFuel CRM sign-in page. Type this code there to finish signing in.",
+    facts: [["Code", m.code]],
+    note:
+      "The code works once and expires in " +
+      m.minutes +
+      " minutes. Never give it to anyone, GreenFuel does not ask for it. If this was not you, someone knows your password: have it changed now.",
+    reason:
+      "You received this because your account needs a code at every sign-in.",
+  });
+}
+export function addressMail(m: { name: string }): Message {
+  return layout({
+    title: "Your email address was changed",
+    subject: "Your GreenFuel CRM email address was changed",
+    greeting: "Hello " + m.name + ",",
+    copy: "An administrator changed the email address of your GreenFuel CRM account. This address no longer works for signing in or for password links.",
+    note: "You were signed out everywhere. If you did not expect this, tell your administrator now.",
+    reason: "You received this because this was the address of your account.",
+  });
+}
 export function renderEmail(
   kind: "test" | "assignment" | "event",
   origin: string,

@@ -86,7 +86,7 @@ export async function registry(
         ]
       : undefined,
   };
-  const list = !id && !filters.new;
+  const list = !id;
   const rows = list
     ? await tx.productUnit.findMany({
         where,

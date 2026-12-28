@@ -1,5 +1,9 @@
 # Notifications and email
 
+## Phase 25E: sign-in codes and changed addresses
+
+The sign-in code goes out at once and is never stored or logged. If email does not work, the administrator cannot sign in, so check the mail settings first and keep access to the server. On a developer's own PC with email switched off, the code is printed in the terminal that runs `npm run dev`. The old address is told when an employee's email changes.
+
 ## Phase 25D: customers and dealers
 
 The customer and the dealer of a complaint get an email if an address is on the case: complaint received, visit booked, plant repair approved, product sent, complaint closed. Each has the tracking link. The closing one has the rating link instead. A Plant Admin can send the tracking link again from the case.

@@ -5,7 +5,16 @@ import { stamp } from "@/lib/time";
 import { areas, describe } from "./schemas";
 import type { Activity } from "./service";
 // What the change was about, with a link where the reader may open it.
-function About({ row: r }: { row: Activity["rows"][number] }) {
+function About({
+  row: r,
+  plain,
+}: {
+  row: Activity["rows"][number];
+  // A developer cannot open cases or employees.
+  plain: boolean;
+}) {
+  if (plain && (r.complaint || r.subject))
+    return <span>{r.complaint?.reference ?? r.subject?.displayName}</span>;
   if (r.complaint)
     return (
       <Link
@@ -93,7 +102,7 @@ export function ActivityView({ data: d }: { data: Activity }) {
               <span>
                 {describe(r.action)}
                 <span className="block">
-                  <About row={r} />
+                  <About row={r} plain={d.developer} />
                 </span>
               </span>
             </li>
