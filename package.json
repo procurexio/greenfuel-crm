@@ -13,6 +13,8 @@
     "email:verify": "node --conditions=react-server --env-file=.env.local scripts/email.mts verify",
     "email:test": "node --conditions=react-server --env-file=.env.local scripts/email.mts test",
     "email:worker": "node --conditions=react-server scripts/email.mts worker",
+    "push:worker": "node --conditions=react-server --env-file-if-exists=.env.local scripts/push.mts worker",
+    "push:test": "node --conditions=react-server --env-file-if-exists=.env.local scripts/push.mts test",
     "accounts:local": "node --conditions=react-server scripts/local-accounts.mts",
     "test:db": "vitest run --config vitest.database.config.mts",
     "prisma:generate": "prisma generate",

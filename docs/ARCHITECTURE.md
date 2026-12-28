@@ -1,5 +1,9 @@
 # System architecture
 
+## Mobile app
+
+A second client on the same modular monolith. `src/app/api/v1` holds thin routes, `src/features/mobile` shapes answers and describes forms, and the existing services keep all rules. Push is a worker beside the email worker. See MOBILE_API.md.
+
 ## Phase 25D
 
 `features/tracking` holds everything the customer touches: `token.ts` signs the links, `service.ts` reads the status and takes the rating, `messages.ts` queues and sends. `messages.ts` also runs in the worker, so it uses relative `.ts` imports. `features/print`, `features/calendar` and `features/activity` only read.

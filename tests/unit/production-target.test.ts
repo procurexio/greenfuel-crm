@@ -5,7 +5,7 @@ const env = {
   CRM_ENV: "production",
   CRM_DATABASE_HOST: "db.invalid",
   NODE_EXTRA_CA_CERTS: "test.pem",
-  CRM_APPROVAL: "status@db.invalid/greenfuel_prod/0024_account_security",
+  CRM_APPROVAL: "status@db.invalid/greenfuel_prod/0025_mobile_app",
   PRODUCTION_MIGRATION_URL:
     "postgresql://greenfuel_prod_migrator:synthetic@db.invalid:5432/greenfuel_prod",
 };

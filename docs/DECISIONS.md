@@ -268,3 +268,16 @@ Keep cross-plant history and servicing, ownership transfer, warranty duration an
 ## Phase 25 local U25 setup
 
 Requester authorized synthetic data in greenfuel_dev through ordinary administration and workflow actions. One existing Application Administrator is reused. Demo geography and plant names have no authority as actual GreenFuel mappings. No backdating, fabricated outcomes, real contacts, notification activation or release approval. Open business decisions and production gates remain as recorded above.
+
+## Mobile app
+
+GreenFuel ordered a native app for employees. This replaces the statement in AGENTS.md that native apps are out of scope. The owner of AGENTS.md should change the sentence.
+
+| Decision | Reason |
+|---|---|
+| The app uses `/api/v1` in this project and an ordinary session | One place for rules, one way to end access |
+| Commands carry a key that is stored with the change | A phone repeats a request when the answer was lost |
+| Push has its own list of approved events | Approval of email does not approve push |
+| Builds are handed out behind personal links | No store and no public file |
+
+Open: length of a session in the app (now 8 hours), push events besides assignment, emails with installation links, blocking old versions.

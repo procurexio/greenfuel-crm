@@ -17,7 +17,16 @@ const within: Record<Area, Prisma.AuditEventWhereInput> = {
     complaintId: null,
     ...starts("customer.", "dealer.", "unit.", "model."),
   },
-  setup: starts("plant.", "zone.", "state.", "mail.", "report.", "system."),
+  setup: starts(
+    "plant.",
+    "zone.",
+    "state.",
+    "mail.",
+    "push.",
+    "release.",
+    "report.",
+    "system.",
+  ),
 };
 const name = { select: { name: true, code: true } };
 // IT sees everything. A Plant Admin sees what belongs to their plants.

@@ -1,5 +1,17 @@
 # Notifications and email
 
+## Push to the mobile app
+
+Push is a third channel next to the bell and email. The audience is the one of the bell, from the matrix below under Phase 24A. The person who caused an event gets nothing.
+
+| Channel | Events | On the phone |
+|---|---|---|
+| Bell | All, always | Alerts |
+| Email | Approved in `mail_policy`. Now: assignment | |
+| Push | Approved in `push_policy`. Now: assignment, but the main switch is off | ENGINEER_ASSIGNED, complaint.reopen and rtp.reject go to Assignments. SLA_OVERDUE, SLA_CRITICAL to Urgent. All others to Updates |
+
+Case notes (`note`) can also be pushed. escalation.raise cannot, because nobody is designated to receive it. The two lists are independent, so approving one never opens the other. The text holds the event and the complaint number only. Every event except assignment waits for GreenFuel's approval. Settings and the worker are in MOBILE_API.md.
+
 ## Phase 25E: sign-in codes and changed addresses
 
 The sign-in code goes out at once and is never stored or logged. If email does not work, the administrator cannot sign in, so check the mail settings first and keep access to the server. On a developer's own PC with email switched off, the code is printed in the terminal that runs `npm run dev`. The old address is told when an employee's email changes.

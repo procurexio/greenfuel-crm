@@ -1,5 +1,9 @@
 # Changelog
 
+## Mobile app, stage 1
+
+Added `/api/v1` for the employee app, push messages as a second channel of the bell (switched off), app versions, personal installation links and the page /install. Moved the complaint and visit commands out of the server actions so that web and app share them. The web pages did not change, except for the Mobile app card of an employee. Requires migration 0025_mobile_app. See MOBILE_API.md.
+
 ## Phase 25E
 
 Added a sign-in code by email for the administrator and developers, and the Developer role with a System page for health and errors. The administrator's email, login ID and password are now set only on the server. Fixed a shared email being accepted when its owner was deactivated: the database now refuses it. Each employee has one role, with Change role instead of Add role. The employee list is grouped by plant and role. Every Add form opens in a window with steps. A plant with open complaints cannot be switched off, and a dealer with a phone or email in use needs a confirmation. Replaced first-admin, bootstrap-admin and bootstrap-production with accounts, local-accounts and production-accounts. Requires migrations 0023_developer_role and 0024_account_security.

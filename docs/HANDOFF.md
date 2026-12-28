@@ -23,6 +23,8 @@ Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4, Prisma 7 on Post
 | `src/features/tracking` | The customer's side: signed links, read-only page, rating, emails |
 | `src/features/calendar`, `activity`, `print` | Read-only views over existing records |
 | `next.config.ts`, `src/lib/server/limit.ts` | Security headers and limits per person |
+| `src/app/api/v1`, `src/features/mobile`, `src/lib/server/api.ts` | The API of the mobile app. See MOBILE_API.md |
+| `src/features/push`, `src/features/releases` | Push messages, app versions and installation links |
 | `src/features/passwords` | Invitation, reset and forgot-password links |
 | `src/components/ui`, `src/components/layout` | Shared building blocks, top bar, sidebar, logo |
 | `src/lib` | Time (India), database, storage, email transport, request helpers |

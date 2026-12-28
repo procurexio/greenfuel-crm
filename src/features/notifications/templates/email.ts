@@ -205,6 +205,39 @@ export function passwordMail(m: {
       : "You received this because a password reset was requested for your account.",
   });
 }
+export function appMail(m: {
+  name: string;
+  loginKey: string;
+  role: string;
+  link: string;
+  days: number;
+  web: string;
+  android?: string;
+  ios?: string;
+}): Message {
+  return layout({
+    title: "GreenFuel CRM on your phone",
+    subject: "Install the GreenFuel CRM app",
+    tone: "action",
+    greeting: "Hello " + m.name + ",",
+    copy: "You can now use GreenFuel CRM as an app on your phone. Open the button below on that phone and follow the steps for Android or iPhone.",
+    facts: [
+      ["Your role", m.role],
+      ["Your login ID", m.loginKey],
+      ["Android version", m.android ?? ""],
+      ["iPhone version", m.ios ?? ""],
+      ["On a computer", m.web],
+    ],
+    todo: "Install the app, then sign in with the same login ID and password as on the web. If you have no password yet, use the link in your invitation first.",
+    button: { label: "Install the app", link: m.link },
+    note:
+      "This link is personal and works for " +
+      m.days +
+      " days. Do not forward it. If something does not work, ask your administrator.",
+    reason:
+      "You received this because an administrator invited you to the app.",
+  });
+}
 export function codeMail(m: {
   name: string;
   code: string;

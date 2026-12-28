@@ -3,6 +3,7 @@ import { AdminForm } from "@/features/admin/components/form";
 import { Card } from "@/components/ui/card";
 import { saveEmployee } from "@/app/administration/employees/actions";
 import { PasswordLink } from "../passwords/link";
+import { AppInvite } from "../releases/invite";
 import { awaitingFirstPassword } from "../passwords/schemas";
 import { stamp } from "@/lib/time";
 import type { employees } from "./service";
@@ -134,6 +135,16 @@ export function Access({
               : "Only the employee knows it. If they forget it, send a link to choose a new one. The current password works until then."}
           </p>
           <PasswordLink id={e.id} email={e.email} waiting={waiting} />
+        </Card>
+      )}
+      {e.active && (
+        <Card className="gap-3 px-5" id="app">
+          <h2 className="text-lg font-semibold">Mobile app</h2>
+          <p className="text-sm text-muted-foreground">
+            A personal link to the installation page. It works for 7 days, and a
+            new one ends the one before.
+          </p>
+          <AppInvite id={e.id} email={e.email} />
         </Card>
       )}
       <Card className="px-5">

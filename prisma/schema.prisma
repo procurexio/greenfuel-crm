@@ -60,6 +60,11 @@ model State {
 }
 
 model AppUser {
+  receipts            ApiReceipt[]
+  devices             PushDevice[]
+  releases            AppRelease[]
+  appInvites          AppInvite[]            @relation("inviteOwner")
+  issuedInvites       AppInvite[]            @relation("inviteIssuer")
   notices             Notice[]
   notes               CaseNote[]
   photos              CasePhoto[]
@@ -103,6 +108,7 @@ model AppUser {
 }
 
 model AuthSession {
+  devices     PushDevice[]
   id          String    @id @default(uuid()) @db.Uuid
   userId      String    @map("user_id") @db.Uuid
   user        AppUser   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
@@ -694,6 +700,7 @@ model ComplaintDecision {
 }
 
 model Notice {
+  pushes      PushDelivery[]
   id          String    @id @default(uuid()) @db.Uuid
   userId      String    @map("user_id") @db.Uuid
   user        AppUser   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
@@ -822,4 +829,101 @@ model AppError {
 
   @@index([lastAt(sort: Desc)])
   @@map("app_error")
+}
+
+model ApiReceipt {
+  userId      String   @map("user_id") @db.Uuid
+  user        AppUser  @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  key         String   @db.Uuid
+  requestHash String   @map("request_hash")
+  response    Json
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, key])
+  @@map("api_receipt")
+}
+
+model PushDevice {
+  pushes        PushDelivery[]
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  user          AppUser        @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  sessionId     String         @map("session_id") @db.Uuid
+  session       AuthSession    @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  token         String
+  platform      String
+  name          String
+  appVersion    String         @map("app_version")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  seenAt        DateTime       @default(now()) @map("seen_at") @db.Timestamptz(3)
+  revokedAt     DateTime?      @map("revoked_at") @db.Timestamptz(3)
+  revokedReason String?        @map("revoked_reason")
+
+  @@index([sessionId])
+  @@map("push_device")
+}
+
+model PushPolicy {
+  eventType String   @id @map("event_type")
+  enabled   Boolean
+  changedAt DateTime @default(now()) @map("changed_at") @db.Timestamptz(3)
+
+  @@map("push_policy")
+}
+
+model PushDelivery {
+  id            String     @id @default(uuid()) @db.Uuid
+  noticeId      String     @map("notice_id") @db.Uuid
+  notice        Notice     @relation(fields: [noticeId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  deviceId      String     @map("device_id") @db.Uuid
+  device        PushDevice @relation(fields: [deviceId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status        String     @default("PENDING")
+  attempts      Int        @default(0)
+  nextAttemptAt DateTime   @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  leaseId       String?    @map("lease_id") @db.Uuid
+  leaseUntil    DateTime?  @map("lease_until") @db.Timestamptz(3)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  acceptedAt    DateTime?  @map("accepted_at") @db.Timestamptz(3)
+  providerId    String?    @map("provider_id")
+  lastError     String?    @map("last_error")
+
+  @@unique([noticeId, deviceId])
+  @@index([deviceId])
+  @@map("push_delivery")
+}
+
+model AppRelease {
+  id           String    @id @default(uuid()) @db.Uuid
+  platform     String
+  version      String
+  build        Int
+  minimumBuild Int       @default(1) @map("minimum_build")
+  notes        String
+  file         String?
+  url          String?
+  createdBy    String    @map("created_by") @db.Uuid
+  creator      AppUser   @relation(fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  publishedAt  DateTime? @map("published_at") @db.Timestamptz(3)
+  withdrawnAt  DateTime? @map("withdrawn_at") @db.Timestamptz(3)
+
+  @@unique([platform, build])
+  @@index([createdBy])
+  @@map("app_release")
+}
+
+model AppInvite {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  user        AppUser   @relation("inviteOwner", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy   String    @map("created_by") @db.Uuid
+  issuer      AppUser   @relation("inviteIssuer", fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tokenDigest String    @unique @map("token_digest")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([createdBy])
+  @@map("app_invite")
 }

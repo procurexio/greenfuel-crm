@@ -28,6 +28,17 @@ Every employee can view their own profile and access, change their own password 
 
 The rules are in src/features/cases/access.ts and requireWholeAccount in src/features/employees/service.ts. tests/admin/cases.test.ts and passwords.test.ts check who is refused.
 
+## Mobile app
+
+The app has no rights of its own. `/api/v1` calls the same services with the same session, so every line of this document holds there too.
+
+| Action | Who |
+|---|---|
+| Register or remove a phone for push | Every employee, own phones |
+| Make or cancel an installation link | Application Administrator |
+| Approve an event for push | Application Administrator |
+| Add, publish or withdraw a build, set the oldest build | Application Administrator |
+
 ## Calendar, activity log, papers and customer links
 
 | Action | IT | Plant Admin | Engineer | Plant Team | Repair Centre |

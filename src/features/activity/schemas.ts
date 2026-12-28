@@ -107,6 +107,14 @@ const sentences: Record<string, string> = {
   "dealer.verify.register": "Verified the product and registered it",
   "dealer.verify.catalog": "Asked IT for a product model",
   "tracking.sent": "Emailed the tracking link",
+  "employee.app.invite": "Made an app installation link",
+  "employee.app.revoke": "Cancelled an app installation link",
+  "employee.app.mail.sent": "App invitation was sent",
+  "employee.app.mail.failed": "App invitation was not sent",
+  "release.create": "Added an app build",
+  "release.publish": "Published an app build",
+  "release.withdraw": "Withdrew an app build",
+  "release.minimum": "Changed the oldest app build that may be used",
 };
 const words: Record<string, string> = {
   create: "Added",
@@ -144,6 +152,11 @@ export function describe(action: string) {
     );
   if (first === "report")
     return "Downloaded a report: " + plain(rest.join(" "));
+  if (first === "push")
+    return (
+      (second === "enable" ? "Switched on push: " : "Switched off push: ") +
+      plain(rest.join(" "))
+    );
   if (first === "mail")
     return second === "retry"
       ? "Queued an email again"

@@ -69,3 +69,7 @@ Run npm.cmd run lint, format:check, typecheck (includes client generation), pris
 Full and omit-dev npm audit both reported six high and one moderate package findings. Prisma and @prisma/config bring effect and mysql2. ExcelJS brings unzipper and uuid. The app uses PostgreSQL and writes workbooks without importing archives. This limits exposure but does not clear advisories. Track GHSA-7589-6fvf-x4pw, GHSA-f763-mv98-7rv9, GHSA-2756-j7rr-9464 and GHSA-w5hq-g745-h8pq. Review patched dependency compatibility and rerun audit before deployment. Forced Prisma major upgrade and ExcelJS downgrade were rejected. ExcelJS archive dependencies also pull legacy glob, inflight, fstream and rimraf. Deprecation alone is not a vulnerability.
 
 Login throttling is shared through PostgreSQL since Phase 26A. Before production validate proxy, TLS, backups, restoration, restricted roles and worker supervision. Profile deep pagination, full model/dealer option lists, report count plus data queries and per-case recipient queries in bounded SLA batches with representative volumes. No production load test performed.
+
+## Mobile API
+
+`tests/admin/mobile.test.ts` belongs to the database suites. It runs the routes for every role: access to records of others, repeated and changed keys, old versions, which notices become push messages, releases and invitations. No push and no email leaves the test. Tests of the app itself are in its own repository.

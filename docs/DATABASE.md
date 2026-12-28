@@ -16,6 +16,21 @@
 
 What the database refuses by itself, whatever the application does: a second role for a person, a shared email, a login ID that is someone's email, more than one administrator, an administrator or developer made or changed by the CRM, a password written by the CRM, a duplicate serial, GRN or challan number, and changes to history.
 
+## 0025_mobile_app
+
+Only new tables. The web application runs with or without them, except the Mobile app card.
+
+| Table | Holds |
+|---|---|
+| api_receipt | The answer to a command of the app, by person and key. Written with the change |
+| push_device | A phone, bound to the session that registered it |
+| push_policy | Events approved for push. Starts with ENGINEER_ASSIGNED only |
+| push_delivery | One row per notice and phone, with attempts and lease |
+| app_release | Builds of the app. The file itself is in private storage |
+| app_invite | Digest of a personal installation link |
+
+The runtime may add rows to all six. It may change only the state columns listed in `grants.sql` and may delete nothing.
+
 ## Phase 25E
 
 0023_developer_role adds the role DEVELOPER. It stands alone, because PostgreSQL lets a new enum value be used only in a later transaction.

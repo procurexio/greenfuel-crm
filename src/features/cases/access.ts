@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { Identity } from "../auth/identity";
-import { directoryScope, engineerPlants } from "../auth/server/policy";
+import { directoryScope, engineerPlants } from "../auth/server/policy.ts";
 // One answer to "which cases may this person open, and where?" for search, alerts, photos and notes.
 // It mirrors the scopes of the complaint, engineer, return and repair pages.
 const held = (actor: Identity, role: "PLANT_TEAM" | "BRC") =>

@@ -1,15 +1,9 @@
 "use server";
 import { report } from "@/lib/server/errors";
-import { verifyIntake } from "@/features/dealer-intake/review";
-import { escalate } from "@/features/sla/service";
-import { decide } from "@/features/decisions/service";
-import { actions as decisions } from "@/features/decisions/schemas";
-import { review } from "@/features/complaints/lifecycle";
+import { complaintCommand } from "@/features/complaints/commands";
 
 import { adminToken } from "@/features/admin/server";
 import { RuleError } from "@/features/admin/schemas";
-import { manageAssignment } from "@/features/assignments/service";
-import { saveComplaint } from "@/features/complaints/service";
 import { lookup } from "@/features/complaints/repository";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -31,21 +25,10 @@ export async function save(form: FormData) {
   const token = await adminToken("complaints.read");
   let id;
   try {
-    const command =
-      form.get("action") === "escalate"
-        ? escalate
-        : form.get("action") === "verify"
-          ? verifyIntake
-          : ["close", "reopen", "cancel", "settle"].includes(
-                String(form.get("action")),
-              )
-            ? review
-            : ["assign", "recover"].includes(String(form.get("action")))
-              ? manageAssignment
-              : decisions.includes(String(form.get("action")))
-                ? decide
-                : saveComplaint;
-    id = await command(token, Object.fromEntries(form));
+    id = await complaintCommand(form.get("action"))(
+      token,
+      Object.fromEntries(form),
+    );
   } catch (e) {
     if (e instanceof RuleError) return e.message;
     if (e instanceof ZodError)

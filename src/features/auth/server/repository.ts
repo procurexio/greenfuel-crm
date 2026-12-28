@@ -2,6 +2,7 @@ import "server-only";
 import { RuleError } from "@/features/admin/schemas";
 import { database } from "@/lib/server/database";
 import type { Prisma } from "@/generated/prisma/client";
+import { keepReceipt } from "@/lib/server/receipt";
 import { resolveIdentity } from "./session";
 
 export type Transaction = Prisma.TransactionClient;
@@ -24,9 +25,17 @@ export async function transaction<T>(
 ): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await database().$transaction(work, {
-        isolationLevel: "Serializable",
-      });
+      let committed = () => {};
+      const result = await database().$transaction(
+        async (tx) => {
+          const value = await work(tx);
+          committed = await keepReceipt(tx, value);
+          return value;
+        },
+        { isolationLevel: "Serializable" },
+      );
+      committed();
+      return result;
     } catch (error) {
       if (attempt > conflicts || !conflicted(error)) throw error;
       await new Promise((done) =>

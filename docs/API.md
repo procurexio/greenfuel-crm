@@ -2,6 +2,10 @@
 
 There is no public API. Everything needs a session except the pages marked public.
 
+## Mobile app
+
+`/api/v1` serves the employee app. It is the only interface that reads a bearer token, and it is described in MOBILE_API.md. /install?token= is a public page behind a personal link.
+
 ## Phase 25E
 
 /login/code is the second step. Server actions: signIn, confirm, sendAgain. /system and /system?tab=errors are for developers. `new=1` on a directory or /complaints opens the window for a new record above the list and keeps its filters. Employees take `plantId` and `role`. The employee action `role` replaces `grant` and `end`.

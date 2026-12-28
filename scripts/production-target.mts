@@ -30,7 +30,7 @@ export function productionTarget(
     env.PRODUCTION_DATABASE_URL ||
     env.VITEST ||
     env.CRM_APPROVAL !==
-      operation + "@" + host + "/greenfuel_prod/0024_account_security"
+      operation + "@" + host + "/greenfuel_prod/0025_mobile_app"
   )
     throw Error("Production operation not approved or isolated");
   return url;
