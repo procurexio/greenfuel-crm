@@ -51,4 +51,5 @@ Not run: `next build`, the real Vitest and Playwright runners (a stand-in ran th
 - GreenFuel confirmation of the 25B to 25D rules (UAT_FEEDBACK.md D2 to D8).
 - Warranty and paid repairs, ownership transfer, holidays and SLA holds, a second dispatch, spare parts stock.
 - ExcelJS dependency chain: two high and one moderate audit finding (PRODUCTION_READINESS.md).
+- `npm run dev` ran out of memory once on the development PC when /system first opened. The file check of that page no longer points at the whole project and Turbopack now frees memory early. If it happens again, use `npm run dev -- --webpack`.
 - `npm run build` ran out of memory on the development PC in Phase 26A. `npm run build -- --webpack` passed.

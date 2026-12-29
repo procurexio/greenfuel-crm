@@ -31,6 +31,8 @@ const headers = [
 ];
 const config: NextConfig = {
   poweredByHeader: false,
+  // Development only. Gives memory back after every save to disk, for PCs with little to spare.
+  experimental: { turbopackMemoryEviction: "full" },
   headers: async () => [{ source: "/:path*", headers }],
 };
 export default config;

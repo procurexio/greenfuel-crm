@@ -1,8 +1,7 @@
 import "server-only";
-import { readdir, statfs } from "node:fs/promises";
 import { z } from "zod";
 import { mailState } from "@/lib/server/email/config";
-import { storageRoot } from "@/lib/server/storage";
+import { storageSpace } from "@/lib/server/storage";
 import { size } from "../admin/schemas";
 import { permits, requireAccess } from "../auth/server/policy";
 import {
@@ -18,21 +17,6 @@ async function developer(tx: Transaction, token: string) {
   const actor = digest ? await sessionOwner(digest, tx) : null;
   requireAccess(actor && permits(actor, "system.read"));
   return actor;
-}
-async function storage() {
-  try {
-    const folder = storageRoot();
-    // Local work creates the folder with the first photo.
-    const entries = await readdir(folder).catch(() => null);
-    const disk = await statfs(entries ? folder : process.cwd());
-    return {
-      ready: !!entries,
-      free: disk.bavail * disk.bsize,
-      total: disk.blocks * disk.bsize,
-    };
-  } catch {
-    return null;
-  }
 }
 // Which settings exist. Never their values.
 function settings() {
@@ -106,7 +90,7 @@ UNION ALL SELECT 'Customers',status,count(*)::int,min(created_at) FROM customer_
     ...data,
     milliseconds: Math.round(performance.now() - started),
     mail: mailState(),
-    storage: await storage(),
+    storage: await storageSpace(),
     settings: settings(),
     app: {
       version: project.version,
