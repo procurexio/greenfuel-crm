@@ -1,5 +1,9 @@
 # Changelog
 
+## Onboarding
+
+New employees get one path: invitation, password, app, sign-in, and a welcome for their role that is confirmed once for web and app. The page of an employee shows how far they are. The installation page has the look of the sign-in pages and a QR code for the phone. Added the page Mobile app for versions and push messages. After a migration on development the script goes on to the administrator. An open page now shows the current state when you come back to it, unless a form is being filled in. Web and app use the same names. Requires migration 0026_onboarding. See ADMINISTRATOR.md.
+
 ## Fixed: pages frozen by a release build
 
 A build without DATABASE_URL, as DEPLOYMENT.md asks for, stored "go to login" as the finished page of Employees, Plants, Zones, States, Complaints, Pending, Approvals, My complaints, Reports, Activity log and System. Nobody could have opened them in production. `viewer()` now reads the cookie before anything else, and a unit test keeps it so. Development was never affected. Also updated two smoke tests and the queue test, which no longer matched the screens. No migration.

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { viewer } from "@/features/auth/server/viewer";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { AuthFrame } from "@/features/auth/components/frame";
+import { Stepper } from "@/features/onboarding/view";
 export default async function Login({
   searchParams,
 }: {
@@ -14,8 +15,14 @@ export default async function Login({
   const user = await viewer();
   if (hasAccountAccess(user ?? null)) redirect(next);
   return (
-    <AuthFrame title="Sign in" intro="Use your GreenFuel employee account.">
-      {saved === "1" && (
+    <AuthFrame
+      lead={
+        saved === "new" && <Stepper steps={["Password", "Sign in"]} at={1} />
+      }
+      title="Sign in"
+      intro="Use your GreenFuel employee account."
+    >
+      {(saved === "1" || saved === "new") && (
         <p
           role="status"
           className="mt-6 rounded-xl bg-tint p-4 text-sm text-brand"

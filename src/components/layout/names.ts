@@ -10,6 +10,7 @@ const names: Record<string, string> = {
   "Email Notifications": "Email notifications",
   "Visit Calendar": "Visit calendar",
   "Activity Log": "Activity log",
+  "Mobile App": "Mobile app",
   "Product Models": "Product models",
   "Product Units": "Product units",
 };

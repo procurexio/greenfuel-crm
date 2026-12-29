@@ -3,6 +3,7 @@ import type { TextSize } from "@/features/account/options";
 import { AccountMenu } from "./account-menu";
 import { AlertBell } from "./alert-bell";
 import { CaseSearch } from "./case-search";
+import { Fresh } from "./fresh";
 import { Navigation } from "./navigation";
 import { pageName } from "./names";
 export type Page =
@@ -26,7 +27,8 @@ export type Page =
   | "Zones"
   | "States"
   | "Customers"
-  | "Dealers";
+  | "Dealers"
+  | "Mobile App";
 export function Shell({
   page,
   user,
@@ -58,6 +60,7 @@ export function Shell({
       data-text={text}
       className="min-h-dvh md:flex [overflow-wrap:anywhere]"
     >
+      <Fresh />
       <Navigation
         key={page}
         current={page}

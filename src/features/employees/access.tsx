@@ -5,6 +5,8 @@ import { saveEmployee } from "@/app/administration/employees/actions";
 import { PasswordLink } from "../passwords/link";
 import { AppInvite } from "../releases/invite";
 import { awaitingFirstPassword } from "../passwords/schemas";
+import { progress } from "../onboarding/service";
+import { Progress } from "../onboarding/view";
 import { stamp } from "@/lib/time";
 import type { employees } from "./service";
 export type Records = Awaited<ReturnType<typeof employees>>;
@@ -74,7 +76,12 @@ function Control({
   description: string;
 }) {
   return (
-    <AdminForm action={saveEmployee} label={label} confirm={description}>
+    <AdminForm
+      action={saveEmployee}
+      label={label}
+      confirm={description}
+      tone="secondary"
+    >
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />
     </AdminForm>
@@ -93,6 +100,12 @@ export function Access({
   const waiting = awaitingFirstPassword(e.passwordLinks);
   return (
     <>
+      {e.active && (
+        <Card className="min-w-0 gap-4 px-5">
+          <h2 className="text-lg font-semibold">Getting started</h2>
+          <Progress steps={progress(e)} />
+        </Card>
+      )}
       <Card className="min-w-0 gap-4 px-5">
         <h2 className="text-lg font-semibold">Role and plant</h2>
         {!e.email && e.memberships.some((m) => m.role === "FIELD_ENGINEER") && (
@@ -165,7 +178,7 @@ export function Access({
             <Control
               id={e.id}
               kind="revoke"
-              label="Revoke sessions"
+              label="Sign out everywhere"
               description="Sign out this employee on every device?"
             />
           )}

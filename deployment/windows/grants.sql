@@ -5,7 +5,7 @@ SELECT :'answer'='GRANT-greenfuel_prod' AND current_database()='greenfuel_prod'
  AND inet_server_addr()='127.0.0.1' AND inet_server_port()=5432
  AND pg_get_userbyid(datdba)='greenfuel_prod_owner'
  AND EXISTS(SELECT FROM pg_stat_ssl WHERE pid=pg_backend_pid() AND ssl)
- AND (SELECT count(*)=25 AND bool_and(finished_at IS NOT NULL AND rolled_back_at IS NULL) AND bool_or(migration_name='0025_mobile_app') FROM public._prisma_migrations)
+ AND (SELECT count(*)=26 AND bool_and(finished_at IS NOT NULL AND rolled_back_at IS NULL) AND bool_or(migration_name='0026_onboarding') FROM public._prisma_migrations)
  AS ready FROM pg_database WHERE datname=current_database() \gset
 \if :ready
 BEGIN;
@@ -33,7 +33,8 @@ GRANT UPDATE(attempts,used_at,voided_at) ON sign_in_code TO greenfuel_prod_app;
 GRANT UPDATE(count,last_at,message,trace,solved_at) ON app_error TO greenfuel_prod_app;
 GRANT SELECT(migration_name,finished_at,rolled_back_at) ON _prisma_migrations TO greenfuel_prod_app;
 GRANT UPDATE(voided_at) ON password_link TO greenfuel_prod_app;
-GRANT SELECT,INSERT ON api_receipt,push_device,push_policy,push_delivery,app_release,app_invite TO greenfuel_prod_app;
+GRANT SELECT,INSERT ON api_receipt,push_device,push_policy,push_delivery,app_release,app_invite,onboarding TO greenfuel_prod_app;
+GRANT UPDATE(app_at,welcomed_at) ON onboarding TO greenfuel_prod_app;
 GRANT UPDATE(session_id,name,app_version,seen_at,revoked_at,revoked_reason) ON push_device TO greenfuel_prod_app;
 GRANT UPDATE(enabled,changed_at) ON push_policy TO greenfuel_prod_app;
 GRANT UPDATE(status,attempts,next_attempt_at,lease_id,lease_until,accepted_at,provider_id,last_error) ON push_delivery TO greenfuel_prod_app;

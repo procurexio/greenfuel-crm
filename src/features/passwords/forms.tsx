@@ -46,7 +46,9 @@ export function ChooseForm({
   token,
   loginKey,
   email,
+  invited,
 }: {
+  invited: boolean;
   token: string;
   loginKey: string;
   email: string | null;
@@ -128,7 +130,7 @@ export function ChooseForm({
         </p>
       )}
       <button disabled={pending} className={authButton}>
-        {pending ? "Saving…" : "Save password"}
+        {pending ? "Saving…" : invited ? "Save and continue" : "Save password"}
       </button>
     </form>
   );

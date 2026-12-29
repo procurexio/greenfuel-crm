@@ -141,3 +141,8 @@ export const entries = (record: Record<string, string>): Option[] =>
   Object.entries(record).map(([value, label]) => ({ value, label }));
 export const list = (values: readonly string[]): Option[] =>
   values.map((v) => ({ value: v, label: v }));
+// A path of the web application as a complete address, for sharing from the phone.
+export function absolute(path: string) {
+  const origin = process.env.APP_URL ?? "";
+  return URL.canParse(path, origin) ? new URL(path, origin).href : path;
+}

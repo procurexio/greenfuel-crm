@@ -41,6 +41,9 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
     );
     await login(password);
     await expect(page).toHaveURL("http://127.0.0.1:3187/");
+    // A new employee is greeted once.
+    await page.getByRole("button", { name: "Start working" }).click();
+    await expect(page.getByRole("heading", { name: /^Hello/ })).toBeVisible();
     await page.reload();
 
     await expect(page.getByRole("heading", { name: /^Hello/ })).toBeVisible();

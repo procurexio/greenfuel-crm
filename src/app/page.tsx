@@ -11,6 +11,9 @@ import { dashboard } from "@/features/dashboards/service";
 import { Dashboard } from "@/features/dashboards/view";
 import { work } from "@/features/journey/repository";
 import { Board } from "@/features/journey/board";
+import { Confirm } from "@/features/onboarding/confirm";
+import { welcomeFor } from "@/features/onboarding/service";
+import { Welcome } from "@/features/onboarding/view";
 export default async function Home({
   searchParams,
 }: {
@@ -25,10 +28,19 @@ export default async function Home({
   const oversees = !!directoryScope(user, "complaints.read");
   const overview =
     oversees && (view === "overview" || Object.keys(filters).length > 0);
-  const [data, tasks] = await Promise.all([
+  const [data, tasks, welcome] = await Promise.all([
     overview ? dashboard(token, filters).catch(() => null) : null,
     overview ? null : work(token, batch).catch(() => null),
+    welcomeFor(user).catch(() => null),
   ]);
+  if (welcome)
+    return (
+      <Workspace page="Home">
+        <Welcome data={welcome}>
+          <Confirm />
+        </Welcome>
+      </Workspace>
+    );
   return (
     <Workspace page="Home">
       {oversees && (

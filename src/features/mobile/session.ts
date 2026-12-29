@@ -10,6 +10,7 @@ import { digestToken } from "../auth/server/session";
 import { RuleError } from "../admin/schemas";
 import { directoryKinds } from "./directory";
 import { devices } from "../push/devices";
+import { usedApp } from "../onboarding/service";
 import type { Account, Area, Session, SignedIn } from "./contract";
 const pages: Record<string, Area> = {
   "/my-complaints": "my-complaints",
@@ -55,6 +56,7 @@ export async function describeSession(
 export async function signedIn(token: string): Promise<SignedIn> {
   const user = await currentEmployee(token);
   if (!user) throw new RuleError("Sign in again.");
+  await usedApp(user.id);
   return { token, session: await describeSession(token, user) };
 }
 export async function myAccount(token: string): Promise<Account> {

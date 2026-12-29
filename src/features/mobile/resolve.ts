@@ -11,7 +11,8 @@ import { availablePapers } from "../print/service";
 import { inviteToApp } from "../releases/service";
 import type { Case, CustomerMatch, Saved, Target, UnitMatch } from "./contract";
 import { adminCase, approvalTarget } from "./admin";
-import { target } from "./base";
+import { absolute, target } from "./base";
+import { span } from "../passwords/schemas";
 import { engineerCase } from "./engineer";
 import { operationCase } from "./operations";
 async function findCase(
@@ -120,16 +121,13 @@ export async function employeeLink(
   if ("error" in result) return { id, message: result.error };
   if ("sentTo" in result)
     return { id, message: "Sent to " + result.sentTo + "." };
-  const origin = process.env.APP_URL ?? "";
   return {
     id,
-    link: URL.canParse(result.path, origin)
-      ? new URL(result.path, origin).href
-      : result.path,
+    link: absolute(result.path),
     message:
       (result.reason ? result.reason + " " : "") +
       "The link works once, for " +
-      result.hours +
-      " hours. Send it only to this employee.",
+      span(result.hours) +
+      ". Send it only to this employee.",
   };
 }

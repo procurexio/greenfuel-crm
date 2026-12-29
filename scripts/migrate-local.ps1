@@ -48,6 +48,8 @@ try {
         Invoke-LocalSql $role "BEGIN; GRANT USAGE ON SCHEMA public TO $app; $grants COMMIT; SELECT true" 'Grants were not applied.'
     }
     Invoke-LocalSql $role "SELECT count(*)=$($names.Count) AND bool_and(migration_name IN ($list) AND finished_at IS NOT NULL AND rolled_back_at IS NULL) FROM public._prisma_migrations" 'Migration history does not match this folder.'
+    $admin=@(& $psql -X -w -h 127.0.0.1 -p 5432 -U $role -d $db -v ON_ERROR_STOP=1 -qAt -c "SELECT CASE WHEN NOT EXISTS(SELECT FROM app_user) THEN 'empty' WHEN count(*)=0 THEN 'none' WHEN count(u.email)=0 THEN 'email' ELSE 'ready' END FROM app_user u JOIN membership m ON m.user_id=u.id WHERE u.active AND m.role='APPLICATION_ADMIN' AND m.ended_at IS NULL")
+    if($LASTEXITCODE -ne 0 -or $admin.Count -ne 1){throw 'The administrator could not be checked. Stop and review.'}
     Write-Host "Migrations and grants are in place. The next password belongs to a different login."
     $env:PGPASSWORD=Read-LocalSecret $app
     $never=@('app_user.password_hash','app_user.created_at','membership.role','password_link.used_at','audit_event.action','case_photo.file','case_note.body','complaint_rating.score','customer_message.address','sign_in_code.code_digest','app_error.place') | ForEach-Object {$t,$c=$_.Split('.'); "NOT has_column_privilege('public.$t','$c','UPDATE')"}
@@ -55,9 +57,22 @@ try {
     $may=@("has_column_privilege('public.notice','read_at','UPDATE')","has_column_privilege('public.password_link','voided_at','UPDATE')","has_function_privilege('public.change_own_password(text,text,text)','EXECUTE')","has_function_privilege('public.redeem_password_link(text,text)','EXECUTE')")
     Invoke-LocalSql $app ("SELECT current_database()='$db' AND current_user='$app' AND NOT has_schema_privilege('public','CREATE') AND "+(($never+$keep+$may) -join ' AND ')) 'Wrong password for the runtime login, or unexpected grants. Run Verify again.'
     Write-Host "PASS $db through $newest with restricted grants"
+    # Last step of the setup: the one administrator, who then invites everybody else in the CRM.
+    $next=@{empty='Bootstrap';email='AdminEmail'}[$admin[0]]
 } finally {
     $env:PGPASSWORD=$null
     $env:LOCAL_MIGRATION_URL=$null
     $env:CONFIRM_LOCAL_MIGRATION=$null
     $env:CRM_ENV=$null
+}
+if($admin[0] -eq 'ready'){
+    Write-Host 'The Application Administrator is ready. Next: npm run dev, then sign in.'
+} elseif($admin[0] -eq 'none'){
+    Write-Host 'There are employees but no active administrator. See docs/ADMINISTRATOR.md.'
+} elseif($Operation -eq 'Migrate' -and $Stage -eq 'development'){
+    Write-Host "Now the Application Administrator ($next)."
+    & (Join-Path $PSScriptRoot 'local-access.ps1') -Stage $Stage -Operation $next
+} else {
+    # The test suite creates its own administrator on an empty test database.
+    Write-Host "When you need an administrator here: scripts\local-access.ps1 -Stage $Stage -Operation $next"
 }

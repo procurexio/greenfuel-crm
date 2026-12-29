@@ -74,6 +74,7 @@ export function navigation(user: Identity | null) {
         { title: "States", href: "/administration/states" },
         { title: "Plants", href: "/administration/plants" },
         { title: "Employees", href: "/administration/employees" },
+        { title: "Mobile App", href: "/administration/app" },
       ]
     : directoryScope(user, "staff.manage")
       ? [...visible, { title: "Employees", href: "/administration/employees" }]

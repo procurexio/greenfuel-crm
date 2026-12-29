@@ -16,6 +16,10 @@
 
 What the database refuses by itself, whatever the application does: a second role for a person, a shared email, a login ID that is someone's email, more than one administrator, an administrator or developer made or changed by the CRM, a password written by the CRM, a duplicate serial, GRN or challan number, and changes to history.
 
+## 0026_onboarding
+
+One new table, `onboarding`: the first sign-in in the app and the confirmed welcome of each employee. Everyone who had signed in before is marked as welcomed. The runtime may add a row and change these two times.
+
 ## 0025_mobile_app
 
 Only new tables. The web application runs with or without them, except the Mobile app card.

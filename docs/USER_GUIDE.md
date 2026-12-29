@@ -1,6 +1,6 @@
 # GreenFuel CRM quick guide
 
-**First time:** open the invitation you received by email (or the link your administrator gave you) and choose your password. **Forgot it?** Use "Forgot password?" on the sign-in page.
+**First time:** open the invitation you received by email (or the link your administrator gave you) and create your password. The next page helps you install the app on your phone. Then sign in, on the web or in the app, with the same login ID and password. **Forgot it?** Use "Forgot password?" on the sign-in page.
 
 Sign in with your login ID or email address. **My work** lists what needs you now. Open a case and follow the green **Your next step** panel. When the panel says someone else has the case, there is nothing for you to do.
 
@@ -22,7 +22,7 @@ Never share your password, password links or dealer QR links.
 
 ## Plant Admin
 
-**New employee:** Employees, Add Employee. Enter the name, login ID, email, role and plant. They choose their own password from the invitation. Without email, use "Get a link to share". The same page resets a forgotten password.
+**New employee:** Employees, Add Employee. Enter the name, login ID, email, role and plant. They choose their own password from the invitation. Without email, use "Get a link to share". **Getting started** on their page shows whether they have a password, signed in and use the app. The same page resets a forgotten password.
 
 My work is sorted into groups. Work from top to bottom.
 

@@ -73,6 +73,14 @@ export async function employeeRecords(
           take: 1,
           select: { createdAt: true },
         },
+        passwordLinks: {
+          select: {
+            purpose: true,
+            usedAt: true,
+            voidedAt: true,
+            expiresAt: true,
+          },
+        },
       },
     },
   } as const satisfies Prisma.MembershipSelect;
@@ -84,8 +92,21 @@ export async function employeeRecords(
           ...profile,
           passwordLinks: {
             orderBy: { createdAt: "desc" },
-            select: { purpose: true, createdAt: true, usedAt: true },
+            select: {
+              purpose: true,
+              createdAt: true,
+              usedAt: true,
+              voidedAt: true,
+              expiresAt: true,
+            },
           },
+          createdAt: true,
+          sessions: {
+            orderBy: { createdAt: "asc" },
+            take: 1,
+            select: { createdAt: true },
+          },
+          onboarding: { select: { appAt: true } },
           assignedJobs: {
             where: {
               endedAt: null,

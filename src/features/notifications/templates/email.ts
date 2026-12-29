@@ -188,16 +188,18 @@ export function passwordMail(m: {
     tone: "action",
     greeting: "Hello " + m.name + ",",
     copy: invite
-      ? "Your account has been created. Choose your own password to start using the CRM."
+      ? "Your account is ready. Three short steps and you can start working."
       : "We received a request to reset your password. Use the button to choose a new one.",
     facts: [["Your login ID", m.loginKey]],
+    todo: invite
+      ? "1. Create your password with the button below.\n2. Install the app on your phone if the next page offers it.\n3. Sign in with your login ID or this email address."
+      : undefined,
     button: {
       label: invite ? "Create your password" : "Choose a new password",
       link: m.link,
     },
     note: invite
-      ? life +
-        " After that you can sign in with your login ID or this email address. Do not forward this message."
+      ? life + " Do not forward this message."
       : life +
         " If you did not ask for this, ignore this message. Your current password keeps working.",
     reason: invite
@@ -217,10 +219,10 @@ export function appMail(m: {
 }): Message {
   return layout({
     title: "GreenFuel CRM on your phone",
-    subject: "Install the GreenFuel CRM app",
+    subject: "Get the GreenFuel CRM app",
     tone: "action",
     greeting: "Hello " + m.name + ",",
-    copy: "You can now use GreenFuel CRM as an app on your phone. Open the button below on that phone and follow the steps for Android or iPhone.",
+    copy: "You can now use GreenFuel CRM as an app on your phone. Open this message on that phone, or scan the code that the page shows on a computer.",
     facts: [
       ["Your role", m.role],
       ["Your login ID", m.loginKey],
@@ -228,8 +230,8 @@ export function appMail(m: {
       ["iPhone version", m.ios ?? ""],
       ["On a computer", m.web],
     ],
-    todo: "Install the app, then sign in with the same login ID and password as on the web. If you have no password yet, use the link in your invitation first.",
-    button: { label: "Install the app", link: m.link },
+    todo: "1. Open the page with the button below.\n2. Follow the steps for Android or iPhone.\n3. Sign in with the same login ID and password as on the web. No password yet? Use the link in your invitation first.",
+    button: { label: "Get the app", link: m.link },
     note:
       "This link is personal and works for " +
       m.days +

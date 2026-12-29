@@ -254,11 +254,14 @@ export async function choosePassword(input: unknown) {
   await limit("choose", token, 10);
   await limit("choose", "everyone", 120);
   // Check the link before the costly hash.
-  if (!(await linkOwner(token))) throw new RuleError(expired);
+  const owner = await linkOwner(token);
+  if (!owner) throw new RuleError(expired);
   const verifier = await hashPassword(password);
-  await transaction(async (tx) => {
+  const id = await transaction(async (tx) => {
     const id = await redeemLink(tx, digestToken(token)!, verifier);
     if (!id) throw new RuleError(expired);
     await audit(tx, "employee.password.chosen", id, id);
+    return id;
   });
+  return { id, invited: owner.invited };
 }

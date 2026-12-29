@@ -25,6 +25,20 @@ export const mailAudit = "employee.password.mail.";
 export const hours = { invite: 72, reset: 24, self: 1 } as const;
 export const span = (h: number) =>
   h === 1 ? "1 hour" : h < 48 ? h + " hours" : h / 24 + " days";
+// Where an invitation stands, for the list and the record of an employee.
+export function invitation(
+  links: {
+    purpose: string;
+    usedAt: Date | null;
+    voidedAt: Date | null;
+    expiresAt: Date;
+  }[],
+): "open" | "expired" | "done" {
+  if (!awaitingFirstPassword(links)) return "done";
+  return links.some((l) => !l.voidedAt && l.expiresAt > new Date())
+    ? "open"
+    : "expired";
+}
 // Invited, and no link was ever used.
 export const awaitingFirstPassword = (
   links: { purpose: string; usedAt: Date | null }[],

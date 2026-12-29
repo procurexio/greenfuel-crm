@@ -13,25 +13,14 @@ Test comes first. Development needs approval after the test suites pass. The scr
 
 Restart `npm run dev` afterwards. Close privileged windows first.
 
-The accounts above the plants are managed only here:
-
-| Command | Does |
-|---|---|
-| `scripts\local-access.ps1 -Stage development -Operation Bootstrap` | Creates the one administrator with login ID, name, email and password. Only on an empty database |
-| `... -Operation AdminEmail` | Changes where the administrator's sign-in codes go |
-| `... -Operation AdminPassword` | Sets a new administrator password |
-| `... -Operation AddDeveloper` | Adds a developer |
-| `... -Operation DeveloperPassword`, `RemoveDeveloper` | New password, or end of access |
-| `... -Operation CheckAdmin` | Checks that one administrator with an email exists |
-
-All ask for the password of the migrator login. Each account needs its own email address.
+On development the script then goes on to the Application Administrator if there is none yet. All commands for the administrator and developers are in [ADMINISTRATOR.md](ADMINISTRATOR.md).
 
 ## New computer
 
 1. Install PostgreSQL 17 with SCRAM passwords and restrict it to this computer (listener procedure below).
 2. Add the access rules and run `provision-local.sql` once (Local provisioning below), then `check-local-roles.ps1`.
 3. Migrate both databases as above.
-4. Copy `.env.example` to `.env.local`, set DATABASE_URL for greenfuel_dev_app, and bootstrap the administrator.
+4. Copy `.env.example` to `.env.local`, set DATABASE_URL for greenfuel_dev_app.
 
 ## Phase 09B.2 local preflight — 25 December 2026
 

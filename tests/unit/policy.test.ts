@@ -102,6 +102,7 @@ it("limits navigation to live employee pages", () => {
             "/administration/states",
             "/administration/plants",
             "/administration/employees",
+            "/administration/app",
           ]
         : u.grants[0].role === "PLANT_ADMIN"
           ? [

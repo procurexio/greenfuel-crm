@@ -249,6 +249,17 @@ export async function inviteToApp(
     ? { id, message: "Sent to " + made.user.email + "." }
     : { id, link, message: mailReasons.failed + " Pass on this link instead." };
 }
+// The next step of someone who has just chosen a first password. Nothing to install, no link.
+export async function firstInstall(userId: string) {
+  const found = await Promise.all(platforms.map(currentRelease));
+  if (!found.some(Boolean)) return null;
+  const secret = await transaction((tx) =>
+    newInvite(tx, userId, userId, inviteDays * 86_400_000),
+  );
+  return path(secret) + "&step=app";
+}
+export const appOffered = async () =>
+  (await Promise.all(platforms.map(currentRelease))).some(Boolean);
 async function invitation(token: unknown) {
   const digest = digestToken(String(token ?? ""));
   if (!digest) return null;

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { ShareLink } from "@/components/ui/share-link";
 import { passwordLink } from "@/app/administration/employees/actions";
 import { span, type LinkResult } from "./schemas";
 export function PasswordLink({
@@ -12,11 +13,9 @@ export function PasswordLink({
   waiting: boolean;
 }) {
   const [result, setResult] = useState<LinkResult | null>(null);
-  const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
   const ask = (share: boolean) =>
     start(async () => {
-      setCopied(false);
       setResult(await passwordLink(id, share));
     });
   const link =
@@ -68,27 +67,7 @@ export function PasswordLink({
               Give this link only to the employee. It works once and expires in{" "}
               {span(result.hours)}. It is shown only now.
             </p>
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
-              <input
-                readOnly
-                aria-label="Password link"
-                value={link}
-                onFocus={(e) => e.target.select()}
-                className="min-h-11 min-w-0 flex-1 rounded-lg border bg-muted px-3"
-              />
-              <button
-                type="button"
-                className="secondary"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(link).then(
-                    () => setCopied(true),
-                    () => setCopied(false),
-                  );
-                }}
-              >
-                {copied ? "Copied" : "Copy"}
-              </button>
-            </div>
+            <ShareLink key={link} label="Password link" link={link} />
           </div>
         )}
       </div>

@@ -67,7 +67,7 @@ $argsDb=@{DbHost=$dns;Commit=$commit;Psql=$psql}
 .\deployment\windows\migrate.ps1 @argsDb -Operation status
 ~~~
 
-Initial status may exit nonzero. Investigate and confirm only expected pending migrations 0001 through 0025. Review SQL and checksums against release. After separate approval run the deploy line once. Require successful status and compare all migration names, hashes, completion and rollback flags before grants. The wrapper clears PGSSL variables.
+Initial status may exit nonzero. Investigate and confirm only expected pending migrations 0001 through 0026. Review SQL and checksums against release. After separate approval run the deploy line once. Require successful status and compare all migration names, hashes, completion and rollback flags before grants. The wrapper clears PGSSL variables.
 
 ~~~powershell
 .\deployment\windows\migrate.ps1 @argsDb -Operation deploy
@@ -79,7 +79,7 @@ $env:PGSSLROOTCERT=$ca
 
 Inspect effective table, sequence and column privileges. Confirm app cannot create objects, alter history, delete, change global roles or read migration metadata. Check normal reads and permitted writes with synthetic identities in rehearsal. No default future grants. Later releases require a new reviewed baseline guard.
 
-After named administrator authorization and verifying empty installation run only once as migration object owner.
+The administrator commands are listed in [ADMINISTRATOR.md](ADMINISTRATOR.md). After named administrator authorization and verifying empty installation run only once as migration object owner.
 
 ~~~powershell
 .\deployment\windows\migrate.ps1 @argsDb -Operation bootstrap

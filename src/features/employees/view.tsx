@@ -11,7 +11,7 @@ import {
 } from "@/features/admin/components/directory";
 import { AdminForm } from "@/features/admin/components/form";
 import { saveEmployee } from "@/app/administration/employees/actions";
-import { stamp } from "@/lib/time";
+import { accountState } from "../onboarding/service";
 import { mailReasons } from "../passwords/schemas";
 import { Access, type Records } from "./access";
 import { NewEmployee } from "./new";
@@ -19,7 +19,7 @@ const path = "/administration/employees";
 type Row = Records["rows"][number];
 function Person({ row: m }: { row: Row }) {
   const { user: u } = m;
-  const last = u.sessions[0]?.createdAt;
+  const state = accountState(u);
   return (
     <li>
       <Link
@@ -35,8 +35,14 @@ function Person({ row: m }: { row: Row }) {
             <span className="text-muted-foreground">No email address</span>
           )}
         </span>
-        <span className="text-muted-foreground">
-          {last ? "Last in " + stamp(last).split(",")[0] : "Never signed in"}
+        <span
+          className={
+            u.active && state === "Invitation expired"
+              ? "font-medium text-amber-900"
+              : "text-muted-foreground"
+          }
+        >
+          {state}
         </span>
         <span>
           <Status active={u.active} />
@@ -227,7 +233,7 @@ export function EmployeeView({
             <input type="hidden" name="id" value={e.id} />
             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
               <label>
-                Display name
+                Name
                 <input
                   name="displayName"
                   defaultValue={e.displayName}

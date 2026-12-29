@@ -11,8 +11,9 @@ import { changeCustomer } from "../customers/service";
 import { changeDealer } from "../dealers/service";
 import { changeEmployee, employees } from "../employees/service";
 import { changePlace, places } from "../geography/service";
+import { accountState, progress } from "../onboarding/service";
 import { awaitingFirstPassword, mailReasons } from "../passwords/schemas";
-import { invite } from "../passwords/service";
+import { invite, sendPasswordLink } from "../passwords/service";
 import { changePlant, plants } from "../plants/service";
 import { changeUnit, units } from "../product-units/service";
 import { changeModel, productModels } from "../products/service";
@@ -25,7 +26,16 @@ import type {
   Option,
   Section,
 } from "./contract";
-import { dateLabel, entries, facts, field, need, pick, stamp } from "./base";
+import {
+  absolute,
+  dateLabel,
+  entries,
+  facts,
+  field,
+  need,
+  pick,
+  stamp,
+} from "./base";
 import { kinds as customerKinds } from "./admin";
 export const directoryKind = z.enum([
   "employees",
@@ -163,7 +173,11 @@ export async function directoryList(
         [...d.office, ...d.rows].map((m) => ({
           id: m.user.id,
           title: m.user.displayName,
-          subtitle: roleNames[m.role] + ", " + m.user.loginKey,
+          subtitle: [
+            roleNames[m.role],
+            m.user.loginKey,
+            accountState(m.user),
+          ].join(" · "),
           active: m.user.active,
           group: m.plant?.name ?? "Head office",
         })),
@@ -412,6 +426,7 @@ export async function directoryRecord(
       return {
         id,
         title: e.displayName,
+        ...(e.active && !office && { progress: progress(e) }),
         subtitle: role
           ? roleNames[role.role] + (role.plant ? ", " + role.plant.name : "")
           : "No role",
@@ -421,11 +436,6 @@ export async function directoryRecord(
           Email: e.email ?? "None",
           Role: role && roleNames[role.role],
           Plant: role?.plant && role.plant.name + " (" + role.plant.code + ")",
-          Password: waiting
-            ? "Invited, not chosen yet"
-            : office
-              ? "Managed on the server"
-              : "Chosen by the employee",
           "Open complaints": open || null,
         }),
         notice: office
@@ -483,8 +493,8 @@ export async function directoryRecord(
                             link(
                               "password-email",
                               waiting
-                                ? "Email the invitation again"
-                                : "Email a password link",
+                                ? "Send the invitation again"
+                                : "Send password reset email",
                               "To " + e.email + ". Earlier links stop working.",
                               "Send email",
                             ),
@@ -500,7 +510,7 @@ export async function directoryRecord(
                         ? [
                             link(
                               "app-email",
-                              "Email the app invitation",
+                              "Send app invitation",
                               "How to install the mobile app, with a personal link to " +
                                 e.email +
                                 ".",
@@ -510,13 +520,13 @@ export async function directoryRecord(
                         : []),
                       link(
                         "app-share",
-                        "Get an app install link to share",
+                        "Get an app link to share",
                         "Shows a personal link to the installation page. An earlier one stops working.",
                         "Get link",
                       ),
                       link(
                         "app-revoke",
-                        "Cancel the app install link",
+                        "Cancel the app link",
                         "The installation page no longer opens with it. An installed app keeps working.",
                         "Cancel link",
                       ),
@@ -880,14 +890,17 @@ export async function directorySave(
       const id = await changeEmployee(token, input);
       if (input.kind !== "create") return { id };
       const outcome = await invite(token, id);
+      if (outcome === "sent")
+        return { id, message: "Added. An invitation was sent by email." };
+      // Without an email the link is the invitation, so it is shown at once.
+      const made = await sendPasswordLink(token, { id, share: true });
       return {
         id,
         message:
-          outcome === "sent"
-            ? "Added. An invitation was sent by email."
-            : "Added. " +
-              mailReasons[outcome] +
-              " Get a password link to share and pass it on.",
+          "Added. " +
+          mailReasons[outcome] +
+          " Give this link to the employee. It works once, for 3 days, and is shown only now.",
+        ...("path" in made && { link: absolute(made.path) }),
       };
     }
     case "customers":

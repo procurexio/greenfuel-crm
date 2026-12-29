@@ -4,7 +4,7 @@ The app for employees lives in its own repository, `greenfuel-crm-mobile`. This 
 
 ## State
 
-Built and tested on an isolated PostgreSQL 16 database, new and upgraded from 0024 with data. Needs migration `0025_mobile_app`, not yet applied to greenfuel_test or greenfuel_dev. Push and app emails are off. Nothing is deployed.
+Built and tested on an isolated PostgreSQL 16 database, new and upgraded from 0024 with data. Needs migrations `0025_mobile_app` and `0026_onboarding`, not yet applied to greenfuel_test or greenfuel_dev. Push and app emails are off. Nothing is deployed.
 
 ## How it works
 
@@ -21,6 +21,7 @@ Built and tested on an isolated PostgreSQL 16 database, new and upgraded from 00
 | POST /auth/login, /auth/code, /auth/forgot | Sign-in, code of the administrator and developers, password link |
 | GET, DELETE /auth/session | Who am I and what may I open. Sign out |
 | GET /account, POST /account/password, /account/sessions | Own account |
+| POST /account/welcome | The person confirmed the welcome. GET /home then no longer sends it |
 | POST /devices | Phone for push messages |
 | GET /home, /calendar, /search, /notifications, /notifications/{id} | Work list, visits, search, bell |
 | POST /notifications | Mark as read |
@@ -78,10 +79,10 @@ Phones update late, so v1 only grows: new optional fields, new endpoints, new ac
 
 ## App versions
 
-An Android build is an APK in `<CRM_STORAGE_DIR>/releases`. An iOS build is an https link. Only the Application Administrator adds, publishes or withdraws one. Links are personal: 7 days for an invitation, minutes for an update. Only a digest is stored. The download has no public address.
+An Android build is an APK in `<CRM_STORAGE_DIR>/releases`. An iOS build is an https link. Only the Application Administrator adds, publishes or withdraws one, in the app or on the web under Mobile app. Links are personal: 7 days for an invitation, minutes for an update. Only a digest is stored. The download has no public address.
 
 ## Before a rollout
 
-1. Approve migration 0025: greenfuel_test, then greenfuel_dev, then production with a backup.
+1. Approve migrations 0025 and 0026: greenfuel_test, then greenfuel_dev, then production with a backup.
 2. Take over the changed line of `greenfuel.nginx.conf.example`: `/install` and `/api/v1/auth` count as public writes. `/api/v1` needs the same body limits as the pages.
 3. Approve events and emails separately.

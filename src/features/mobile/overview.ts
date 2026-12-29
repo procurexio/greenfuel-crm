@@ -21,6 +21,7 @@ import { bands, thresholds, type Band } from "../sla/clock";
 import { activity } from "../activity/service";
 import { areas, describe } from "../activity/schemas";
 import { Missing } from "@/lib/server/api";
+import { welcomeFor } from "../onboarding/service";
 import type {
   Alerts,
   CalendarWeek,
@@ -66,6 +67,7 @@ export async function home(
     })),
     counts: field ? await deskCounts(token) : [],
     unread: bell.unread,
+    welcome: await welcomeFor(user),
   };
 }
 export async function bell(token: string, page?: string): Promise<Alerts> {

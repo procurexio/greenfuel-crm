@@ -60,6 +60,7 @@ model State {
 }
 
 model AppUser {
+  onboarding          Onboarding?
   receipts            ApiReceipt[]
   devices             PushDevice[]
   releases            AppRelease[]
@@ -926,4 +927,13 @@ model AppInvite {
   @@index([userId, createdAt(sort: Desc)])
   @@index([createdBy])
   @@map("app_invite")
+}
+
+model Onboarding {
+  userId     String    @id @map("user_id") @db.Uuid
+  user       AppUser   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  appAt      DateTime? @map("app_at") @db.Timestamptz(3)
+  welcomedAt DateTime? @map("welcomed_at") @db.Timestamptz(3)
+
+  @@map("onboarding")
 }

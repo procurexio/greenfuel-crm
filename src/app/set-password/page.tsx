@@ -2,6 +2,8 @@ import Link from "next/link";
 import { AuthFrame } from "@/features/auth/components/frame";
 import { ChooseForm } from "@/features/passwords/forms";
 import { linkOwner } from "@/features/passwords/service";
+import { Stepper } from "@/features/onboarding/view";
+import { appOffered } from "@/features/releases/service";
 export const metadata = {
   title: "Choose your password | GreenFuel CRM",
   referrer: "no-referrer" as const,
@@ -29,8 +31,12 @@ export default async function Page({
         </div>
       </AuthFrame>
     );
+  const steps = owner.invited
+    ? ["Password", ...((await appOffered()) ? ["Mobile app"] : []), "Sign in"]
+    : null;
   return (
     <AuthFrame
+      lead={steps && <Stepper steps={steps} at={0} />}
       title={
         owner.invited
           ? "Welcome, " + owner.displayName
@@ -38,11 +44,16 @@ export default async function Page({
       }
       intro={
         owner.invited
-          ? "Create your password to start using GreenFuel CRM."
+          ? "Your account is ready. Create your password to get started."
           : "This also signs you out on every device."
       }
     >
-      <ChooseForm token={token} loginKey={owner.loginKey} email={owner.email} />
+      <ChooseForm
+        token={token}
+        loginKey={owner.loginKey}
+        email={owner.email}
+        invited={owner.invited}
+      />
     </AuthFrame>
   );
 }

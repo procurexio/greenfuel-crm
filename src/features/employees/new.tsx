@@ -18,7 +18,7 @@ export function NewEmployee({
           content: (
             <div className="grid gap-4 sm:grid-cols-2">
               <label>
-                Display name
+                Name
                 <input
                   name="displayName"
                   maxLength={150}

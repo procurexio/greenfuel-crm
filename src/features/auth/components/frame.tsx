@@ -4,8 +4,11 @@ import { BrandPanel } from "./brand-panel";
 export function AuthFrame({
   title,
   intro,
+  lead,
   children,
 }: {
+  // Above the title, such as the steps of a new employee.
+  lead?: ReactNode;
   title: string;
   intro: ReactNode;
   children: ReactNode;
@@ -16,6 +19,7 @@ export function AuthFrame({
         <BrandPanel />
         <div className="grid place-items-center px-5 py-9 sm:px-10 md:min-h-[620px] lg:px-16">
           <section className="w-full max-w-sm min-w-0">
+            {lead}
             <h1 className="text-[2rem] leading-tight font-semibold tracking-tight">
               {title}
             </h1>

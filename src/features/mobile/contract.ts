@@ -183,7 +183,16 @@ export type Home = {
   }[];
   counts: { label: string; value: string }[];
   unread: number;
+  // Only until the person confirmed it once, here or on the web.
+  welcome?: Welcome | null;
 };
+export type Welcome = {
+  name: string;
+  intro: string;
+  steps: { title: string; text: string }[];
+};
+// The same for every account. "available" says whether this CRM can send emails at all.
+export type Forgot = { available?: boolean };
 
 export type Phase = {
   title: string;
@@ -352,6 +361,11 @@ export type DirectoryList = {
   filters: { name: string; label: string; options: Option[] }[];
   canAdd: boolean;
 };
+export type ProgressStep = {
+  title: string;
+  state: "done" | "current" | "problem" | "open";
+  text: string;
+};
 export type DirectoryRecord = {
   id: string;
   title: string;
@@ -359,6 +373,8 @@ export type DirectoryRecord = {
   active: boolean;
   facts: Fact[];
   notice: string | null;
+  // How far a new employee has come.
+  progress?: ProgressStep[];
   actions: Action[];
   sections: Section[];
   portal?: { enabled: boolean; current: string; plantId: string } | null;

@@ -2,6 +2,12 @@ import { it, vi, expect } from "vitest";
 import { randomUUID } from "node:crypto";
 import { adminFixture } from "./fixture";
 import { changeEmployee, employees } from "@/features/employees/service";
+import {
+  finishWelcome,
+  progress,
+  usedApp,
+  welcomeFor,
+} from "@/features/onboarding/service";
 import { changePlant } from "@/features/plants/service";
 import {
   choosePassword,
@@ -37,6 +43,10 @@ it("lets only the employee choose the password, through a link that works once",
     const password = randomUUID(),
       next = randomUUID();
     const staff = await add(plantAdmin, "BRC");
+    const steps = async () => {
+      const { employee } = await employees(plantAdmin, { id: staff.id });
+      return progress(employee!).map((x) => x.state);
+    };
     expect(await invite(plantAdmin, staff.id)).toBe("none");
 
     // A newer link replaces the older one. The record says that they are still waiting.
@@ -47,6 +57,7 @@ it("lets only the employee choose the password, through a link that works once",
       loginKey: staff.loginKey,
       invited: true,
     });
+    expect(await steps()).toEqual(["done", "current", "open", "open"]);
     const form = { token: link, password, repeat: password };
     await expect(choosePassword({ ...form, repeat: next })).rejects.toThrow(
       "do not match",
@@ -54,10 +65,24 @@ it("lets only the employee choose the password, through a link that works once",
     await expect(
       choosePassword({ ...form, password: "short", repeat: "short" }),
     ).rejects.toThrow();
-    await choosePassword(form);
+    expect(await choosePassword(form)).toEqual({ id: staff.id, invited: true });
+    expect(await steps()).toEqual(["done", "done", "current", "open"]);
     await expect(choosePassword(form)).rejects.toThrow("already used");
     const session = await authenticate({ loginKey: staff.loginKey, password });
-    expect((await currentEmployee(session!))?.id).toBe(staff.id);
+    const user = await currentEmployee(session!);
+    expect(user?.id).toBe(staff.id);
+    // Greeted until confirmed once. The app leaves its mark on its first sign-in only.
+    expect((await welcomeFor(user!))?.steps).toHaveLength(3);
+    await finishWelcome(session!);
+    expect(await welcomeFor(user!)).toBeNull();
+    expect(await steps()).toEqual(["done", "done", "done", "current"]);
+    await usedApp(staff.id);
+    const at = await db.onboarding.findUnique({ where: { userId: staff.id } });
+    await usedApp(staff.id);
+    expect(
+      await db.onboarding.findUnique({ where: { userId: staff.id } }),
+    ).toEqual(at);
+    expect(await steps()).toEqual(["done", "done", "done", "done"]);
 
     // A reset leaves the current password alone until the link is used, then ends every session.
     const reset = await get(it, staff.id);

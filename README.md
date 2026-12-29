@@ -20,6 +20,7 @@ Start with [AGENTS.md](AGENTS.md), [the handoff](docs/HANDOFF.md) and [progress]
 | For | Read |
 |---|---|
 | Using the app | [User guide](docs/USER_GUIDE.md) |
+| First administrator, inviting everybody | [Administrator commands and onboarding](docs/ADMINISTRATOR.md) |
 | What was agreed | [Requirements](docs/REQUIREMENTS.md), [decisions](docs/DECISIONS.md), [roadmap](docs/ROADMAP.md) |
 | How it works | [Workflow](docs/WORKFLOW.md), [permissions](docs/PERMISSIONS.md), [notifications](docs/NOTIFICATIONS.md), [reporting](docs/REPORTING.md) |
 | How it is built | [Architecture](docs/ARCHITECTURE.md), [database](docs/DATABASE.md), [API](docs/API.md), [design system](docs/DESIGN_SYSTEM.md), [coding standards](docs/CODING_STANDARDS.md) |

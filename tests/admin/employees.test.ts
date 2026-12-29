@@ -149,9 +149,11 @@ it("administers employees with real sessions, protected grants, history and resp
         await page.getByText("Employee directory").waitFor();
         await capture(page, "employees");
         await page.getByText("+ Add Employee").click();
-        await page.getByLabel("Display name").waitFor();
+        await page.getByLabel("Name", { exact: true }).waitFor();
         await capture(page, "onboarding");
-        await page.getByLabel("Display name").fill("Synthetic engineer");
+        await page
+          .getByLabel("Name", { exact: true })
+          .fill("Synthetic engineer");
         await page.getByLabel("Login ID").fill(q + "." + width);
         await page
           .getByLabel("Email address")
