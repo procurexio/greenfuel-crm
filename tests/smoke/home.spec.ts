@@ -20,6 +20,10 @@ test("sign-in is accessible and protects employee routes", async ({
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Login ID")).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Forgot password?" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
   const password = page.getByLabel("Password", { exact: true });
   await expect(password).toBeFocused();
   await page.keyboard.press("Tab");

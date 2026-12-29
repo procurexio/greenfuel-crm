@@ -69,7 +69,7 @@ test("isolated employee session lifecycle", async ({ page, context }) => {
       ).toBe(true);
       await page.screenshot({ path: "private/home-" + w + ".png" });
       if (w === 320) {
-        const menu = page.getByRole("button", { name: "Menu" });
+        const menu = page.getByRole("button", { name: "Menu", exact: true });
         await menu.press("Enter");
         await page.keyboard.press("Escape");
         await expect(menu).toBeFocused();
