@@ -243,7 +243,11 @@ export type Case = {
   sections: Section[];
   tags: string[];
   links: { title: string; desk: Owner; id: string }[];
+  // Sheets that exist for this case. Missing on servers before this was added.
+  papers?: { kind: string; title: string }[];
 };
+// A complete page for the print window of the phone.
+export type PaperPage = { title: string; html: string };
 
 export type Alert = {
   id: string;

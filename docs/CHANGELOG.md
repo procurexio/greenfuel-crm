@@ -1,5 +1,9 @@
 # Changelog
 
+## Fixed: pages frozen by a release build
+
+A build without DATABASE_URL, as DEPLOYMENT.md asks for, stored "go to login" as the finished page of Employees, Plants, Zones, States, Complaints, Pending, Approvals, My complaints, Reports, Activity log and System. Nobody could have opened them in production. `viewer()` now reads the cookie before anything else, and a unit test keeps it so. Development was never affected. Also updated two smoke tests and the queue test, which no longer matched the screens. No migration.
+
 ## Mobile app, stage 1
 
 Added `/api/v1` for the employee app, push messages as a second channel of the bell (switched off), app versions, personal installation links and the page /install. Moved the complaint and visit commands out of the server actions so that web and app share them. The web pages did not change, except for the Mobile app card of an employee. Requires migration 0025_mobile_app. See MOBILE_API.md.

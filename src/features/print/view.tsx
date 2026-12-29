@@ -263,32 +263,38 @@ function Challan(props: { data: PaperData }) {
     </>
   );
 }
-export function PaperView({ data }: { data: PaperData }) {
+// The sheet itself. The mobile app prints the same one.
+export function PaperSheet({ data }: { data: PaperData }) {
   const { kind, c } = data;
   const Body = { job: Job, grn: Receipt, challan: Challan }[kind];
   const title = papers[kind];
   return (
+    <article className="mx-auto grid min-h-[270mm] max-w-[210mm] content-start gap-5 border bg-white p-6 sm:p-[14mm] print:min-h-0 print:max-w-none print:border-0 print:p-0">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-foreground pb-4">
+        <div>
+          <Logo name="GreenFuel" />
+          <p className="mt-1 text-sm">
+            {c.plant.name} ({c.plant.code})
+          </p>
+        </div>
+        <div className="sm:text-right">
+          <h1 className="text-2xl font-semibold">{title}</h1>
+          <p className="text-sm">{c.reference}</p>
+          <p className="text-sm">Registered {stamp(c.registeredAt)}</p>
+        </div>
+      </header>
+      <Body data={data} />
+      <footer className="pt-4 text-xs text-muted-foreground">
+        Printed from GreenFuel CRM by {data.by}, {stamp(data.now)}
+      </footer>
+    </article>
+  );
+}
+export function PaperView({ data }: { data: PaperData }) {
+  return (
     <main className="paper min-h-dvh bg-muted p-4 sm:p-8 print:min-h-0 print:bg-white print:p-0">
-      <PrintBar title={title + " " + c.reference} />
-      <article className="mx-auto grid min-h-[270mm] max-w-[210mm] content-start gap-5 border bg-white p-6 sm:p-[14mm] print:min-h-0 print:max-w-none print:border-0 print:p-0">
-        <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-foreground pb-4">
-          <div>
-            <Logo name="GreenFuel" />
-            <p className="mt-1 text-sm">
-              {c.plant.name} ({c.plant.code})
-            </p>
-          </div>
-          <div className="sm:text-right">
-            <h1 className="text-2xl font-semibold">{title}</h1>
-            <p className="text-sm">{c.reference}</p>
-            <p className="text-sm">Registered {stamp(c.registeredAt)}</p>
-          </div>
-        </header>
-        <Body data={data} />
-        <footer className="pt-4 text-xs text-muted-foreground">
-          Printed from GreenFuel CRM by {data.by}, {stamp(data.now)}
-        </footer>
-      </article>
+      <PrintBar title={papers[data.kind] + " " + data.c.reference} />
+      <PaperSheet data={data} />
     </main>
   );
 }

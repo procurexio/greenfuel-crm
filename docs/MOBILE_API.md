@@ -4,7 +4,7 @@ The app for employees lives in its own repository, `greenfuel-crm-mobile`. This 
 
 ## State
 
-Built and tested on an isolated PostgreSQL 16 database. Needs migration `0025_mobile_app`, not yet applied to greenfuel_test or greenfuel_dev. Push and app emails are off. Nothing is deployed.
+Built and tested on an isolated PostgreSQL 16 database, new and upgraded from 0024 with data. Needs migration `0025_mobile_app`, not yet applied to greenfuel_test or greenfuel_dev. Push and app emails are off. Nothing is deployed.
 
 ## How it works
 
@@ -26,6 +26,7 @@ Built and tested on an isolated PostgreSQL 16 database. Needs migration `0025_mo
 | POST /notifications | Mark as read |
 | GET /cases/{desk}/{id} | One case with facts, history and next steps |
 | POST /cases/{desk}/{id}/notes, /photos, GET /photos/{id} | Notes and photos |
+| GET /papers/{kind}/{id} | Job sheet, GRN or challan as a complete page for the print window. Same view and access as /print |
 | GET /my-complaints, POST /visits | Engineer |
 | GET, POST /complaints, GET /complaints/options, /complaints/lookup, GET /pending | Plant Admin |
 | GET, POST /rtp, /plant-receipts, /repairs, POST /dispatch | Plant repair, returns, repairs, dispatch |

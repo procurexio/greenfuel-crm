@@ -34,6 +34,7 @@ Next.js 16 App Router, React 19, strict TypeScript, Tailwind 4, Prisma 7 on Post
 
 ## Rules that are easy to break
 
+- After a build, look at its page list. Only /_not-found, /dealer/complaint and the icons may have the mark for static (○). Any other page there is the same for everyone.
 - Every server entry point checks the session, role, plant and record again. Hiding a button is not a check.
 - Every change to a case checks its `version`, runs in one Serializable transaction, and writes history in the same transaction.
 - History, notes and photos are append-only. The database role cannot update or delete them, nor write `password_hash`. A new right needs a line in `grants.sql` and a reason in DATABASE.md.

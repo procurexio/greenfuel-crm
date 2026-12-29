@@ -4,7 +4,7 @@ import { requireAccess } from "../auth/server/policy";
 import { transaction } from "../auth/server/repository";
 import { caseSelect, caseWhere, desks } from "../cases/access";
 import { person } from "../cases/service";
-import type { Paper } from "./schemas";
+import { papers, type Paper } from "./schemas";
 const name = { select: { displayName: true } };
 // One read for all three papers. Each page shows only the part it is about.
 export function paper(token: string, kind: Paper, input: unknown) {
@@ -74,3 +74,22 @@ export function paper(token: string, kind: Paper, input: unknown) {
   });
 }
 export type PaperData = Awaited<ReturnType<typeof paper>>;
+// Which papers exist for a case and may be opened by this person.
+export async function availablePapers(
+  token: string,
+  id: string,
+): Promise<Paper[]> {
+  const kinds: Paper[] = [];
+  for (const kind of Object.keys(papers) as Paper[])
+    if (
+      await paper(token, kind, id).then(
+        () => true,
+        (error: unknown) => {
+          if ((error as Error)?.message === "Access denied") return false;
+          throw error;
+        },
+      )
+    )
+      kinds.push(kind);
+  return kinds;
+}

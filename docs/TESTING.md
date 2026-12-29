@@ -72,4 +72,4 @@ Login throttling is shared through PostgreSQL since Phase 26A. Before production
 
 ## Mobile API
 
-`tests/admin/mobile.test.ts` belongs to the database suites. It runs the routes for every role: access to records of others, repeated and changed keys, old versions, which notices become push messages, releases and invitations. No push and no email leaves the test. Tests of the app itself are in its own repository.
+`tests/admin/mobile.test.ts` belongs to the database suites and runs with `scripts/test-access.ps1 -Suite Mobile`. It runs the routes for every role: access to records of others, repeated and changed keys, old versions, which notices become push messages, releases and invitations. No push and no email leaves the test. Tests of the app itself are in its own repository.

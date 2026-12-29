@@ -6,13 +6,15 @@ import { person } from "../cases/service";
 import { transaction } from "../auth/server/repository";
 import { lookup } from "../complaints/repository";
 import { sendPasswordLink } from "../passwords/service";
+import { papers } from "../print/schemas";
+import { availablePapers } from "../print/service";
 import { inviteToApp } from "../releases/service";
 import type { Case, CustomerMatch, Saved, Target, UnitMatch } from "./contract";
 import { adminCase, approvalTarget } from "./admin";
 import { target } from "./base";
 import { engineerCase } from "./engineer";
 import { operationCase } from "./operations";
-export async function openCase(
+async function findCase(
   token: string,
   desk: string,
   input: string,
@@ -31,6 +33,20 @@ export async function openCase(
       return operationCase(token, id, true);
   }
   throw new Missing();
+}
+export async function openCase(
+  token: string,
+  desk: string,
+  input: string,
+): Promise<Case> {
+  const found = await findCase(token, desk, input);
+  return {
+    ...found,
+    papers: (await availablePapers(token, found.work.id)).map((kind) => ({
+      kind,
+      title: papers[kind],
+    })),
+  };
 }
 export async function noticeTarget(token: string, input: string) {
   const id = z.uuid().parse(input);

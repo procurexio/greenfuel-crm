@@ -13,7 +13,13 @@ import type {
 } from "@/features/push/provider";
 import { changeEmployee } from "@/features/employees/service";
 import { androidBuild, installPage } from "@/features/releases/service";
-import type { Case, Home, Saved, SignedIn } from "@/features/mobile/contract";
+import type {
+  Case,
+  Home,
+  Saved,
+  SignedIn,
+  PaperPage,
+} from "@/features/mobile/contract";
 import { plantDay } from "@/lib/time";
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ after: () => {} }));
@@ -464,6 +470,19 @@ it("takes a complaint from registration to closure through the mobile API", asyn
     expect(c.other.map((a) => a.key)).toEqual(
       expect.arrayContaining(["reopen", "repeat"]),
     );
+    // The papers are the ones of the web, and each desk gets only its own.
+    expect(c.papers?.map((p) => p.kind)).toEqual(["job", "grn", "challan"]);
+    const printed = await get<PaperPage>("papers/challan/" + id, local);
+    expect(printed.title).toBe("Delivery challan " + c.work.reference);
+    expect(printed.html).toContain(serial);
+    expect(printed.html).not.toMatch(/<script|<link|https?:\/\/(?!www\.w3)/);
+    expect(
+      (await get<PaperPage>("papers/job/" + id, t.brc.token)).html,
+    ).not.toContain("9876500000");
+    expect(
+      (await call("GET", "papers/grn/" + id, t.engineer.token)).status,
+    ).toBe(403);
+    expect((await call("GET", "papers/bill/" + id, local)).status).toBe(404);
     // Repeat complaint: the app fills in its own request id.
     const again = crypto.randomUUID();
     const repeat = await act(local, c, "repeat", {
@@ -698,10 +717,11 @@ it("offers app builds only through personal links", async () => {
     const t = await setup(admin, local);
     const folder = join(process.env.CRM_STORAGE_DIR!, "releases");
     await mkdir(folder, { recursive: true });
+    // At least 2, so that an older build exists on a new database too.
     const build =
       1 +
       ((await t.db.appRelease.aggregate({ _max: { build: true } }))._max
-        .build ?? 0);
+        .build ?? 1);
     const file = "greenfuel-" + build + ".apk";
     await writeFile(join(folder, file), "synthetic");
     const create = {
